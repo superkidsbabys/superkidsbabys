@@ -1,7 +1,15 @@
 (function () {
   'use strict';
+  function actualizarSesionAvisosV222(){
+    if(!('serviceWorker' in navigator))return;
+    navigator.serviceWorker.ready.then(reg=>{const worker=reg.active;if(worker)worker.postMessage({type:'SUPERKIDS_NOTIF_SESSION',uid:window.usuarioActual?.uid||''});}).catch(()=>{});
+  }
+  window.addEventListener('superkids-session-change',actualizarSesionAvisosV222);
+  window.addEventListener('focus',actualizarSesionAvisosV222);
+  document.addEventListener('DOMContentLoaded',actualizarSesionAvisosV222);
 
   function crearIndicadorConexion() {
+    if (!/\/pedidos\.html$/i.test(location.pathname)) return;
     if (document.getElementById('superkids-estado-conexion')) return;
     var indicador = document.createElement('div');
     indicador.id = 'superkids-estado-conexion';
@@ -41,7 +49,7 @@
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     function registrarModoOffline() {
-      navigator.serviceWorker.register('./sw.js?v=20261016-v132', { scope: './' })
+      navigator.serviceWorker.register('./sw.js?v=20261128-v222', { scope: './' })
         .then(async function (registro) {
           registro.update().catch(function () {});
           // Guardar la dirección exacta que abrió la usuaria. En algunos
@@ -49,6 +57,7 @@
           var listo = await navigator.serviceWorker.ready;
           var trabajador = listo.active || registro.active || registro.waiting;
           if (trabajador) trabajador.postMessage({ tipo: 'GUARDAR_PANTALLA', url: location.href });
+          actualizarSesionAvisosV222();
         })
         .catch(function (error) { console.warn('Modo offline no pudo instalarse:', error.message); });
     }
@@ -59,4 +68,5 @@
     }
   }
 })();
+
 

@@ -1,27 +1,43 @@
-const VERSION = 'superkids-compartido-offline-20261016-v132';
+const VERSION = 'superkids-compartido-offline-20261128-v222';
+const NOTIF_OWNER_CACHE_V222='superkids-notification-session-v222';
+const NOTIF_OWNER_URL_V222=new URL('./__notification_owner',self.location.href).href;
+let notificationSessionWritesV222=Promise.resolve();
+async function notificationOwnerV222(){await notificationSessionWritesV222;const cache=await caches.open(NOTIF_OWNER_CACHE_V222);const r=await cache.match(NOTIF_OWNER_URL_V222);return r?await r.text():'';}
+self.addEventListener('message',event=>{
+  if(event.data?.type!=='SUPERKIDS_NOTIF_SESSION')return;
+  const uid=event.data.uid==='F2SHGFQYSuMWlkbQKV8yrKAXgaH3'?event.data.uid:'';
+  notificationSessionWritesV222=notificationSessionWritesV222.catch(()=>{}).then(async()=>{const cache=await caches.open(NOTIF_OWNER_CACHE_V222);await cache.put(NOTIF_OWNER_URL_V222,new Response(uid));const notices=await self.registration.getNotifications();for(const n of notices)if(n.data?.targetUid&&n.data.targetUid!==uid)n.close();});
+  event.waitUntil(notificationSessionWritesV222);
+});
 // Mostrar los avisos de Sofía una sola vez y esperar su publicación.
 self.addEventListener('push', event => {
   let payload;try{payload=event.data?.json();}catch{return;}
   const notice=payload?.notification;
   if(notice?.title!=='SuperKids · Sofía'||typeof notice.body!=='string')return;
   event.stopImmediatePropagation();
-  event.waitUntil(self.registration.showNotification(notice.title,{
+  event.waitUntil((async()=>{
+    const data=payload.data||{};
+    if(data.type==='cliente_mensaje'&&(!data.targetUid||await notificationOwnerV222()!==data.targetUid))return;
+    await self.registration.showNotification(notice.title,{
     body:notice.body.slice(0,500),
     tag:payload.webpush?.notification?.tag||'sofia-equipo',
     renotify:true,silent:false,vibrate:[200,100,200],
     icon:new URL('./icons/icon-192.png',self.location.href).href,
-    data:{sofia:true,url:new URL('./pedidos.html',self.location.href).href}
-  }));
+    data:{sofia:true,url:new URL('./pedidos.html',self.location.href).href,targetUid:data.targetUid||'',conversationId:/^[a-f0-9]{64}$/.test(data.conversationId||'')?data.conversationId:''}
+    });
+  })());
 });
 self.addEventListener('notificationclick', event => {
   if(!event.notification.data?.sofia)return;
   event.stopImmediatePropagation();event.notification.close();
   const base=new URL('./pedidos.html',self.location.href).href;
-  const url=base+'#whatsapp-equipo';
+  const conversationId=event.notification.data.conversationId||'';
+  const url=base+'#whatsapp-equipo'+(conversationId?'='+conversationId:'');
   event.waitUntil((async()=>{
+    if(event.notification.data.targetUid&&await notificationOwnerV222()!==event.notification.data.targetUid)return;
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     const existing=windows.find(w=>w.url.split('?')[0].split('#')[0]===base);
-    if(existing){await existing.focus();existing.postMessage({type:'SUPERKIDS_ABRIR_WHATSAPP_EQUIPO'});return;}
+    if(existing){await existing.focus();existing.postMessage({type:'SUPERKIDS_ABRIR_WHATSAPP_EQUIPO',conversationId});return;}
     return self.clients.openWindow(url);
   })());
 });
@@ -32,7 +48,7 @@ try {
 } catch(error) {console.warn('FCM no disponible; modo offline conservado');}
 const CACHE_APP = VERSION + '-app';
 const CACHE_RECURSOS = VERSION + '-recursos';
-const ARCHIVOS_APP = ['./', './index.html', './pedidos.html', './manifest.json', './manifest-admin.json', './pwa.js?v=20261016-v132', './sofia-gestion-v43.js?v=90', './icons/icon-192.png', './icons/icon-512.png'];
+const ARCHIVOS_APP = ['./', './index.html', './pedidos.html', './manifest.json', './manifest-admin.json', './pwa.js?v=20261128-v222', './sofia-gestion-v43.js?v=222', './icons/icon-192.png', './icons/icon-512.png'];
 const LIBRERIAS = [
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js',
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js',

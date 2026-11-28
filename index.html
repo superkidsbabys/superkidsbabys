@@ -508,7 +508,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
     <link rel="manifest" href="./manifest.json?v=20260927-offline-v3">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
-    <script src="./pwa.js?v=20261016-v132" defer></script>
+    <script src="./pwa.js?v=20261128-v222" defer></script>
     <title>SuperKids & Babys - Ropa Importada para Bebés y Niños | Envíos a toda Colombia</title>
     <meta name="description" content="Tienda online de ropa importada para bebés y niños de 0 a 10 años: Carter's y otras marcas. Mamelucos, conjuntos, vestidos y más. Envíos a toda Colombia con pago contra entrega.">
     <meta name="keywords" content="ropa para bebés, ropa importada niños, Carter's Colombia, mamelucos bebé, ropa infantil, SuperKids Babys, tienda de ropa para niños Colombia">
@@ -9015,6 +9015,46 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   const b=node('button','🔎 Cotejo de inventario');b.id='btn-cotejo-inventario-v220';b.type='button';b.style.cssText='padding:12px 18px;background:#167969;color:white;border:0;border-radius:12px;font:inherit;font-weight:800;margin:10px 0;cursor:pointer';b.onclick=abrir;host.before(b);
  }
  new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});mount();window.addEventListener('superkids-session-change',mount);
+})();
+
+</script>
+<script id="chat-amplio-v222">
+(function(){
+ 'use strict';
+ const style=document.createElement('style');style.id='wa-amplio-v222';style.textContent=`
+ #wa-inbox-root{inset:8px;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);width:auto;border-radius:16px;grid-template-columns:280px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
+ #wa-inbox-root .wa-top{grid-row:1;grid-column:1/-1;padding:10px 14px}
+ #wa-inbox-root #wa-inbox-status{grid-row:2;grid-column:1/-1;margin:0;padding:6px 14px}
+ #wa-inbox-root .wa-sidebar{grid-row:3/6;grid-column:1;min-height:0;overflow:auto}
+ #wa-inbox-root #wa-inbox-messages{grid-row:3;grid-column:2;min-height:0;padding:16px;gap:12px}
+ #wa-inbox-root .wa-compose{grid-row:4;grid-column:2;padding:9px 14px;max-height:42dvh;overflow:auto}
+ #wa-inbox-root .wa-client-card{grid-row:5;grid-column:2;min-width:0;padding:7px 14px}
+ #wa-inbox-root .wa-internal-notice{grid-row:6;grid-column:1/-1;max-height:72px;overflow:auto}
+ #wa-inbox-root .wa-bubble{max-width:86%;font-size:15px;line-height:1.6}
+ #wa-inbox-root .wa-bubble p{font-size:15px}
+ #wa-inbox-root .wa-controls{margin-bottom:7px;gap:6px}
+ #wa-inbox-root textarea{min-height:46px;max-height:96px;font-size:14px}
+ #wa-inbox-root .wa-tools-v222{margin-top:7px}
+ #wa-inbox-root .wa-tools-v222>summary{cursor:pointer;color:#075e54;font-weight:700;font-size:12px;padding:4px 0}
+ #wa-inbox-root.wa-ventana-normal-v222{inset:auto 5% max(20px,4vh);height:min(82dvh,760px)}
+ @media(min-width:701px) and (max-width:1000px){#wa-inbox-root{grid-template-columns:230px minmax(0,1fr)}}
+ @media(max-width:700px){
+  #wa-inbox-root{inset:0;height:100dvh;max-height:100dvh;width:100%;border:0;border-radius:0;grid-template-columns:minmax(0,1fr)}
+  #wa-inbox-root .wa-sidebar{grid-row:3/6;grid-column:1}
+  #wa-inbox-root.wa-chat-open #wa-inbox-messages{grid-row:3;grid-column:1;padding:12px;display:flex}
+  #wa-inbox-root.wa-chat-open .wa-compose{grid-row:4;grid-column:1;display:block;max-height:36dvh;padding:7px 10px}
+  #wa-inbox-root .wa-client-card{grid-row:5;grid-column:1;font-size:11px}
+  #wa-inbox-root .wa-bubble{max-width:94%}
+  #wa-inbox-root .wa-controls button{padding:5px 7px;font-size:10px}
+  #wa-inbox-root .wa-resize-v222{display:none}
+ }
+ `;document.head.append(style);
+ function mount(){
+  const root=document.getElementById('wa-inbox-root');if(!root||root.dataset.amplioV222)return;root.dataset.amplioV222='1';
+  const compose=root.querySelector('.wa-compose');if(compose){const tools=document.createElement('details'),summary=document.createElement('summary');tools.className='wa-tools-v222';summary.textContent='Órdenes a Sofía y plantillas';tools.append(summary);for(const selector of ['.wa-note','.wa-sofia-order','.wa-template-row']){const child=compose.querySelector(selector);if(child)tools.append(child);}compose.append(tools);}
+  const top=root.querySelector('.wa-top');if(top){const b=document.createElement('button');b.type='button';b.className='wa-resize-v222';b.textContent='Ventana normal';b.setAttribute('aria-label','Cambiar tamaño de la ventana del chat');b.onclick=()=>{const small=root.classList.toggle('wa-ventana-normal-v222');b.textContent=small?'Ampliar':'Ventana normal';};top.append(b);}
+ }
+ new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});mount();
 })();
 
 </script>

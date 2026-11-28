@@ -16,6 +16,25 @@
   const authorized=()=>ALLOWED.has(uid());
   function checkSession(expected,version){if(!authorized()||uid()!==expected||sessionVersion!==version)throw Error('La sesión cambió. Vuelve a abrir Gestión.');}
   function stopForeground(){if(unsubscribe){unsubscribe();unsubscribe=null;}}
+  function listenForegroundV222(mod,messaging,registration,expected,version,status){
+    stopForeground();unsubscribe=mod.onMessage(messaging,payload=>{
+      if(uid()!==expected||sessionVersion!==version||!authorized())return;
+      const data=payload.data||{};
+      if(data.type==='cliente_mensaje'&&data.targetUid!==expected)return;
+      status.textContent=payload.notification?.body||'Hay casos pendientes de Sofía';
+      registration.showNotification(payload.notification?.title||'SuperKids · Sofía',{body:status.textContent,tag:data.eventId?'sofia-mensaje-'+data.eventId:'sofia-equipo',renotify:true,data:{sofia:true,targetUid:data.targetUid||'',conversationId:data.conversationId||''}}).catch(()=>{});
+    });
+  }
+  let foregroundConnectingV222=false;
+  async function reconnectForegroundV222(root){
+    if(foregroundConnectingV222||unsubscribe||!deviceToken||!authorized()||!('Notification' in window)||Notification.permission!=='granted')return;
+    foregroundConnectingV222=true;const expected=uid(),version=sessionVersion;
+    try{
+      const mod=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js');if(!await mod.isSupported())return;
+      const app=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),registration=await navigator.serviceWorker.ready;checkSession(expected,version);
+      listenForegroundV222(mod,mod.getMessaging(app.getApps()[0]),registration,expected,version,root.querySelector('[role="status"]'));
+    }finally{foregroundConnectingV222=false;}
+  }
   function paintDeviceButton(busy=false){
     const button=document.getElementById('sofia-device-toggle-v44');if(!button)return;
     const active=Boolean(deviceToken);
@@ -72,12 +91,8 @@
         checkSession(expected,version);
         await window.sofiaEquipoV43({action:'registrar-dispositivo',token:nextToken});
         checkSession(expected,version);deviceToken=nextToken;try{localStorage.setItem(DEVICE_KEY,deviceToken);}catch{}
-        stopForeground();unsubscribe=mod.onMessage(messaging,payload=>{
-          if(uid()!==expected||sessionVersion!==version||!authorized())return;
-          status.textContent=payload.notification?.body||'Hay casos pendientes de Sofía';
-          registration.showNotification(payload.notification?.title||'SuperKids · Sofía',{body:status.textContent,tag:'sofia-equipo',renotify:true,data:{sofia:true}}).catch(()=>{});
-        });
-        status.textContent='Dispositivo registrado. Falta comprobar un aviso real con Gestión en segundo plano.';
+        listenForegroundV222(mod,messaging,registration,expected,version,status);
+        status.textContent=expected==='F2SHGFQYSuMWlkbQKV8yrKAXgaH3'?'Dispositivo registrado para avisarte de cada mensaje de clientes, aunque no pidan asesora. Prueba también con Gestión en segundo plano.':'Dispositivo registrado para los avisos habituales del equipo.';
       }catch(error){status.textContent=error.message;}finally{paintDeviceButton();}
     };
     const disable=document.createElement('button');disable.type='button';disable.textContent='Desactivar avisos de este dispositivo';disable.onclick=async()=>{
@@ -91,6 +106,8 @@
   async function refresh(){
     installLogout();const requestVersion=++refreshVersion,expected=uid(),version=sessionVersion;
     const root=panel();if(!ALLOWED.has(window.usuarioActual?.uid)){root.hidden=true;return;}root.hidden=false;
+    root.querySelector('strong').textContent=uid()==='F2SHGFQYSuMWlkbQKV8yrKAXgaH3'?'Sofía · avisos y mensajes para Yohana':'Sofía · avisos del equipo';
+    reconnectForegroundV222(root).catch(()=>{});
     try {
       const result=await window.sofiaEquipoV43();checkSession(expected,version);if(requestVersion!==refreshVersion)return;const list=root.querySelector('#sofia-casos-v43');list.replaceChildren();
       for(const [index,notice] of result.avisos.entries()){

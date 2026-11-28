@@ -488,7 +488,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20260927-logo">
     <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=20260927-logo">
     <script src="./pwa.js?v=20261016-v138" defer></script>
-    <script src="./sofia-gestion-v43.js?v=207" defer></script>
+    <script src="./sofia-gestion-v43.js?v=222" defer></script>
 <script src="./gestion-cotizaciones-apartados-v104.js?v=133" defer></script>
     <title>SuperKids &amp; Babys - Panel de Gestión</title>
     <style id="dynamic-theme">:root { --color-banner: #f5d6ed; --color-texto-banner: #1c1717; --color-fondo: #fbeaf8; --color-tarjeta: #f9e2ed; --color-texto: #2a2222; --color-precio: #ff5cd6; --textura-banner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M10 17s-7-4.5-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 17 8c0 4.5-7 9-7 9z' fill='rgba(255,255,255,0.2)'/%3E%3C/svg%3E"); --textura-size: 20px 20px; --tamano-titulo: 32px; --tamano-descripcion: 14px; --tamano-logo: 130px; --color-btn-carrito: #35c700; --color-btn-carrito-texto: #ffffff; --color-etiqueta-desc: #e74c3c; --color-etiqueta-desc-texto: #ffffff; --opacidad-etiqueta-desc: 0.7; }</style>
@@ -13463,19 +13463,19 @@ document.addEventListener('DOMContentLoaded', function() {
     templateSend.onclick=async()=>{if(!current)return;const name=window.prompt('Escribe el primer nombre de la clienta para la plantilla:', currentProfileName||'amiga');if(name===null)return;if(!confirm('¿Enviar la plantilla “retomar_conversacion”? Se usa solo para reabrir un chat vencido y puede tener cobro de Marketing.'))return;templateSend.disabled=true;try{const result=await api('send-template',{conversation:current,name,requestId:crypto.randomUUID()});await refresh();internalNotice(result.status==='accepted'?'Plantilla enviada a la clienta. Cuando pulse “Continuar conversacion”, Sofía podrá responder.':(result.error||'Revisa el estado de la plantilla.'));}catch(e){internalNotice(e.message);status(e.message);}finally{templateSend.disabled=false;}};
     root.append(compose);document.body.append(root);
     const launcher=element('button','💬 WhatsApp del equipo');launcher.id='wa-inbox-launcher';launcher.style.cssText='position:fixed;left:16px;bottom:84px;z-index:9000;padding:12px;border-radius:12px;background:#128c7e;color:white;display:none';
-    let lastUid='',requestedInbox=location.hash==='#whatsapp-equipo';
+    let lastUid='',requestedInbox=/^#whatsapp-equipo(?:=|$)/.test(location.hash),requestedConversation=/^#whatsapp-equipo=([a-f0-9]{64})$/.exec(location.hash)?.[1]||'';
     function syncSession(){
       const uid=window.usuarioActual?.uid||'',allowed=[UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA].includes(uid);
       if(uid!==lastUid||!allowed){if(uid!==lastUid)sessionEpoch++;root.style.display='none';history.replaceChildren();list.replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;confirmacionEnvioUid='';lastUid=uid;}
       renderInboxControls();
       launcher.style.setProperty('display',allowed?'block':'none','important');
-      if(allowed&&requestedInbox){requestedInbox=false;root.style.display='grid';refresh();}
+      if(allowed&&requestedInbox){requestedInbox=false;root.style.display='grid';const target=requestedConversation;requestedConversation='';if(target)openConversation(target).catch(e=>status(e.message));else refresh();}
       return allowed;
     }
     launcher.style.zIndex='19000';
     launcher.onclick=()=>{if(!syncSession())return;if(window.matchMedia('(max-width:700px)').matches)showConversationList();root.style.display='grid';refresh();};document.body.append(launcher);
     window.abrirWhatsappEquipo=async(id)=>{if(!syncSession())return;root.style.display='grid';if(id)await openConversation(id);else{showConversationList();await refresh();}};
-    navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='SUPERKIDS_ABRIR_WHATSAPP_EQUIPO'){requestedInbox=true;syncSession();}});
+    navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='SUPERKIDS_ABRIR_WHATSAPP_EQUIPO'){requestedInbox=true;requestedConversation=/^[a-f0-9]{64}$/.test(event.data.conversationId||'')?event.data.conversationId:'';syncSession();}});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&root.style.display!=='none'){root.style.display='none';document.getElementById('wa-inbox-list').replaceChildren();document.getElementById('wa-inbox-messages').replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;}});
     window.addEventListener('superkids-session-change',syncSession);
     window.addEventListener('focus',syncSession);
@@ -13844,6 +13844,46 @@ document.addEventListener('DOMContentLoaded', function() {
   const b=node('button','🔎 Cotejo de inventario');b.id='btn-cotejo-inventario-v220';b.type='button';b.style.cssText='padding:12px 18px;background:#167969;color:white;border:0;border-radius:12px;font:inherit;font-weight:800;margin:10px 0;cursor:pointer';b.onclick=abrir;host.before(b);
  }
  new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});mount();window.addEventListener('superkids-session-change',mount);
+})();
+
+</script>
+<script id="chat-amplio-v222">
+(function(){
+ 'use strict';
+ const style=document.createElement('style');style.id='wa-amplio-v222';style.textContent=`
+ #wa-inbox-root{inset:8px;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);width:auto;border-radius:16px;grid-template-columns:280px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
+ #wa-inbox-root .wa-top{grid-row:1;grid-column:1/-1;padding:10px 14px}
+ #wa-inbox-root #wa-inbox-status{grid-row:2;grid-column:1/-1;margin:0;padding:6px 14px}
+ #wa-inbox-root .wa-sidebar{grid-row:3/6;grid-column:1;min-height:0;overflow:auto}
+ #wa-inbox-root #wa-inbox-messages{grid-row:3;grid-column:2;min-height:0;padding:16px;gap:12px}
+ #wa-inbox-root .wa-compose{grid-row:4;grid-column:2;padding:9px 14px;max-height:42dvh;overflow:auto}
+ #wa-inbox-root .wa-client-card{grid-row:5;grid-column:2;min-width:0;padding:7px 14px}
+ #wa-inbox-root .wa-internal-notice{grid-row:6;grid-column:1/-1;max-height:72px;overflow:auto}
+ #wa-inbox-root .wa-bubble{max-width:86%;font-size:15px;line-height:1.6}
+ #wa-inbox-root .wa-bubble p{font-size:15px}
+ #wa-inbox-root .wa-controls{margin-bottom:7px;gap:6px}
+ #wa-inbox-root textarea{min-height:46px;max-height:96px;font-size:14px}
+ #wa-inbox-root .wa-tools-v222{margin-top:7px}
+ #wa-inbox-root .wa-tools-v222>summary{cursor:pointer;color:#075e54;font-weight:700;font-size:12px;padding:4px 0}
+ #wa-inbox-root.wa-ventana-normal-v222{inset:auto 5% max(20px,4vh);height:min(82dvh,760px)}
+ @media(min-width:701px) and (max-width:1000px){#wa-inbox-root{grid-template-columns:230px minmax(0,1fr)}}
+ @media(max-width:700px){
+  #wa-inbox-root{inset:0;height:100dvh;max-height:100dvh;width:100%;border:0;border-radius:0;grid-template-columns:minmax(0,1fr)}
+  #wa-inbox-root .wa-sidebar{grid-row:3/6;grid-column:1}
+  #wa-inbox-root.wa-chat-open #wa-inbox-messages{grid-row:3;grid-column:1;padding:12px;display:flex}
+  #wa-inbox-root.wa-chat-open .wa-compose{grid-row:4;grid-column:1;display:block;max-height:36dvh;padding:7px 10px}
+  #wa-inbox-root .wa-client-card{grid-row:5;grid-column:1;font-size:11px}
+  #wa-inbox-root .wa-bubble{max-width:94%}
+  #wa-inbox-root .wa-controls button{padding:5px 7px;font-size:10px}
+  #wa-inbox-root .wa-resize-v222{display:none}
+ }
+ `;document.head.append(style);
+ function mount(){
+  const root=document.getElementById('wa-inbox-root');if(!root||root.dataset.amplioV222)return;root.dataset.amplioV222='1';
+  const compose=root.querySelector('.wa-compose');if(compose){const tools=document.createElement('details'),summary=document.createElement('summary');tools.className='wa-tools-v222';summary.textContent='Órdenes a Sofía y plantillas';tools.append(summary);for(const selector of ['.wa-note','.wa-sofia-order','.wa-template-row']){const child=compose.querySelector(selector);if(child)tools.append(child);}compose.append(tools);}
+  const top=root.querySelector('.wa-top');if(top){const b=document.createElement('button');b.type='button';b.className='wa-resize-v222';b.textContent='Ventana normal';b.setAttribute('aria-label','Cambiar tamaño de la ventana del chat');b.onclick=()=>{const small=root.classList.toggle('wa-ventana-normal-v222');b.textContent=small?'Ampliar':'Ventana normal';};top.append(b);}
+ }
+ new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});mount();
 })();
 
 </script>
