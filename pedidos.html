@@ -13877,7 +13877,7 @@ document.addEventListener('DOMContentLoaded', function() {
   #wa-inbox-root .wa-controls button{padding:5px 7px;font-size:10px}
   #wa-inbox-root .wa-resize-v222{display:none}
  }
- `;document.head.append(style);
+ `.replaceAll('#wa-inbox-root','#wa-inbox-root[data-amplio-v222]');document.body.append(style);
  function mount(){
   const root=document.getElementById('wa-inbox-root');if(!root||root.dataset.amplioV222)return;root.dataset.amplioV222='1';
   const compose=root.querySelector('.wa-compose');if(compose){const tools=document.createElement('details'),summary=document.createElement('summary');tools.className='wa-tools-v222';summary.textContent='Órdenes a Sofía y plantillas';tools.append(summary);for(const selector of ['.wa-note','.wa-sofia-order','.wa-template-row']){const child=compose.querySelector(selector);if(child)tools.append(child);}compose.append(tools);}
