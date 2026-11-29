@@ -178,7 +178,7 @@
     <loc>https://superkidsbabys.com/producto/conjunto-rosado-set-x4/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/aded3c48-685f-43e5-9ce1-b22f9e785c8c/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-11/f165364b-c2df-4502-accf-b39feefef9ba/full.jpg</image:loc></image:image>
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/a8e2a19e-f7d4-4735-9a8c-9ed971ece7aa/full.jpg</image:loc></image:image>
   </url>
   <url>
@@ -1949,7 +1949,6 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/e9d9442e-324a-43e9-b31d-9a302d40a87b/full.jpg</image:loc></image:image>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/2e29d2e5-9c50-4596-84f4-58c898c20f07/full.jpg</image:loc></image:image>
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/d7062074-2e6b-4699-a470-2b5499f52cb8/full.jpg</image:loc></image:image>
   </url>
   <url>
@@ -2191,15 +2190,13 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/dd4f70f9-533f-4f0c-b903-b0ff56c6902b/full.jpg</image:loc></image:image>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/d764fe5a-3c11-45ae-88ef-d11bfcb748a6/full.jpg</image:loc></image:image>
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/dc762cef-e0e6-439f-9f33-9ac67d415f9b/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/chaqueta-azul-gatitos/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/4151c57b-80b8-4cf6-a3b5-5623abaa0ee9/full.jpg</image:loc></image:image>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/8a800672-5a64-4840-a991-9bafb81a0ac9/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-11/33885233-bf64-45ab-9184-c197393bcccc/full.jpg</image:loc></image:image>
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/e405d932-1379-4541-a974-34983761c7d2/full.jpg</image:loc></image:image>
   </url>
   <url>
@@ -2237,7 +2234,7 @@
     <loc>https://superkidsbabys.com/producto/jeans-negros-mariposas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/9418fc7a-523e-4e97-a652-15ebed5712f9/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-11/0e4beac5-f831-422d-9254-be57bb0eaefa/full.jpg</image:loc></image:image>
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/a4247477-afbb-4e67-bf9d-8e9d4f15d203/full.jpg</image:loc></image:image>
   </url>
   <url>
@@ -4329,7 +4326,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/categoria/outlet-ultimas-tallas/</loc>
+    <loc>https://superkidsbabys.com/categoria/coleccion-navidad/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -4354,12 +4351,17 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/categoria/coleccion-navidad/</loc>
+    <loc>https://superkidsbabys.com/categoria/super-ofertas-navidenas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://superkidsbabys.com/categoria/vestidos/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://superkidsbabys.com/categoria/outlet-ultimas-tallas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
