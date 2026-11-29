@@ -13931,6 +13931,75 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 
 </script>
+<script id="exportar-prendas-v228">
+(function(){
+ 'use strict';
+ const ADMIN='F2SHGFQYSuMWlkbQKV8yrKAXgaH3';
+ const columns=['Alcance de exportación','Origen','ID documento','ID documento original','Pedido','Número interno','Fecha registrada','Fecha ISO','Estado','Tipo de venta','Ítem','Referencia','Producto','Talla','Cantidad','Precio unitario','ID producto','Stock descontado','Stock devuelto','Factura anulada','Confirmación cliente','Fecha eliminación','Posible duplicado','Datos por revisar'];
+ const str=v=>v===null||v===undefined?'':String(v);
+ const flag=v=>v===true?'Sí':v===false?'No':'Sin confirmar';
+ const number=v=>v===null||v===undefined||v===''?null:Number.isFinite(Number(v))?Number(v):null;
+ function date(p){
+  const raw=p.timestampPedido??p.timestamp;
+  const ms=typeof raw?.toMillis==='function'?raw.toMillis():raw?.seconds!==undefined?Number(raw.seconds)*1000:number(raw);
+  if(ms!==null&&Number.isFinite(ms)&&ms>0){const d=new Date(ms);if(Number.isFinite(d.getTime()))return d.toISOString();}
+  // Las fechas locales ambiguas se conservan como texto, sin adivinar mes y día.
+  if(/^\d{4}-\d{2}-\d{2}T/.test(str(p.fecha))){const d=new Date(p.fecha);if(Number.isFinite(d.getTime()))return d.toISOString();}
+  return '';
+ }
+ function orderKey(p){const raw=str(p.numOrden).toUpperCase().replace(/[#\s]/g,''),n=raw.match(/^(?:SK)?0*(\d+)$/);return Number(p.num)>0?'N:'+Number(p.num):n?'N:'+Number(n[1]):'';}
+ function build(records,scope='Pedidos y papelera del servidor'){
+  const keys=new Map();for(const r of records){const k=orderKey(r.data);if(k)keys.set(k,(keys.get(k)||0)+1);}
+  return records.flatMap(r=>{
+   const p=r.data||{},items=Array.isArray(p.items)&&p.items.length?p.items:[null],iso=date(p),dup=(keys.get(orderKey(p))||0)>1?'Sí: revisar documentos del mismo pedido':'No detectado';
+   return items.map((item,index)=>{
+    const i=item||{},quantity=number(i.cant??i.cantidad),price=number(i.precio??i.valor??i.precioUnitario),reference=str(i.cod??i.codigo??i.ref??i.referencia),size=str(i.talla),issues=[];
+    if(!item)issues.push('Pedido sin prendas guardadas');
+    if(!reference)issues.push('Sin referencia: revisar ID producto');if(!size)issues.push('Sin talla');
+    if(quantity===null||!Number.isSafeInteger(quantity)||quantity<=0)issues.push('Cantidad no válida o sin dato');
+    if(!iso)issues.push('Fecha ISO no verificable: usar fecha registrada');
+    if(typeof p.stockDescontado!=='boolean')issues.push('Descuento de stock sin confirmar');
+    if(p.stockDescontado===true&&p.stockDevuelto!==true&&/anulad|cancel/i.test(str(p.estado)))issues.push('Cancelación con stock descontado: revisar devolución');
+    return [scope,r.origin,r.id,str(p._firebaseIdOrianteriorl??p._firebaseId??''),str(p.numOrden??p.num),str(p.num),str(p.fecha),iso,str(p.estado),str(p.tipoVenta),item?index+1:'',reference,str(i.nom??i.nombre),size,quantity??'Sin dato',price??'Sin dato',str(i.id_prod??i.idProducto??i.productoId??i.id),flag(p.stockDescontado),flag(p.stockDevuelto),flag(p.facturaAnulada),str(p.confirmacionCliente),str(p.eliminadoEn),dup,issues.join(' · ')];
+   });
+  });
+ }
+ function csv(rows){const quote=v=>{let s=str(v);if(/^[\s]*[=+@-]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return '\ufeff'+[columns,...rows].map(r=>r.map(quote).join(';')).join('\r\n');}
+ async function read(sdk,db){
+  const results=await Promise.allSettled(['pedidos','pedidos_papelera'].map(name=>sdk.getDocsFromServer(sdk.collection(db,name))));
+  if(results[0].status==='rejected')throw Error('No se pudo leer el historial de pedidos del servidor. No se exportó una copia incompleta.');
+  const partial=results[1].status==='rejected',scope=partial?'PARCIAL: pedidos del servidor; papelera no disponible':'Pedidos y papelera disponibles en servidor';
+  const records=[];results.forEach((r,index)=>{if(r.status==='fulfilled')r.value.docs.forEach(doc=>records.push({origin:index===0?'pedidos':'pedidos_papelera',id:doc.id,data:doc.data()}));});
+  return {records,partial,scope};
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={build,csv,read,columns,date};return;}
+ const authorized=()=>window.usuarioActual?.uid===ADMIN;
+ let busy=false,epoch=0;
+ window.addEventListener('superkids-session-change',()=>{epoch++;mount();});
+ async function download(button,status){
+  if(!authorized()||busy)return;busy=true;const session=epoch;button.disabled=true;status.textContent='Consultando todos los pedidos del servidor…';
+  try{
+   const db=window.db;if(!db)throw Error('Espera a que inicie Gestión y vuelve a intentar.');
+   const sdk=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+   const result=await read(sdk,db);if(!authorized()||epoch!==session)throw Error('La sesión cambió. No se descargó el historial.');
+   if(!result.records.length)throw Error('No se encontraron pedidos guardados.');
+   const rows=build(result.records,result.scope),blob=new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='detalle-prendas-pedidos'+(result.partial?'-PARCIAL':'')+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   status.textContent=result.records.length+' documentos exportados y '+rows.length+' líneas de detalle. '+(result.partial?'ATENCIÓN: la papelera no estuvo disponible; el archivo está marcado PARCIAL.':'Incluye pedidos y papelera que aún exista en el servidor.')+' Los posibles duplicados y datos faltantes están marcados; no se cuentan todos los pedidos como ventas.';
+  }catch(e){status.textContent=e.message||'No se pudo exportar. Reintenta.';}finally{busy=false;button.disabled=false;}
+ }
+ function mount(){
+  for(const [hostId,id]of [['rv-exportaciones','ventas'],['stock-resumen','inventario']]){
+   const host=document.getElementById(hostId),existing=document.getElementById('detalle-prendas-v228-'+id);
+   if(!authorized()){existing?.remove();continue;}if(!host||existing)continue;
+   const box=document.createElement('div');box.id='detalle-prendas-v228-'+id;box.style.cssText='margin:9px 0;max-width:850px';
+   const b=document.createElement('button');b.type='button';b.textContent='📥 Exportar detalle de prendas de pedidos';b.style.cssText='padding:12px 16px;background:#6d3e79;color:white;border:0;border-radius:10px;font:inherit;font-weight:800;cursor:pointer';
+   const note=document.createElement('p');note.style.cssText='font-size:12px;color:#526660;margin:7px 0';note.textContent='Solo Yohana. Descarga todos los pedidos disponibles, una línea por prenda, con referencia, talla, cantidad y estado de stock.';b.onclick=()=>download(b,note);box.append(b,note);hostId==='stock-resumen'?host.before(box):host.append(box);
+  }
+ }
+ new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});mount();
+})();
+
+</script>
 </body></html>
 
 
