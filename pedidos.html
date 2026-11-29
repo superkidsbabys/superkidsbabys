@@ -13714,13 +13714,25 @@ document.addEventListener('DOMContentLoaded', function() {
  const ADMIN='F2SHGFQYSuMWlkbQKV8yrKAXgaH3';
  const ref=v=>String(v??'').trim().toUpperCase();
  const clean=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- function size(v){return ref(clean(v).replace(/\bmes(?:es)?\b/g,'M').replace(/\banos?\b/g,'T').replace(/\s+/g,''));}
+ function size(v){const s=ref(clean(v).replace(/\bmes(?:es)?\b/g,'M').replace(/\banos?\b/g,'T').replace(/\s+/g,''));return /^\d+$/.test(s)?s+'T':s;}
  function qty(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isSafeInteger(n)&&n>=0?n:null;}
  function fecha(v){
   if(v?.seconds)return fecha(Number(v.seconds)*1000);
   if(typeof v==='number'){const d=new Date(v);return Number.isFinite(d.getTime())?d.toISOString().slice(0,10):'';}
   const s=String(v||'');if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
   const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):'';
+ }
+ function leerConteoV226(datos){
+  const rows=new Map(),issues=[];let unidades=0;const referencias=new Set();
+  for(const [codigo,registro] of Object.entries(datos&&typeof datos==='object'&&!Array.isArray(datos)?datos:{})){
+   const r=ref(registro?.ref||codigo);if(!r||!registro?.tallas||typeof registro.tallas!=='object'||Array.isArray(registro.tallas)){issues.push('Registro de conteo inválido: '+codigo);continue;}
+   for(const [talla,cantidad]of Object.entries(registro.tallas)){
+    const t=size(talla),n=qty(cantidad);if(!t||n===null){issues.push('Conteo sin talla o cantidad válida: '+r+' '+talla);continue;}
+    const key=JSON.stringify([r,t]),prev=rows.get(key);
+    rows.set(key,{key,ref:r,talla:t,nombre:String(registro.nombre||''),cantidad:(prev?.cantidad||0)+n,fecha:String(registro.actualizadoEn||'')});unidades+=n;referencias.add(r);
+   }
+  }
+  return {rows:[...rows.values()],issues,unidades,referencias:referencias.size};
  }
  function analizar(data,desde=''){
   const rows=new Map(),byId=new Map(),byRef=new Map(),duplicates=new Set(),issues=[];
@@ -13776,9 +13788,11 @@ document.addEventListener('DOMContentLoaded', function() {
     a.detalles.push({tipo,fecha:d,documento:key,cantidad:n,nota:estado});
    }
   }
-  return {rows:[...rows.values()].sort((a,b)=>a.ref.localeCompare(b.ref,undefined,{numeric:true})||a.talla.localeCompare(b.talla,undefined,{numeric:true})),issues:[...new Set(issues)]};
+  const contado=leerConteoV226(data.conteo);issues.push(...contado.issues);
+  for(const c of contado.rows){const a=row(c.ref,c.talla);a.fisico=c.cantidad;a.fechaConteo=c.fecha;if(!a.nombre)a.nombre=c.nombre;if(c.talla==='PENDIENTE')a.alertas.add('Conteo pendiente de identificar talla');}
+  return {rows:[...rows.values()].sort((a,b)=>a.ref.localeCompare(b.ref,undefined,{numeric:true})||a.talla.localeCompare(b.talla,undefined,{numeric:true})),issues:[...new Set(issues)],conteo:contado};
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={analizar,size,fecha};return;}
+ if(typeof module!=='undefined'&&module.exports){module.exports={analizar,size,fecha,leerConteoV226};return;}
  const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
  const isAdmin=()=>window.usuarioActual?.uid===ADMIN;
  let abierto=false;
@@ -13795,6 +13809,12 @@ document.addEventListener('DOMContentLoaded', function() {
    const failed=results.map((r,i)=>r.status==='rejected'?names[i]+': '+r.reason.message:'').filter(Boolean);if(failed.length)throw Error('No se pudo completar la consulta: '+failed.join(' · '));
    const lists=results.map(r=>r.value.docs.map(d=>({...d.data(),_docId:d.id})));
    const data={productos:lists[0],entradas:lists[1],pedidos:lists[2],salidas:lists[3]},consultado=new Date().toLocaleString('es-CO');
+   // Solo lectura: nunca llama a la sincronización que podría subir datos al servidor.
+   const sources=[],countErrors=[];
+   try{const snap=await sdk.getDocFromServer(sdk.doc(db,'config_tienda','inventario_mudanza_yohana'));if(snap.exists()){const c=snap.data();sources.push({id:'nube',label:'Conteo sincronizado',datos:c.datos||{},fecha:c.actualizadoEn||''});}}catch(e){countErrors.push('No se pudo leer el conteo de la nube: '+e.message);}
+   try{const raw=localStorage.getItem('superkidsInventarioMudanzaV1');if(raw)sources.push({id:'local',label:'Conteo de este equipo',datos:JSON.parse(raw),fecha:localStorage.getItem('superkidsInventarioMudanzaFechaLocalV1')||''});}catch(e){countErrors.push('No se pudo leer el conteo local: '+e.message);}
+   sources.forEach(s=>s.resumen=leerConteoV226(s.datos));
+   sources.sort((a,b)=>(Date.parse(b.fecha)||0)-(Date.parse(a.fecha)||0)||(a.id==='nube'?-1:1));
    const inputs=new Map();let report,visible=[];
    const bar=node('div');bar.style.cssText='display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0';
    function control(label,input){const l=node('label',label);l.append(node('br'),input);bar.append(l);return input;}
@@ -13802,11 +13822,18 @@ document.addEventListener('DOMContentLoaded', function() {
    const scope=control('Prendas',node('select'));for(const [v,label]of [['todas','Todo el inventario'],['nuevas','Última colección (etiqueta vigente)'],['anteriores','Anteriores / sin etiqueta']]){const o=node('option',label);o.value=v;scope.append(o);}
    const search=control('Buscar referencia o nombre',node('input'));search.type='search';
    const filter=control('Mostrar',node('select'));for(const [v,label]of [['todas','Todas'],['diferencias','Con diferencia física'],['sinentrada','Sin entrada registrada'],['revisar','Datos por revisar']]){const o=node('option',label);o.value=v;filter.append(o);}
+   const countSource=control('Conteo físico para comparar',node('select'));
+   for(const s of sources){const o=node('option',s.label+' · '+s.resumen.referencias+' referencias · '+s.resumen.unidades+' unidades'+(s.fecha?' · '+new Date(s.fecha).toLocaleString('es-CO'): ' · Sin fecha'));o.value=s.id;countSource.append(o);}
+   const manual=node('option','Solo ingreso manual / conteo guardado del cotejo');manual.value='manual';countSource.append(manual);
+   const initial=sources.find(s=>s.resumen.rows.length);countSource.value=initial?.id||'manual';data.conteo=initial?.datos||{};
+   const countNote=node('p');countNote.style.cssText='padding:12px;background:#fff5dc;border-radius:10px;white-space:pre-line';
+   function explainCount(){const s=sources.find(s=>s.id===countSource.value);countNote.textContent=(s?s.label+': '+s.resumen.referencias+' referencias, '+s.resumen.unidades+' unidades y '+s.resumen.rows.length+' combinaciones de talla. Fecha: '+(s.fecha?new Date(s.fecha).toLocaleString('es-CO'):'sin fecha verificable')+'.':'No se ha aplicado un conteo de inventario.')+'\nSe compara el conteo tal como fue guardado con el stock consultado ahora. Las tallas sin contar quedan “Sin cotejar”, no en cero. Revisa ventas y entradas posteriores al conteo; no se descuentan de nuevo automáticamente.'+(sources.length>1?'\nHay una copia en la nube y otra en este equipo: se seleccionó inicialmente la más reciente por fecha, sin sumarlas. Puedes cambiar la fuente.':'')+(countErrors.length?'\n'+countErrors.join('\n'):'');}
+   explainCount();
    const summary=node('p'),warnings=node('details');warnings.append(node('summary','Observaciones de los registros'));
    const scroll=node('div');scroll.style.cssText='overflow:auto;max-height:53vh';const table=node('table');table.style.cssText='width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px';scroll.append(table);
    const explanation=node('p','Vendidas = unidades de pedidos con descuento de stock confirmado, netas de devoluciones completas. Los pedidos antiguos sin esa confirmación se muestran aparte; no se supone que sean cero ventas. Entradas no registradas aparecen como “Sin registro”. El stock es el actual; las ventas corresponden al periodo elegido.');
-   panel.append(bar,summary,explanation,warnings,scroll);
-   function val(a){const raw=inputs.get(a.key);return raw===undefined||raw===''?null:Number(raw);}
+   panel.append(bar,countNote,summary,explanation,warnings,scroll);
+   function val(a){if(!inputs.has(a.key))return a.fisico??null;const raw=inputs.get(a.key);return raw===''?null:Number(raw);}
    function diff(a){const n=val(a);return n===null||a.sistema===null?null:n-a.sistema;}
    function render(){
     const q=clean(search.value);visible=report.rows.filter(a=>(scope.value==='todas'||(scope.value==='nuevas'?a.nueva:!a.nueva))&&(!q||clean(a.ref+' '+a.nombre).includes(q))&&(filter.value==='todas'||filter.value==='sinentrada'&&!a.tieneEntrada||filter.value==='revisar'&&a.alertas.size>0||filter.value==='diferencias'&&diff(a)!==null&&diff(a)!==0));
@@ -13814,7 +13841,7 @@ document.addEventListener('DOMContentLoaded', function() {
     table.replaceChildren();const head=node('thead'),hr=node('tr');for(const t of ['Referencia','Prenda','Talla','Entradas','Vendidas confirmadas','Pendientes','Pedidos sin confirmar stock','Otras salidas','Stock sistema','Conteo físico','Físico − sistema','Detalle'])hr.append(node('th',t));head.append(hr);table.append(head);const body=node('tbody');table.append(body);
     for(const a of visible){
      const tr=node('tr');for(const value of [a.ref,a.nombre,a.talla,a.tieneEntrada?a.entradas:'Sin registro',a.vendidas,a.pendientes,a.sinConfirmar,a.salidas,a.sistema??'Sin producto'])tr.append(node('td',String(value)));
-     const cell=node('td'),input=node('input');input.type='number';input.min='0';input.step='1';input.placeholder='Sin contar';input.value=inputs.get(a.key)??'';input.style.cssText='width:90px;padding:8px';input.setAttribute('aria-label','Conteo físico '+a.ref+' '+a.talla);cell.append(input);tr.append(cell);
+     const cell=node('td'),input=node('input');input.type='number';input.min='0';input.step='1';input.placeholder='Sin contar';input.value=val(a)??'';input.style.cssText='width:90px;padding:8px';input.setAttribute('aria-label','Conteo físico '+a.ref+' '+a.talla);cell.append(input);tr.append(cell);
      const dc=node('td');function difference(){const d=diff(a);dc.textContent=d===null?'Sin cotejar':d>0?'+'+d:String(d);dc.style.color=d===null?'#666':d===0?'#087751':'#b42318';}difference();tr.append(dc);
      input.onchange=()=>{if(input.value!==''&&qty(input.value)===null){input.value=inputs.get(a.key)??'';return;}inputs.set(a.key,input.value);difference();summary.textContent=visible.length+' filas · '+visible.filter(x=>diff(x)!==null&&diff(x)!==0).length+' diferencias contadas · Consultado: '+consultado;};
      const more=node('details');more.append(node('summary',a.alertas.size?'⚠ Revisar':'Ver movimientos'));for(const message of a.alertas)more.append(node('p',message));
@@ -13825,15 +13852,17 @@ document.addEventListener('DOMContentLoaded', function() {
    }
    function recalculate(){report=analizar(data,since.value);warnings.replaceChildren(node('summary',report.issues.length+' observaciones generales'));report.issues.forEach(w=>warnings.append(node('p',w)));render();}
    since.onchange=recalculate;scope.onchange=filter.onchange=search.oninput=render;recalculate();
+   countSource.onchange=()=>{if(inputs.size&&!confirm('Cambiar de conteo descartará los cambios manuales de esta vista. El conteo original y el stock no se modifican. ¿Continuar?')){countSource.value=data.fuenteConteo||initial?.id||'manual';return;}inputs.clear();const s=sources.find(s=>s.id===countSource.value);data.conteo=s?.datos||{};data.fuenteConteo=countSource.value;explainCount();recalculate();};
    const tools=node('div');tools.style.cssText='display:flex;gap:9px;flex-wrap:wrap;margin-top:16px';
    const save=node('button','Guardar conteo en este equipo'),load=node('button','Recuperar conteo guardado'),csv=node('button','Exportar cotejo CSV');
    for(const b of [save,load,csv]){b.type='button';b.style.cssText='padding:11px;border:0;border-radius:10px;background:#167969;color:white;font:inherit';tools.append(b);}panel.append(tools);
-   save.onclick=()=>{try{localStorage.setItem('sk-cotejo-fisico-v220',JSON.stringify({fecha:new Date().toISOString(),conteos:[...inputs]}));status.textContent='Conteo guardado en este navegador. Exporta CSV para conservar una copia o llevarlo a otro equipo.';}catch(e){status.textContent='No se pudo guardar en este equipo. Exporta el cotejo CSV.';}};
-   load.onclick=()=>{try{const saved=JSON.parse(localStorage.getItem('sk-cotejo-fisico-v220')||'null');if(!saved)return alert('No hay conteo guardado en este navegador.');if(!confirm('Recuperar el conteo del '+new Date(saved.fecha).toLocaleString('es-CO')+' y compararlo con el stock consultado ahora. ¿Continuar?'))return;inputs.clear();for(const [k,v]of saved.conteos||[])if(v===''||qty(v)!==null)inputs.set(k,v);status.textContent='Conteo físico recuperado del '+new Date(saved.fecha).toLocaleString('es-CO')+'. Revisa si hubo ventas después de ese conteo.';render();}catch(e){status.textContent='No se pudo recuperar el conteo: '+e.message;}};
+   save.onclick=()=>{try{localStorage.setItem('sk-cotejo-fisico-v220',JSON.stringify({fecha:new Date().toISOString(),conteos:report.rows.filter(a=>val(a)!==null).map(a=>[a.key,String(val(a))])}));status.textContent='Conteo guardado en este navegador. Exporta CSV para conservar una copia o llevarlo a otro equipo.';}catch(e){status.textContent='No se pudo guardar en este equipo. Exporta el cotejo CSV.';}};
+   load.onclick=()=>{try{const saved=JSON.parse(localStorage.getItem('sk-cotejo-fisico-v220')||'null');if(!saved)return alert('No hay conteo guardado en este navegador.');if(!confirm('Recuperar el conteo del '+new Date(saved.fecha).toLocaleString('es-CO')+' y compararlo con el stock consultado ahora. ¿Continuar?'))return;const recovered=Object.create(null);for(const [k,v]of saved.conteos||[]){const pair=JSON.parse(k);if(!Array.isArray(pair)||pair.length!==2||v===''||qty(v)===null)continue;const r=ref(pair[0]),t=size(pair[1]);if(!r||!t)continue;if(!recovered[r])recovered[r]={ref:r,tallas:Object.create(null),actualizadoEn:saved.fecha};recovered[r].tallas[t]=qty(v);}inputs.clear();data.conteo=recovered;data.fuenteConteo='manual';countSource.value='manual';countNote.textContent='Conteo del cotejo recuperado del '+new Date(saved.fecha).toLocaleString('es-CO')+'. No modifica el conteo sincronizado ni el stock. Revisa movimientos posteriores.';status.textContent='Conteo físico recuperado. Revisa si hubo ventas después de ese conteo.';recalculate();}catch(e){status.textContent='No se pudo recuperar el conteo: '+e.message;}};
    csv.onclick=()=>{
-    const fields=['Consultado','Desde','Referencia','Prenda','Talla','Entradas','Vendidas confirmadas','Pedidos pendientes','Pedidos sin confirmar stock','Salidas manuales','Stock sistema','Conteo físico','Diferencia','Observaciones'];
+    const fields=['Consultado','Desde','Referencia','Prenda','Talla','Entradas','Vendidas confirmadas','Pedidos pendientes','Pedidos sin confirmar stock','Salidas manuales','Stock sistema','Conteo físico','Diferencia','Observaciones','Fuente del conteo','Fecha del conteo'];
     const quote=v=>{let s=String(v??'');if(/^[=+@-]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
-    const records=visible.map(a=>[consultado,since.value||'Todo el historial',a.ref,a.nombre,a.talla,a.tieneEntrada?a.entradas:'Sin registro',a.vendidas,a.pendientes,a.sinConfirmar,a.salidas,a.sistema??'',val(a)??'',diff(a)??'',[...a.alertas].join(' · ')]);
+    const source=sources.find(s=>s.id===countSource.value);
+    const records=visible.map(a=>[consultado,since.value||'Todo el historial',a.ref,a.nombre,a.talla,a.tieneEntrada?a.entradas:'Sin registro',a.vendidas,a.pendientes,a.sinConfirmar,a.salidas,a.sistema??'',val(a)??'',diff(a)??'',[...a.alertas].join(' · '),inputs.has(a.key)?'Ingreso manual / recuperado':a.fisico!==undefined?(source?.label||'Conteo recuperado'):'Sin conteo',inputs.has(a.key)?'':a.fechaConteo||source?.fecha||'']);
     const blob=new Blob(['\ufeff'+[fields,...records].map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=node('a');link.href=url;link.download='cotejo-inventario-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
    };
    status.textContent='Registros cargados del servidor. Entrada, venta y saldo actual se muestran por separado: sin un saldo inicial completo no se puede reconstruir una existencia histórica exacta.';
