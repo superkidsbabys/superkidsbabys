@@ -8963,7 +8963,12 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   for(const c of contado.rows){const a=row(c.ref,c.talla);a.fisico=c.cantidad;a.fechaConteo=c.fecha;if(!a.nombre)a.nombre=c.nombre;if(c.talla==='PENDIENTE')a.alertas.add('Conteo pendiente de identificar talla');}
   return {rows:[...rows.values()].sort((a,b)=>a.ref.localeCompare(b.ref,undefined,{numeric:true})||a.talla.localeCompare(b.talla,undefined,{numeric:true})),issues:[...new Set(issues)],conteo:contado};
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={analizar,size,fecha,leerConteoV226};return;}
+ function totalesCotejoV227(rows,valor=a=>a.fisico??null){
+  const t={esperado:0,contado:0,esperadoComparado:0,contadoComparado:0,faltantes:0,sobrantes:0,sinStock:0,sinContar:0,comparadas:0,filas:rows.length};
+  for(const a of rows){const s=qty(a.sistema),f=qty(valor(a));if(s===null)t.sinStock++;else t.esperado+=s;if(f===null)t.sinContar++;else t.contado+=f;if(s!==null&&f!==null){t.comparadas++;t.esperadoComparado+=s;t.contadoComparado+=f;t.faltantes+=Math.max(0,s-f);t.sobrantes+=Math.max(0,f-s);}}
+  t.diferencia=t.contadoComparado-t.esperadoComparado;t.completo=t.sinStock===0&&t.sinContar===0;return t;
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={analizar,size,fecha,leerConteoV226,totalesCotejoV227};return;}
  const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
  const isAdmin=()=>window.usuarioActual?.uid===ADMIN;
  let abierto=false;
@@ -9003,18 +9008,27 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
    const summary=node('p'),warnings=node('details');warnings.append(node('summary','Observaciones de los registros'));
    const scroll=node('div');scroll.style.cssText='overflow:auto;max-height:53vh';const table=node('table');table.style.cssText='width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px';scroll.append(table);
    const explanation=node('p','Vendidas = unidades de pedidos con descuento de stock confirmado, netas de devoluciones completas. Los pedidos antiguos sin esa confirmación se muestran aparte; no se supone que sean cero ventas. Entradas no registradas aparecen como “Sin registro”. El stock es el actual; las ventas corresponden al periodo elegido.');
-   panel.append(bar,countNote,summary,explanation,warnings,scroll);
+   const totals=node('section');totals.setAttribute('aria-label','Totales del cotejo');totals.style.cssText='margin-top:18px;padding:16px;background:#e8f7ef;border:2px solid #167969;border-radius:14px';
+   panel.append(bar,countNote,summary,explanation,warnings,scroll,totals);
    function val(a){if(!inputs.has(a.key))return a.fisico??null;const raw=inputs.get(a.key);return raw===''?null:Number(raw);}
    function diff(a){const n=val(a);return n===null||a.sistema===null?null:n-a.sistema;}
+   function renderTotals(){
+    const t=totalesCotejoV227(report.rows,val);totals.replaceChildren(node('h3','Total que debería haber en físico: '+t.esperado.toLocaleString('es-CO')+' unidades'+(t.sinStock?' (stock verificable)':'')));
+    totals.append(node('p','Total contado: '+t.contado.toLocaleString('es-CO')+' unidades · '+t.comparadas+' de '+t.filas+' combinaciones de referencia y talla cotejadas.'));
+    const result=node('p',(t.completo?'Diferencia total':'Diferencia en las tallas cotejadas')+': '+(t.diferencia>0?'+':'')+t.diferencia.toLocaleString('es-CO')+' unidades · Faltantes: '+t.faltantes.toLocaleString('es-CO')+' · Sobrantes: '+t.sobrantes.toLocaleString('es-CO'));result.style.fontWeight='800';totals.append(result);
+    if(!t.completo)totals.append(node('p','Comparación parcial: '+t.sinContar+' combinaciones sin conteo y '+t.sinStock+' sin stock de sistema verificable. Las unidades contadas sin producto están incluidas en “Total contado”, pero no en la diferencia.'));
+    totals.append(node('p','Estos totales incluyen todo el inventario consultado, aunque filtres la tabla. El esperado corresponde al stock actual del sistema: las ventas ya descontadas no se restan de nuevo. Revisa movimientos posteriores a la fecha del conteo.'));
+   }
    function render(){
     const q=clean(search.value);visible=report.rows.filter(a=>(scope.value==='todas'||(scope.value==='nuevas'?a.nueva:!a.nueva))&&(!q||clean(a.ref+' '+a.nombre).includes(q))&&(filter.value==='todas'||filter.value==='sinentrada'&&!a.tieneEntrada||filter.value==='revisar'&&a.alertas.size>0||filter.value==='diferencias'&&diff(a)!==null&&diff(a)!==0));
     summary.textContent=visible.length+' filas · '+visible.filter(a=>diff(a)!==null&&diff(a)!==0).length+' diferencias contadas · Consultado: '+consultado;
+    renderTotals();
     table.replaceChildren();const head=node('thead'),hr=node('tr');for(const t of ['Referencia','Prenda','Talla','Entradas','Vendidas confirmadas','Pendientes','Pedidos sin confirmar stock','Otras salidas','Stock sistema','Conteo físico','Físico − sistema','Detalle'])hr.append(node('th',t));head.append(hr);table.append(head);const body=node('tbody');table.append(body);
     for(const a of visible){
      const tr=node('tr');for(const value of [a.ref,a.nombre,a.talla,a.tieneEntrada?a.entradas:'Sin registro',a.vendidas,a.pendientes,a.sinConfirmar,a.salidas,a.sistema??'Sin producto'])tr.append(node('td',String(value)));
      const cell=node('td'),input=node('input');input.type='number';input.min='0';input.step='1';input.placeholder='Sin contar';input.value=val(a)??'';input.style.cssText='width:90px;padding:8px';input.setAttribute('aria-label','Conteo físico '+a.ref+' '+a.talla);cell.append(input);tr.append(cell);
      const dc=node('td');function difference(){const d=diff(a);dc.textContent=d===null?'Sin cotejar':d>0?'+'+d:String(d);dc.style.color=d===null?'#666':d===0?'#087751':'#b42318';}difference();tr.append(dc);
-     input.onchange=()=>{if(input.value!==''&&qty(input.value)===null){input.value=inputs.get(a.key)??'';return;}inputs.set(a.key,input.value);difference();summary.textContent=visible.length+' filas · '+visible.filter(x=>diff(x)!==null&&diff(x)!==0).length+' diferencias contadas · Consultado: '+consultado;};
+     input.onchange=()=>{if(input.value!==''&&qty(input.value)===null){input.value=val(a)??'';return;}inputs.set(a.key,input.value);difference();renderTotals();summary.textContent=visible.length+' filas · '+visible.filter(x=>diff(x)!==null&&diff(x)!==0).length+' diferencias contadas · Consultado: '+consultado;};
      const more=node('details');more.append(node('summary',a.alertas.size?'⚠ Revisar':'Ver movimientos'));for(const message of a.alertas)more.append(node('p',message));
      for(const m of a.detalles)more.append(node('p',(m.fecha||'Sin fecha')+' · '+m.tipo+' · '+m.documento+' · '+m.cantidad+' unidades'+(m.nota?' · '+m.nota:'')));
      const td=node('td');td.append(more);tr.append(td);body.append(tr);
@@ -9034,6 +9048,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     const quote=v=>{let s=String(v??'');if(/^[=+@-]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
     const source=sources.find(s=>s.id===countSource.value);
     const records=visible.map(a=>[consultado,since.value||'Todo el historial',a.ref,a.nombre,a.talla,a.tieneEntrada?a.entradas:'Sin registro',a.vendidas,a.pendientes,a.sinConfirmar,a.salidas,a.sistema??'',val(a)??'',diff(a)??'',[...a.alertas].join(' · '),inputs.has(a.key)?'Ingreso manual / recuperado':a.fisico!==undefined?(source?.label||'Conteo recuperado'):'Sin conteo',inputs.has(a.key)?'':a.fechaConteo||source?.fecha||'']);
+    const total=totalesCotejoV227(visible,val);records.push([consultado,since.value||'Todo el historial','TOTAL FILAS EXPORTADAS','','','','','','','',total.esperado,total.contado,total.comparadas?total.diferencia:'',(total.completo?'Cotejo completo':'Cotejo parcial: '+total.sinContar+' sin contar; '+total.sinStock+' sin stock verificable')+' · Faltantes '+total.faltantes+' · Sobrantes '+total.sobrantes,'','']);
     const blob=new Blob(['\ufeff'+[fields,...records].map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=node('a');link.href=url;link.download='cotejo-inventario-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
    };
    status.textContent='Registros cargados del servidor. Entrada, venta y saldo actual se muestran por separado: sin un saldo inicial completo no se puede reconstruir una existencia histórica exacta.';
