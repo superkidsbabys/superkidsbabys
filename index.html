@@ -3908,9 +3908,9 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
 
                 let opcionInicial = opcionVentaInicial(prod);
                 let precioVisible = opcionInicial ? Number(opcionInicial.precio || 0) : obtenerPrecioProductoPorTalla(prod, tallaInicialSeleccionada);
-                let anteriorVisible = opcionInicial ? Number(opcionInicial.precioAnterior || 0) : Number(prod.precioAnterior || 0);
+                let anteriorVisible = opcionInicial ? Number(opcionInicial.precioAnterior || 0) : anteriorPorTallaV231(prod, tallaInicialSeleccionada);
                 let descH = "", customH = "", pNew = htmlPrecioOpcion(opcionInicial, prod);
-                if (!opcionInicial && precioVisible !== Number(prod.precio || 0)) pNew = `<div class="precio-nuevo">${formatMoney(precioVisible)}</div>`;
+                if (!opcionInicial) pNew = htmlPrecioPorTallaV231(prod, tallaInicialSeleccionada);
                 if (anteriorVisible > precioVisible) {
                     descH = `<div class="etiqueta-descuento">-${Math.round((1 - precioVisible / anteriorVisible) * 100)}%</div>`;
                 }
@@ -3966,6 +3966,20 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             }) || null;
         }
 
+
+        // V231: conservar precio anterior al cambiar de talla.
+        function anteriorPorTallaV231(prod, talla) {
+            const t = obtenerTallaObjProducto(prod, talla);
+            return Number(t && Number(t.precio)>0 ? t.precioAnterior : prod && prod.precioAnterior) || 0;
+        }
+        function htmlPrecioPorTallaV231(prod, talla) {
+            const actual = obtenerPrecioProductoPorTalla(prod, talla);
+            const anterior = anteriorPorTallaV231(prod, talla);
+            return anterior > actual
+                ? '<span class="precio-tachado">'+formatMoney(anterior)+'</span><span class="precio-nuevo">'+formatMoney(actual)+'</span>'
+                : '<div class="precio-nuevo">'+formatMoney(actual)+'</div>';
+        }
+
         function obtenerPrecioProductoPorTalla(prod, talla) {
             const tallaObj = obtenerTallaObjProducto(prod, talla);
             const precioTalla = Number(tallaObj && tallaObj.precio);
@@ -4002,7 +4016,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             const talla = elemento.getAttribute('data-talla');
             if (!opcionesVentaActivas(prod)) {
                 const precioCont = document.getElementById(`precio-producto-${prodId}`);
-                if (precioCont) precioCont.innerHTML = `<div class="precio-nuevo">${formatMoney(obtenerPrecioProductoPorTalla(prod, talla))}</div>`;
+                if (precioCont) precioCont.innerHTML = htmlPrecioPorTallaV231(prod, talla);
             }
             const img = obtenerImagenProducto(prod, talla);
             const princ = document.getElementById(`img-pr-${prodId}`);
@@ -9176,7 +9190,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
  'use strict';
  const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',API='https://superkids-pagos-api.superkids-babys.workers.dev';
  const aliases=['subcategoria','subCategoria','sub_cat','subcat'];
- function firma(p){return JSON.stringify([p.genero,p.categoria,...aliases.map(k=>p[k]??null),p.precio,(p.tallasObj||[]).map(t=>[t.nombre,t.precio??null]),!!p.ventaSeparada,(p.opcionesVenta||[]).map(o=>[o.nombre,o.precio??null])]);}
+ function firma(p){return JSON.stringify([p.genero,p.categoria,...aliases.map(k=>p[k]??null),p.precio,p.precioAnterior??null,(p.tallasObj||[]).map(t=>[t.nombre,t.precio??null,t.precioAnterior??null]),!!p.ventaSeparada,(p.opcionesVenta||[]).map(o=>[o.nombre,o.precio??null,o.precioAnterior??null])]);}
  function cambios(p,action){
   if(action.tipo==='categoria'){
    if(!String(action.categoria||'').trim())throw Error('Selecciona la categoría de destino.');
@@ -9188,8 +9202,9 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   const delta=action.modo==='fijar'?action.valor-base:action.modo==='restar'?-action.valor:action.valor;
   const price=n=>{n=Number(n);const v=n+delta;if(!Number.isSafeInteger(n)||n<=0||!Number.isSafeInteger(v)||v<=0)throw Error('Un precio quedaría en cero, negativo o inválido.');return v;};
   const next={precio:price(base)};
-  if(Array.isArray(p.tallasObj))next.tallasObj=p.tallasObj.map(t=>Number(t.precio)>0?{...t,precio:price(t.precio)}:{...t});
-  if(p.ventaSeparada&&Array.isArray(p.opcionesVenta))next.opcionesVenta=p.opcionesVenta.map(o=>({...o,precio:price(o.precio)}));return next;
+  if(delta!==0)next.precioAnterior=base;
+  if(Array.isArray(p.tallasObj))next.tallasObj=p.tallasObj.map(t=>Number(t.precio)>0?{...t,precio:price(t.precio),...(delta!==0?{precioAnterior:Number(t.precio)}:{})}:{...t});
+  if(p.ventaSeparada&&Array.isArray(p.opcionesVenta))next.opcionesVenta=p.opcionesVenta.map(o=>({...o,precio:price(o.precio),...(delta!==0?{precioAnterior:Number(o.precio)}:{})}));return next;
  }
  async function ejecutar(db,sdk,plan,action,operacion,permitido){
   if(!permitido()||!plan.length||plan.length>400||new Set(plan.map(x=>x.docId)).size!==plan.length)throw Error('Sesión o selección inválida.');
@@ -9253,7 +9268,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     category=select('Categoría de destino',[['','Selecciona una categoría'],...[...cats].sort((a,b)=>a.localeCompare(b,'es')).map(x=>[x,x])]);group.onchange=category.onchange=preview;
    }else{
     mode=select('Tipo de cambio',[['fijar','Poner un precio nuevo'],['sumar','Sumar un valor al precio actual'],['restar','Restar un valor al precio actual']]);const wrap=el('label','Valor en pesos');value=el('input');value.type='number';value.min='1';value.step='1';value.setAttribute('aria-label','Valor en pesos');wrap.append(value);controls.append(wrap);mode.onchange=value.oninput=preview;
-    controls.append(el('p','Los precios especiales por talla o pieza conservarán su diferencia respecto al precio base. Los precios tachados se conservan.'));
+    controls.append(el('p','Los precios especiales por talla o pieza conservarán su diferencia respecto al precio base. Al bajar el precio, el valor actual queda guardado como precio anterior tachado.'));
    }
    function preview(){
     list.replaceChildren();plan=[];save.disabled=true;
