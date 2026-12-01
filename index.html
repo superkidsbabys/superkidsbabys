@@ -43,6 +43,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
 
   let usuarioActual = null;
   window.usuarioActual = null;
+      window.dispatchEvent(new Event('superkids-session-change'));
   window.ROLES = ROLES;
 
   // ── LOGIN PANEL ───────────────────────────────────────────
@@ -93,6 +94,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
       await signOut(auth);
       usuarioActual = null;
       window.usuarioActual = null;
+      window.dispatchEvent(new Event('superkids-session-change'));
       if (window._setModoEdicion) window._setModoEdicion(false);
       ocultarPanelAdmin();
     } catch(e) {
@@ -121,6 +123,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
       usuarioActual = ROLES[user.uid] || null;
       if (usuarioActual) usuarioActual.uid = user.uid;
       window.usuarioActual = usuarioActual;
+      window.dispatchEvent(new Event('superkids-session-change'));
       setTimeout(function(){ if (typeof mostrarBuscadorRef === 'function') mostrarBuscadorRef(); if (window.preseleccionarAsesora) window.preseleccionarAsesora(); }, 500);
       document.getElementById('login-overlay') && (document.getElementById('login-overlay').style.display = 'none');
 
@@ -195,6 +198,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
     } else {
       usuarioActual = null;
       window.usuarioActual = null;
+      window.dispatchEvent(new Event('superkids-session-change'));
       if (window._setModoEdicion) window._setModoEdicion(false);
       const perfil = document.getElementById('perfil-usuario');
       if (perfil) perfil.remove();
@@ -5020,6 +5024,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
         }
 
         function abrirModalCheckout() {
+            window.superkidsMemoriaClientesV232.restore();
             const autorizacion = document.getElementById('cart-autoriza-datos');
             if (autorizacion) autorizacion.checked = false;
             document.getElementById('modal-checkout').style.display = 'block';
@@ -5030,6 +5035,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
         }
 
         async function procesarPagoWompiSandbox() {
+            const memoriaCheckoutV232 = window.superkidsMemoriaClientesV232.capture();
             if (!carrito.length) return alert('Agrega al menos una prenda al carrito.');
             const validacionStock = validarCarritoContraStockReal();
             if (!validacionStock.ok) return alert(validacionStock.msg);
@@ -5203,7 +5209,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
                             cerrarModalCheckout();
                             carrito = [];
                             renderCarrito();
-                            limpiarFormularioCheckoutDespuesDeEnviar();
+                            limpiarFormularioCheckoutDespuesDeEnviar(memoriaCheckoutV232);
                             mostrarPedidoRecibido(
                                 pedidoPendiente,
                                 pedidoPendiente.seguimientoToken,
@@ -5524,6 +5530,148 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             return Array.from(mapa.values());
         }
 
+        // MEMORIA LOCAL CLIENTES V232
+(function(){
+ 'use strict';
+ const USERS=['F2SHGFQYSuMWlkbQKV8yrKAXgaH3','MtQpryHLGYab5v3UjhRZw88CAD63','IEB65uKdgldevmgRuenCj7pPwc12','yI067cx29zbmiBOd9wyKcwp0HpF2'];
+ const PERSONAL='superkidsClientePersonalV232',TEAM='superkidsClientesEquipoV232:';
+ const fields={nom:'cart-nombre',cc:'cart-cc',dir:'cart-direccion',barrio:'cart-barrio',departamento:'cart-departamento',ciudad:'cart-ciudad',tel:'cart-telefono',correo:'cart-correo'};
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ const digits=v=>String(v||'').replace(/\D/g,'');
+ const phone=v=>{const d=digits(v);return d.length===12&&d.startsWith('57')?d.slice(2):d;};
+ const documentId=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ function clean(v){v=v&&typeof v==='object'?v:{};const data={nom:v.nom||v.nombre,cc:v.cc,dir:v.dir||v.direccion,barrio:v.barrio,departamento:v.departamento,ciudad:v.ciudad,tel:v.tel||v.telefono,correo:v.correo};for(const k of Object.keys(fields))data[k]=String(data[k]||'').trim().slice(0,k==='dir'?1000:300);return data;}
+ const id=v=>documentId(v.cc)?'cc:'+documentId(v.cc):phone(v.tel).length>=7?'tel:'+phone(v.tel):'';
+ const complete=v=>!!(v.nom&&id(v)&&v.dir&&v.ciudad);
+ const staff=()=>USERS.includes(window.usuarioActual?.uid);
+ const scope=()=>staff()?TEAM+window.usuarioActual.uid:PERSONAL;
+ let activeScope=null,timer=null,chosen=null,changing=false,sessionVersion=0;
+ const permitted=context=>!context||(context.key===scope()&&context.version===sessionVersion);
+ const $=id=>document.getElementById(id);
+ const element=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
+ function status(text){const box=$('memoria-v232-status');if(box)box.textContent=text;}
+ function read(key,fallback){const raw=localStorage.getItem(key);if(!raw)return fallback;return JSON.parse(raw);}
+ function store(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true;}catch(e){status('No se pudieron recordar los datos en este navegador. Revisa su almacenamiento.');return false;}}
+ function book(){
+  if(!staff())return {clientes:[],draft:null};
+  const key=scope();try{
+   const saved=read(key,null);if(saved){if(!Array.isArray(saved.clientes))throw Error('Libreta inválida');return saved;}
+   const result={version:1,clientes:[],draft:null};
+   // Only a named staff history can migrate into that signed-in user's book.
+   // Never migrate the old shared last-customer slot into a public profile.
+   const name=norm(window.usuarioActual.nombre).replace(/\s+/g,'_');
+   const legacy=name?read('sceClientesCheckoutEquipoV2:asesora:'+name,[]):[];
+   if(Array.isArray(legacy))for(const old of legacy){const c=clean(old);if(complete(c)&&!result.clientes.some(x=>id(x)===id(c)))result.clientes.push(c);}
+   store(key,result);return result;
+  }catch(e){status('La libreta local no se pudo leer. Sus datos no se reemplazaron.');return null;}
+ }
+ function form(){const data={};for(const [key,field]of Object.entries(fields))data[key]=$(field)?.value||'';return clean(data);}
+ function updateShipping(){if(typeof actualizarRecomendacionEnvioPrueba==='function')actualizarRecomendacionEnvioPrueba();}
+ function fill(data,emptyOnly=false){
+  data=clean(data);changing=true;
+  for(const [key,field]of Object.entries(fields)){const input=$(field);if(input&&(!emptyOnly||!String(input.value||'').trim()))input.value=data[key];}
+  changing=false;updateShipping();
+ }
+ function empty(){clearTimeout(timer);chosen=null;fill({});const consent=$('cart-autoriza-datos');if(consent)consent.checked=false;}
+ function list(){return staff()?(book()?.clientes||[]):[];}
+ function refresh(){
+  if(activeScope!==scope())session();
+  window.clientesCheckoutLocalCache=list();const old=$('clientes-gestion-lista');if(old)old.replaceChildren();
+  const count=$('memoria-v232-count');if(count)count.textContent=staff()?list().length+' clientes guardados en este equipo':'';
+  results();
+ }
+ function remember(value,context){
+  if(!permitted(context))return false;
+  const c=clean(value);if(!c.nom&&!c.cc&&!c.tel)return false;
+  if(!staff())return store(PERSONAL,{version:1,datos:c});
+  if(!complete(c))return false;
+  const b=book();if(!b)return false;const key=id(c),index=b.clientes.findIndex(x=>id(x)===key);
+  if(index>=0)b.clientes.splice(index,1);b.clientes.unshift(c);b.draft=c;
+  if(!store(scope(),b))return false;chosen=key;refresh();status('Cliente guardado solo en este equipo.');return true;
+ }
+ function draft(){
+  if(changing||activeScope!==scope())return;const c=form();if(!Object.values(c).some(Boolean))return;
+  if(staff()){const b=book();if(b){b.draft=c;store(scope(),b);}}else remember(c);
+ }
+ function restore(){
+  if(activeScope!==scope())session();
+  try{const saved=staff()?book()?.draft:read(PERSONAL,null)?.datos;if(saved)fill(saved,true);}catch(e){status('No se pudieron recuperar los datos locales.');}
+  refresh();
+ }
+ function find(value){
+  if(!staff())return null;const query=norm(value),cc=documentId(value),tel=phone(value);
+  const matches=list().filter(c=>(cc&&documentId(c.cc)===cc)||(tel.length>=7&&phone(c.tel)===tel)||norm(c.nom)===query||norm(label(c))===query);
+  return matches.length===1?matches[0]:null;
+ }
+ function label(c){return [c.nom,c.cc?'CC '+c.cc:'',c.tel,c.ciudad].filter(Boolean).join(' · ');}
+ function use(c){if(!staff())return;clearTimeout(timer);chosen=id(c);fill(c);draft();status('Datos recuperados. Revisa la dirección antes de enviar.');const query=$('memoria-v232-search');if(query)query.value='';results();}
+ function results(){
+  const host=$('memoria-v232-results'),query=norm($('memoria-v232-search')?.value);if(!host)return;host.replaceChildren();if(!staff()||!query)return;
+  const candidates=list().filter(c=>[c.nom,c.cc,c.tel,c.ciudad].some(v=>norm(v).includes(query))||phone(c.tel).includes(digits(query))&&digits(query).length>=7).slice(0,8);
+  for(const c of candidates){const button=element('button',label(c));button.type='button';button.onclick=()=>use(c);host.append(button);}
+  if(!candidates.length)host.append(element('p','No hay coincidencias en la libreta de este equipo.'));
+ }
+ function fresh(){
+  if(!staff())return;empty();const b=book();if(b){b.draft=null;store(scope(),b);}const query=$('memoria-v232-search');if(query)query.value='';results();status('Formulario listo para otro cliente.');
+ }
+ function forget(){
+  if(staff()){
+   if(!chosen){status('Primero elige el cliente que deseas olvidar.');return;}
+   if(!confirm('¿Olvidar este cliente solo de la libreta de este equipo? Sus pedidos se conservan.'))return;
+   const b=book();if(!b)return;b.clientes=b.clientes.filter(c=>id(c)!==chosen);b.draft=null;if(!store(scope(),b))return;empty();refresh();status('Cliente eliminado de esta libreta local.');
+  }else{
+   clearTimeout(timer);try{localStorage.removeItem(PERSONAL);empty();status('Datos personales olvidados en este navegador.');}catch(e){status('El navegador no permitió olvidar los datos.');}
+  }
+ }
+ function finish(context){
+  if(!permitted(context))return;
+  clearTimeout(timer);remember(context?.datos||form(),context);
+  if(staff()){const b=book();if(b){b.draft=null;store(scope(),b);}}
+  empty();window._bloquearAutorrellenoCheckoutHasta=0;
+  for(const field of ['cart-observaciones','cart-transportadora'])if($(field))$(field).value='';
+ }
+ function importOrders(orders){
+  if(!staff())return;const b=book();if(!b)return;const seen=new Set(b.clientes.map(id));let changed=false;
+  const sorted=(Array.isArray(orders)?orders:[]).slice().sort((a,b)=>Number(b.timestampPedido||b.timestamp||0)-Number(a.timestampPedido||a.timestamp||0));
+  for(const order of sorted){const c=clean(order),key=id(c);if(!complete(c)||!key||seen.has(key))continue;b.clientes.push(c);seen.add(key);changed=true;}
+  if(changed)store(scope(),b);refresh();
+ }
+ function mount(){
+  const first=$('cart-nombre');if(!first)return;
+  $('memoria-clientes-v232')?.remove();const panel=element('section');panel.id='memoria-clientes-v232';panel.setAttribute('aria-label','Datos recordados en este equipo');
+  const description=element('p',staff()?'Libreta local de '+(window.usuarioActual.nombre||'tu usuario'):'Tus datos se recuerdan solo en este navegador.');panel.append(description);
+  if(staff()){
+   const search=element('input');search.id='memoria-v232-search';search.type='search';search.autocomplete='off';search.placeholder='Buscar cliente guardado: nombre, cédula o teléfono';search.setAttribute('aria-label','Buscar cliente guardado');search.oninput=results;panel.append(search,element('div'));panel.lastChild.id='memoria-v232-results';
+   const buttons=element('div');buttons.className='memoria-v232-buttons';
+   for(const [text,callback]of [['Nuevo cliente',fresh],['Guardar cliente',()=>{if(!remember(form()))status('Completa nombre, documento o teléfono, dirección y ciudad para guardar al cliente.');}],['Olvidar cliente',forget]]){const b=element('button',text);b.type='button';b.onclick=callback;buttons.append(b);}
+   const count=element('small');count.id='memoria-v232-count';panel.append(buttons,count);
+  }else{const forgetButton=element('button','Olvidar mis datos');forgetButton.type='button';forgetButton.onclick=forget;panel.append(forgetButton);}
+  const message=element('p');message.id='memoria-v232-status';message.setAttribute('role','status');panel.append(message);first.before(panel);
+ }
+ function session(){
+  const next=scope();if(activeScope===next){refreshNoSession();return;}
+  clearTimeout(timer);const previous=activeScope;activeScope=next;chosen=null;sessionVersion++;
+  if(previous!==null){empty();window.clientesGestionCache=[];window.clientesCheckoutLocalCache=[];}
+  mount();refreshNoSession();
+  // Restore this user's own draft on login, not somebody else's form on logout.
+  if(previous===null||staff())restore();
+ }
+ function refreshNoSession(){window.clientesCheckoutLocalCache=list();const old=$('clientes-gestion-lista');if(old)old.replaceChildren();const count=$('memoria-v232-count');if(count)count.textContent=staff()?list().length+' clientes guardados en este equipo':'';results();}
+ function init(){
+  for(const field of Object.values(fields)){
+   const input=$(field);if(!input||input.dataset.memoriaV232==='1')continue;input.dataset.memoriaV232='1';input.removeAttribute('list');
+   input.addEventListener('input',()=>{if(changing)return;clearTimeout(timer);const expected=scope();timer=setTimeout(()=>{if(expected===scope())draft();},350);});
+   input.addEventListener('change',()=>{clearTimeout(timer);draft();});
+  }
+  session();
+ }
+ const style=element('style');style.textContent='#memoria-clientes-v232{background:#fff8fc;border:1px solid #efd5e3;border-radius:10px;padding:10px;margin:0 0 12px;font:12px Arial;color:#6e4860}#memoria-clientes-v232 p{margin:4px 0 8px}#memoria-clientes-v232 input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #dac2d0;border-radius:8px;margin:4px 0}#memoria-clientes-v232 button{font:12px Arial;border:1px solid #dac2d0;border-radius:8px;background:white;padding:7px 9px;color:#73435b;cursor:pointer;margin:4px 4px 4px 0}.memoria-v232-buttons{display:flex;gap:4px;flex-wrap:wrap}#memoria-v232-results button{display:block;width:100%;text-align:left}#memoria-v232-status:empty{display:none}';document.head.append(style);
+ window.superkidsMemoriaClientesV232={init,remember,restore,finish,refresh,find,fill,importOrders,list,key:scope,isStaff:staff,capture:()=>({key:scope(),version:sessionVersion,datos:form()})};
+ window.addEventListener('superkids-session-change',session);window.addEventListener('pagehide',()=>{clearTimeout(timer);draft();});
+ window.addEventListener('storage',event=>{if(event.key===scope())refresh();});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
         const CLIENTE_LOCAL_KEY = 'sceClienteCheckoutLocalV1';
         const CLIENTES_CHECKOUT_LOCAL_KEY = 'sceClientesCheckoutEquipoV2';
         window.clientesCheckoutLocalCache = window.clientesCheckoutLocalCache || [];
@@ -5715,101 +5863,27 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
         }
 
         function llenarDatosClienteFormulario(cliente, soloCamposVacios) {
-            if (!cliente) return;
-            const mapa = {
-                'cart-nombre': cliente.nom || cliente.nombre || '',
-                'cart-cc': cliente.cc || '',
-                'cart-direccion': cliente.dir || cliente.direccion || '',
-                'cart-barrio': cliente.barrio || '',
-                'cart-departamento': cliente.departamento || '',
-                'cart-ciudad': cliente.ciudad || '',
-                'cart-telefono': cliente.tel || cliente.telefono || '',
-                'cart-correo': cliente.correo || ''
-            };
-            Object.keys(mapa).forEach(function(id) {
-                const el = document.getElementById(id);
-                if (!el || !mapa[id]) return;
-                if (!soloCamposVacios || !String(el.value || '').trim()) el.value = mapa[id];
-            });
-            actualizarRecomendacionEnvioPrueba();
+            return window.superkidsMemoriaClientesV232.fill(cliente, !!soloCamposVacios);
         }
 
-        function guardarClienteLocalNavegador(cliente) {
-            if (!cliente || (!cliente.nom && !cliente.tel && !cliente.cc)) return;
-            try {
-                localStorage.setItem(CLIENTE_LOCAL_KEY, JSON.stringify(cliente));
-                let historial = leerHistorialCheckoutAsesora();
-                const limpio = clienteParaFirestore(cliente);
-                if (!limpio.nombre || (!limpio.cc && !limpio.tel)) return;
-                const clave = soloDigitosCliente(limpio.cc) || soloDigitosCliente(limpio.tel) || normalizarTextoCliente(limpio.nombre);
-                historial = historial.filter(function(c) {
-                    const otra = soloDigitosCliente(c.cc) || soloDigitosCliente(c.tel || c.telefono) || normalizarTextoCliente(c.nombre || c.nom);
-                    return !clave || otra !== clave;
-                });
-                historial.unshift(limpio);
-                historial = historial.slice(0, 300);
-                guardarHistorialCheckoutAsesora(historial);
-                actualizarDatalistClientesGestion();
-            } catch(e) {}
+        function guardarClienteLocalNavegador(cliente, contextoMemoria) {
+            return window.superkidsMemoriaClientesV232.remember(cliente, contextoMemoria);
         }
 
         function cargarClienteLocalNavegador() {
-            if (Date.now() < (window._bloquearAutorrellenoCheckoutHasta || 0)) return;
-            try { llenarDatosClienteFormulario(JSON.parse(localStorage.getItem(CLIENTE_LOCAL_KEY) || 'null'), true); } catch(e) {}
+            return window.superkidsMemoriaClientesV232.restore();
         }
 
         function cargarClientesCheckoutLocal() {
-            try {
-                let historial = leerHistorialCheckoutAsesora();
-                const ultimo = JSON.parse(localStorage.getItem(CLIENTE_LOCAL_KEY) || 'null');
-                if (ultimo && !historial.length) historial.push(clienteParaFirestore(ultimo));
-                guardarHistorialCheckoutAsesora(historial);
-                actualizarDatalistClientesGestion();
-            } catch(e) {
-                window.clientesCheckoutLocalCache = [];
-            }
+            return window.superkidsMemoriaClientesV232.refresh();
         }
 
         function importarClientesCheckoutDePedidosPropios(pedidos) {
-            if (!window.usuarioActual) return;
-            const nombreAsesora = normalizarTextoCliente(window.usuarioActual.nombre || '');
-            if (!nombreAsesora) return;
-            try {
-                let historial = leerHistorialCheckoutAsesora();
-                const claves = new Set(historial.map(function(c) {
-                    return soloDigitosCliente(c.cc) || soloDigitosCliente(c.tel || c.telefono) || normalizarTextoCliente(c.nombre || c.nom);
-                }).filter(Boolean));
-                (pedidos || []).forEach(function(p) {
-                    if (normalizarTextoCliente(p.asesora || '') !== nombreAsesora) return;
-                    const cliente = clienteParaFirestore(p);
-                    const clave = soloDigitosCliente(cliente.cc) || soloDigitosCliente(cliente.tel) || normalizarTextoCliente(cliente.nombre);
-                    if (!cliente.nombre || (!cliente.cc && !cliente.tel) || !clave || claves.has(clave)) return;
-                    claves.add(clave);
-                    historial.push(cliente);
-                });
-                guardarHistorialCheckoutAsesora(historial);
-                actualizarDatalistClientesGestion();
-            } catch(e) {
-                console.log('No se pudieron preparar los clientes propios para autocompletar:', e.message);
-            }
+            return window.superkidsMemoriaClientesV232.importOrders(pedidos);
         }
 
-        function limpiarFormularioCheckoutDespuesDeEnviar() {
-            const autorizacion = document.getElementById('cart-autoriza-datos');
-            if (autorizacion) autorizacion.checked = false;
-            window._bloquearAutorrellenoCheckoutHasta = Date.now() + 15000;
-            // Limpiar únicamente la copia guardada en este navegador. El pedido y la
-            // ficha del cliente permanecen intactos en Firebase y en Gestión.
-            try { localStorage.removeItem(CLIENTE_LOCAL_KEY); } catch(e) {}
-            ['cart-nombre','cart-cc','cart-direccion','cart-barrio','cart-departamento','cart-ciudad','cart-telefono','cart-correo'].forEach(function(id) {
-                const el = document.getElementById(id);
-                if (el) el.value = '';
-            });
-            actualizarRecomendacionEnvioPrueba();
-            const elObs = document.getElementById('cart-observaciones');
-            if (elObs) elObs.value = '';
-            const elTr = document.getElementById('cart-transportadora');
-            if (elTr) elTr.value = '';
+        function limpiarFormularioCheckoutDespuesDeEnviar(contextoMemoria) {
+            return window.superkidsMemoriaClientesV232.finish(contextoMemoria);
         }
 
         function clienteParaFirestore(cliente) {
@@ -5829,69 +5903,25 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             };
         }
 
-        async function guardarClienteGestion(cliente) {
-            if (!window.usuarioActual || !cliente) return;
-            const data = clienteParaFirestore(cliente);
-            if (!data.cc && !data.tel && !data.nombre) return;
-            try {
-                const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const id = data.cc ? ('cc_' + data.cc) : (data.tel ? ('tel_' + data.tel) : ('nom_' + normalizarTextoCliente(data.nombre).replace(/\s+/g, '_').slice(0, 40)));
-                await setDoc(doc(db, 'clientes', id), data, { merge: true });
-                const idx = window.clientesGestionCache.findIndex(c => (data.cc && c.cc === data.cc) || (data.tel && c.tel === data.tel));
-                if (idx >= 0) window.clientesGestionCache[idx] = Object.assign({}, window.clientesGestionCache[idx], data);
-                else window.clientesGestionCache.push(data);
-                actualizarDatalistClientesGestion();
-            } catch(e) {
-                console.log('No se pudo guardar cliente en gestion:', e.message);
-            }
+        function guardarClienteGestion(cliente, contextoMemoria) {
+            if (window.superkidsMemoriaClientesV232.isStaff()) return window.superkidsMemoriaClientesV232.remember(cliente, contextoMemoria);
         }
 
-        async function cargarClientesGestion() {
-            if (!window.usuarioActual) return;
-            try {
-                const { collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const snap = await getDocs(collection(db, 'clientes'));
-                window.clientesGestionCache = [];
-                snap.forEach(d => window.clientesGestionCache.push(d.data()));
-                actualizarDatalistClientesGestion();
-            } catch(e) {
-                console.log('No se pudieron cargar clientes de gestion:', e.message);
-            }
+        function cargarClientesGestion() {
+            return window.superkidsMemoriaClientesV232.refresh();
         }
 
         function actualizarDatalistClientesGestion() {
-            let lista = document.getElementById('clientes-gestion-lista');
-            if (!lista) {
-                lista = document.createElement('datalist');
-                lista.id = 'clientes-gestion-lista';
-                document.body.appendChild(lista);
-            }
-            lista.innerHTML = '';
-            (window.clientesCheckoutLocalCache || []).slice(0, 300).forEach(function(c) {
-                const texto = [c.nombre || c.nom, c.cc || '', c.tel || c.telefono].filter(Boolean).join(' - ');
-                if (!texto) return;
-                const opt = document.createElement('option');
-                opt.value = texto;
-                lista.appendChild(opt);
-            });
+            return window.superkidsMemoriaClientesV232.refresh();
         }
 
         function buscarClienteGestion(valor) {
-            const raw = String(valor || '').trim();
-            const dig = soloDigitosCliente(raw);
-            const txt = normalizarTextoCliente(raw);
-            return (window.clientesCheckoutLocalCache || []).find(function(c) {
-                const cc = soloDigitosCliente(c.cc);
-                const tel = soloDigitosCliente(c.tel || c.telefono);
-                const nom = normalizarTextoCliente(c.nombre || c.nom);
-                const etiqueta = normalizarTextoCliente([c.nombre || c.nom, c.cc, c.tel || c.telefono].filter(Boolean).join(' - '));
-                return (dig && (cc === dig || tel === dig)) || (txt.length >= 3 && (nom.includes(txt) || etiqueta.includes(txt)));
-            }) || null;
+            return window.superkidsMemoriaClientesV232.find(valor);
         }
 
         function intentarAutocompletarClienteGestion(ev) {
-            const cliente = buscarClienteGestion(ev && ev.target ? ev.target.value : '');
-            if (cliente) llenarDatosClienteFormulario(cliente, false);
+            const cliente = window.superkidsMemoriaClientesV232.find(ev && ev.target ? ev.target.value : '');
+            if (cliente) window.superkidsMemoriaClientesV232.fill(cliente);
         }
 
         let temporizadorAutocompletarCliente = null;
@@ -5905,42 +5935,11 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
         }
 
         function inicializarAutorrellenoClientes() {
-            const selectorAsesora = document.getElementById('cart-asesora');
-            if (selectorAsesora && selectorAsesora.dataset.autocompletarClientesListo !== '1') {
-                selectorAsesora.dataset.autocompletarClientesListo = '1';
-                selectorAsesora.addEventListener('change', function() {
-                    cargarClientesCheckoutLocal();
-                });
-            }
-            ['cart-nombre','cart-cc','cart-telefono'].forEach(function(id) {
-                const el = document.getElementById(id);
-                if (!el) return;
-                el.setAttribute('list', 'clientes-gestion-lista');
-                el.addEventListener('input', intentarAutocompletarClienteMientrasEscribe);
-                el.addEventListener('change', intentarAutocompletarClienteGestion);
-                el.addEventListener('blur', intentarAutocompletarClienteGestion);
-            });
-            ['cart-nombre','cart-cc','cart-direccion','cart-barrio','cart-departamento','cart-ciudad','cart-telefono','cart-correo'].forEach(function(id) {
-                const el = document.getElementById(id);
-                if (!el) return;
-                el.addEventListener('blur', function() { guardarClienteLocalNavegador(leerDatosClienteFormulario()); });
-            });
-            inicializarRecomendadorEnvioPrueba();
-            cargarClienteLocalNavegador();
-            cargarClientesCheckoutLocal();
+            return window.superkidsMemoriaClientesV232.init();
         }
 
-        async function guardarClientesGestionDesdePedidos(pedidos) {
-            if (!window.usuarioActual || window._clientesGestionImportados) return;
-            window._clientesGestionImportados = true;
-            const vistos = new Set();
-            for (const p of (pedidos || [])) {
-                const cliente = { nom: p.nom, cc: p.cc, dir: p.dir, barrio: p.barrio, ciudad: p.ciudad, tel: p.tel, correo: p.correo };
-                const key = soloDigitosCliente(cliente.cc) || soloDigitosCliente(cliente.tel) || normalizarTextoCliente(cliente.nom);
-                if (!key || vistos.has(key)) continue;
-                vistos.add(key);
-                await guardarClienteGestion(cliente);
-            }
+        function guardarClientesGestionDesdePedidos(pedidos) {
+            return window.superkidsMemoriaClientesV232.importOrders(pedidos);
         }
 
         async function refrescarCatalogoDespuesDePedido() {
@@ -6007,6 +6006,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             } finally { botones.forEach(function(b) { b.disabled = false; b.style.opacity = ''; }); }
         }
         async function procesarOrdenWA() {
+            const memoriaCheckoutV232 = window.superkidsMemoriaClientesV232.capture();
             if (window._procesandoOrdenWA) return;
             let n = document.getElementById('cart-nombre').value.trim();
             let cc = (document.getElementById('cart-cc') || {value:''}).value.trim();
@@ -6124,7 +6124,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
                 cerrarModalCheckout();
                 carrito = [];
                 renderCarrito();
-                limpiarFormularioCheckoutDespuesDeEnviar();
+                limpiarFormularioCheckoutDespuesDeEnviar(memoriaCheckoutV232);
                 window.open(
                     'https://wa.me/' + window.obtenerWhatsappAsesora(objetoOrdenSeguro.asesora || window.obtenerAsesoraSeleccionada()) + '?text=' + encodeURIComponent(mensajeWA),
                     '_blank'
@@ -6208,7 +6208,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
                 renderizarPedidosPanel();
                 cerrarModalCheckout();
                 carrito = []; renderCarrito();
-                limpiarFormularioCheckoutDespuesDeEnviar();
+                limpiarFormularioCheckoutDespuesDeEnviar(memoriaCheckoutV232);
 
                 // PASO 1: Persistir y descontar stock
                 localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
