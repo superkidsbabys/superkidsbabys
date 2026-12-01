@@ -99,6 +99,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
       await signOut(auth);
       usuarioActual = null;
       window.usuarioActual = null;
+      document.querySelectorAll('.btn-tab-inventario-fisico-camila').forEach(b=>b.style.display='none');
       window.dispatchEvent(new Event('superkids-session-change'));
       if (typeof window.actualizarAccesoReporteConteo === 'function') window.actualizarAccesoReporteConteo();
       if (window._setModoEdicion) window._setModoEdicion(false);
@@ -228,6 +229,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
       document.querySelectorAll('.btn-tab-respuestas-sofia').forEach(b => {
         b.style.display = (window.usuarioActual && window.usuarioActual.uid === UID_YOHANA) ? 'inline-block' : 'none';
       });
+      document.querySelectorAll('.btn-tab-inventario-fisico-camila').forEach(b => { b.style.display = window.usuarioActual?.uid === UID_CAMILA ? 'inline-block' : 'none'; });
       document.querySelectorAll('.btn-tab-inventario-personal').forEach(b => {
         b.style.display = (window.usuarioActual && window.usuarioActual.uid === UID_YOHANA) ? 'inline-block' : 'none';
       });
@@ -1393,6 +1395,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                 <button class="btn-tab" onclick="cambiarTab('productos')">Productos</button>
                 <button class="btn-tab" onclick="cambiarTab('pedidos')">Pedidos</button>
                 <button class="btn-tab btn-tab-inventario" onclick="cambiarTab('inventario')" style="display:none;">Inventario</button>
+                <button class="btn-tab btn-tab-inventario-fisico-camila" onclick="abrirInventarioFisicoCamila()" style="display:none;">📦 Inventario físico</button>
                 <button class="btn-tab btn-tab-inventario-personal" onclick="cambiarTab('inventario-personal')" style="display:none;">Inventario mudanza</button>
                 <button class="btn-tab btn-tab-inventario" onclick="cambiarTab('clientes')" style="display:none;">Clientes</button>
                 
@@ -12670,6 +12673,839 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             const panel=document.getElementById('mudanza-comparacion'); if(panel) panel.style.display='none';
         };
 
+
+        // INVENTARIO FISICO CAMILA V229
+        (function(){
+        let generacionFisicoCamila=0;
+        function esCamilaInventarioFisico(){return window.usuarioActual?.uid===UID_CAMILA;}
+        // ===== INVENTARIO DE FISICO_CAMILA (LOCAL Y COMPARATIVO) =====
+        // Este conteo tiene almacenamiento local propio y sincronización en
+        // su documento privado. No modifica el stock oficial del catálogo.
+        const CLAVE_INVENTARIO_FISICO_CAMILA = 'superkidsInventarioFisicoCamilaV1';
+        const CLAVE_RESPALDOS_FISICO_CAMILA = 'superkidsInventarioFisicoCamilaRespaldosV1';
+        const CLAVE_FECHA_FISICO_CAMILA_LOCAL = 'superkidsInventarioFisicoCamilaFechaLocalV1';
+        const DOCUMENTO_FISICO_CAMILA_NUBE = 'yI067cx29zbmiBOd9wyKcwp0HpF2';
+        const TALLAS_FISICO_CAMILA = ['0M','1M','3M','6M','9M','12M','15M','18M','24M','2T','3T','4T','5T','6T','7T','8T','9T','10T','11T','12T','13T','14T','15T','16T'];
+        let inventarioFisicoCamila = {};
+        let temporizadorSincronizacionFisicoCamila = null;
+        let cancelarEscuchaFisicoCamilaNube = null;
+        let guardandoFisicoCamilaNube = false;
+
+        function normalizarTallaFisicoCamila(talla) {
+            let valor = String(talla == null ? '' : talla).trim().toUpperCase().replace(/\s+/g, '');
+            if (/^\d+$/.test(valor)) valor += 'T';
+            return valor;
+        }
+
+        function indiceTallaFisicoCamila(talla) {
+            const i = TALLAS_FISICO_CAMILA.indexOf(normalizarTallaFisicoCamila(talla));
+            return i < 0 ? 999 : i;
+        }
+
+        function cargarDatosInventarioFisicoCamila() {
+            try { inventarioFisicoCamila = JSON.parse(localStorage.getItem(CLAVE_INVENTARIO_FISICO_CAMILA) || '{}') || {}; }
+            catch(e) { inventarioFisicoCamila = {}; }
+            return inventarioFisicoCamila;
+        }
+
+        function guardarDatosInventarioFisicoCamila(sinSincronizar) {
+            localStorage.setItem(CLAVE_INVENTARIO_FISICO_CAMILA, JSON.stringify(inventarioFisicoCamila));
+            if (!sinSincronizar) {
+                localStorage.setItem(CLAVE_FECHA_FISICO_CAMILA_LOCAL, new Date().toISOString());
+                programarSincronizacionInventarioFisicoCamila();
+            }
+        }
+
+        function prepararInventarioFisicoCamilaParaNube(origen) {
+            // Firebase rechaza mapas con una clave vacía. Algunos Excel antiguos
+            // dejaron registros como tallas[""]; no eliminamos cantidades:
+            // si existe alguna, queda conservada bajo PENDIENTE.
+            const copia = JSON.parse(JSON.stringify(origen || {}));
+            Object.keys(copia).forEach(function(ref) {
+                const registro = copia[ref];
+                if (!registro || typeof registro !== 'object') return;
+                const tallasOrianteriorles = registro.tallas && typeof registro.tallas === 'object' ? registro.tallas : {};
+                const tallasLimpias = {};
+                let cantidadPendiente = 0;
+                Object.keys(tallasOrianteriorles).forEach(function(talla) {
+                    const nombre = String(talla == null ? '' : talla).trim();
+                    const cantidad = Math.max(0, parseInt(tallasOrianteriorles[talla], 10) || 0);
+                    if (!nombre) cantidadPendiente += cantidad;
+                    else if (cantidad) tallasLimpias[nombre] = (parseInt(tallasLimpias[nombre], 10) || 0) + cantidad;
+                });
+                if (cantidadPendiente) {
+                    tallasLimpias.PENDIENTE = (parseInt(tallasLimpias.PENDIENTE, 10) || 0) + cantidadPendiente;
+                }
+                registro.tallas = tallasLimpias;
+            });
+            return copia;
+        }
+
+        function resumenDatosFisicoCamila(datos) {
+            const registros = Object.values(datos && typeof datos === 'object' ? datos : {});
+            return {
+                referencias: registros.filter(function(r){ return r && Object.values(r.tallas || {}).some(function(n){ return (parseInt(n,10)||0)>0; }); }).length,
+                unidades: registros.reduce(function(total,r){ return total + Object.values((r && r.tallas) || {}).reduce(function(s,n){ return s+(parseInt(n,10)||0); },0); },0)
+            };
+        }
+
+        function mejorRespaldoInventarioFisicoCamila() {
+            try {
+                const lista = JSON.parse(localStorage.getItem(CLAVE_RESPALDOS_FISICO_CAMILA) || '[]') || [];
+                return lista.map(function(r){ return Object.assign({},r,{ resumen:resumenDatosFisicoCamila(r.datos) }); })
+                    .filter(function(r){ return r.resumen.unidades>0; })
+                    .sort(function(a,b){ return b.resumen.unidades-a.resumen.unidades || new Date(b.fecha||0)-new Date(a.fecha||0); })[0] || null;
+            } catch(e) { return null; }
+        }
+
+        window.recuperarRespaldoInventarioFisicoCamila = async function() {
+            const respaldo = mejorRespaldoInventarioFisicoCamila();
+            if (!respaldo) return alert('No encontramos un respaldo local con unidades en este dispositivo. No agregues prendas todavía; revisaremos el otro dispositivo o el Excel exportado.');
+            const mensaje = 'Encontramos un respaldo de '+respaldo.resumen.referencias+' referencias y '+respaldo.resumen.unidades+' unidades.\n\nFecha: '+new Date(respaldo.fecha).toLocaleString('es-CO')+'\nMotivo: '+(respaldo.motivo||'Respaldo automático')+'\n\n¿Deseas restaurarlo y sincronizarlo?';
+            if (!confirm(mensaje)) return;
+            inventarioFisicoCamila = prepararInventarioFisicoCamilaParaNube(respaldo.datos);
+            respaldarInventarioFisicoCamila('Copia restaurada antes de sincronizar');
+            localStorage.setItem(CLAVE_INVENTARIO_FISICO_CAMILA, JSON.stringify(inventarioFisicoCamila));
+            localStorage.setItem(CLAVE_FECHA_FISICO_CAMILA_LOCAL, new Date().toISOString());
+            renderizarInventarioFisicoCamila();
+            await sincronizarInventarioFisicoCamilaNube(true);
+            alert('✅ Respaldo recuperado. Verifica las referencias y unidades antes de continuar el conteo.');
+        };
+
+        function actualizarEstadoSincronizacionFisicoCamila(texto, color) {
+            const estado = document.getElementById('fisico-camila-sync-estado');
+            if (estado) { estado.textContent = texto || ''; estado.style.color = color || '#667085'; }
+        }
+
+        function programarSincronizacionInventarioFisicoCamila() {
+            if (!esCamilaInventarioFisico()) return;
+            clearTimeout(temporizadorSincronizacionFisicoCamila);
+            actualizarEstadoSincronizacionFisicoCamila(navigator.onLine ? 'Cambios pendientes de sincronizar…' : 'Sin internet · guardado en este equipo', navigator.onLine ? '#9a6700' : '#b42318');
+            temporizadorSincronizacionFisicoCamila = setTimeout(function(){ sincronizarInventarioFisicoCamilaNube(true); }, 700);
+        }
+
+        window.sincronizarInventarioFisicoCamilaNube = async function(forzarSubida) {
+            if (!esCamilaInventarioFisico() || guardandoFisicoCamilaNube) return;
+            const sesionFisico = generacionFisicoCamila;
+            if (!navigator.onLine) { actualizarEstadoSincronizacionFisicoCamila('Sin internet · se sincronizará cuando vuelva la conexión', '#b42318'); return; }
+            guardandoFisicoCamilaNube = true;
+            actualizarEstadoSincronizacionFisicoCamila('⏳ Sincronizando con la nube…', '#2563eb');
+            try {
+                const f = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+                if (!esCamilaInventarioFisico()) return;
+                const refNube = f.doc(db, 'inventarios_fisicos', DOCUMENTO_FISICO_CAMILA_NUBE);
+                const snap = await f.getDoc(refNube);
+                if (!esCamilaInventarioFisico() || sesionFisico !== generacionFisicoCamila) return;
+                const fechaLocalTexto = localStorage.getItem(CLAVE_FECHA_FISICO_CAMILA_LOCAL) || '';
+                const fechaLocal = new Date(fechaLocalTexto || 0).getTime() || 0;
+                const datosNube = snap.exists() ? (snap.data() || {}) : {};
+                const fechaNube = new Date(datosNube.actualizadoEn || 0).getTime() || 0;
+                const resumenLocal = resumenDatosFisicoCamila(inventarioFisicoCamila);
+                const resumenNube = resumenDatosFisicoCamila(datosNube.datos);
+                const respaldoDisponible = mejorRespaldoInventarioFisicoCamila();
+                // Nunca permitir que un conjunto vacío sustituya información real.
+                if (resumenLocal.unidades === 0 && resumenNube.unidades > 0) {
+                    inventarioFisicoCamila = prepararInventarioFisicoCamilaParaNube(datosNube.datos);
+                    localStorage.setItem(CLAVE_INVENTARIO_FISICO_CAMILA, JSON.stringify(inventarioFisicoCamila));
+                    localStorage.setItem(CLAVE_FECHA_FISICO_CAMILA_LOCAL, datosNube.actualizadoEn || new Date().toISOString());
+                    renderizarInventarioFisicoCamila();
+                    actualizarEstadoSincronizacionFisicoCamila('☁️ Inventario recuperado desde la nube', '#168653');
+                    return;
+                }
+                if (resumenLocal.unidades === 0 && resumenNube.unidades === 0 && respaldoDisponible) {
+                    actualizarEstadoSincronizacionFisicoCamila('⚠️ Hay un respaldo disponible. Pulsa Recuperar respaldo; el inventario vacío no se subió.', '#b42318');
+                    return;
+                }
+                if (!forzarSubida && snap.exists() && fechaNube > fechaLocal) {
+                    if (resumenNube.unidades === 0 && resumenLocal.unidades > 0) {
+                        actualizarEstadoSincronizacionFisicoCamila('⚠️ Se bloqueó una actualización vacía de la nube. Tu conteo local está protegido.', '#b42318');
+                        return;
+                    }
+                    if (Object.keys(inventarioFisicoCamila || {}).length) respaldarInventarioFisicoCamila('Antes de recibir sincronización de la nube');
+                    inventarioFisicoCamila = datosNube.datos && typeof datosNube.datos === 'object' ? datosNube.datos : {};
+                    localStorage.setItem(CLAVE_INVENTARIO_FISICO_CAMILA, JSON.stringify(inventarioFisicoCamila));
+                    localStorage.setItem(CLAVE_FECHA_FISICO_CAMILA_LOCAL, datosNube.actualizadoEn || new Date().toISOString());
+                    renderizarInventarioFisicoCamila();
+                    actualizarEstadoSincronizacionFisicoCamila('☁️ Sincronizado desde otro dispositivo', '#168653');
+                } else {
+                    const ahora = new Date().toISOString();
+                    const datosSegurosNube = prepararInventarioFisicoCamilaParaNube(inventarioFisicoCamila);
+                    await f.setDoc(refNube, { datos:datosSegurosNube, actualizadoEn:ahora, actualizadoPor:(window.usuarioActual && window.usuarioActual.nombre)||'Camila', version:2, propietarioUid:UID_CAMILA });
+                    if (!esCamilaInventarioFisico() || sesionFisico !== generacionFisicoCamila) return;
+                    // Guardar también la forma corregida en este equipo para que
+                    // el error no reaparezca en la próxima sincronización.
+                    inventarioFisicoCamila = datosSegurosNube;
+                    localStorage.setItem(CLAVE_INVENTARIO_FISICO_CAMILA, JSON.stringify(inventarioFisicoCamila));
+                    localStorage.setItem(CLAVE_FECHA_FISICO_CAMILA_LOCAL, ahora);
+                    renderizarInventarioFisicoCamila();
+                    actualizarEstadoSincronizacionFisicoCamila('☁️ Guardado y sincronizado', '#168653');
+                }
+            } catch(error) {
+                console.error('Sincronización inventario fisico-camila:', error);
+                actualizarEstadoSincronizacionFisicoCamila('⚠️ Guardado localmente; no se pudo sincronizar: '+(error.message || error), '#b42318');
+            } finally { guardandoFisicoCamilaNube = false; }
+        };
+
+        async function escucharInventarioFisicoCamilaNube() {
+            if (!esCamilaInventarioFisico() || cancelarEscuchaFisicoCamilaNube) return;
+            const sesionEscucha = generacionFisicoCamila;
+            try {
+                const f = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+                const refNube = f.doc(db, 'inventarios_fisicos', DOCUMENTO_FISICO_CAMILA_NUBE);
+                if (!esCamilaInventarioFisico() || sesionEscucha !== generacionFisicoCamila) return;
+                cancelarEscuchaFisicoCamilaNube = f.onSnapshot(refNube, function(snap) {
+                    if (!esCamilaInventarioFisico() || sesionEscucha !== generacionFisicoCamila || !snap.exists() || guardandoFisicoCamilaNube) return;
+                    const nube = snap.data() || {};
+                    const fechaNube = new Date(nube.actualizadoEn || 0).getTime() || 0;
+                    const fechaLocal = new Date(localStorage.getItem(CLAVE_FECHA_FISICO_CAMILA_LOCAL) || 0).getTime() || 0;
+                    if (fechaNube <= fechaLocal) return;
+                    if (Object.keys(inventarioFisicoCamila || {}).length) respaldarInventarioFisicoCamila('Antes de actualización recibida del celular/PC');
+                    inventarioFisicoCamila = nube.datos && typeof nube.datos === 'object' ? nube.datos : {};
+                    localStorage.setItem(CLAVE_INVENTARIO_FISICO_CAMILA, JSON.stringify(inventarioFisicoCamila));
+                    localStorage.setItem(CLAVE_FECHA_FISICO_CAMILA_LOCAL, nube.actualizadoEn || new Date().toISOString());
+                    renderizarInventarioFisicoCamila();
+                    actualizarEstadoSincronizacionFisicoCamila('☁️ Actualizado desde otro dispositivo', '#168653');
+                }, function(error){ actualizarEstadoSincronizacionFisicoCamila('⚠️ No se pudo escuchar la nube: '+error.message, '#b42318'); });
+            } catch(error) { actualizarEstadoSincronizacionFisicoCamila('⚠️ Sin conexión con la nube', '#b42318'); }
+        }
+
+        window.addEventListener('online', function(){ if (esCamilaInventarioFisico()) sincronizarInventarioFisicoCamilaNube(false); });
+
+        function productosParaFisicoCamila() {
+            return (Array.isArray(window.productosDB) && window.productosDB.length ? window.productosDB : (productosDB || []));
+        }
+
+        function buscarProductoFisicoCamila(codigo) {
+            const ref = _ipNormalizar(codigo);
+            return productosParaFisicoCamila().find(p => _ipNormalizar(p.codigo || p.ref) === ref) || null;
+        }
+
+        let consultaStockFisicoCamilaEnCurso = null;
+        let referenciaConsultaStockFisicoCamila = '';
+
+        async function buscarProductoFisicoCamilaEnStockOficial(codigo) {
+            const ref = _ipNormalizar(codigo);
+            if (!ref) return null;
+            const local = buscarProductoFisicoCamila(ref);
+            if (local) return local;
+            if (consultaStockFisicoCamilaEnCurso && referenciaConsultaStockFisicoCamila === ref) return consultaStockFisicoCamilaEnCurso;
+            referenciaConsultaStockFisicoCamila = ref;
+            consultaStockFisicoCamilaEnCurso = (async function() {
+                try {
+                    const snap = await getDocs(collection(db, 'productos'));
+                    const completos = snap.docs.map(d => { const datos=d.data(); return Object.assign({},datos,{id:datos.id||d.id,_firebaseId:d.id}); });
+                    if (completos.length) {
+                        productosDB = completos;
+                        window.productosDB = completos;
+                        localStorage.setItem('productosV36', JSON.stringify(completos));
+                        const encontradoFirebase = buscarProductoFisicoCamila(ref);
+                        if (encontradoFirebase) return encontradoFirebase;
+                    }
+                } catch(e) { console.warn('Consulta de stock en Firebase:', e.message); }
+                try {
+                    const respuesta = await fetch('https://superkids-pagos-api.superkids-babys.workers.dev/catalogo-publico?t='+Date.now(), { cache:'no-store' });
+                    if (!respuesta.ok) throw new Error('Respuesta '+respuesta.status);
+                    const datos = await respuesta.json();
+                    const catalogo = Array.isArray(datos.productos) ? datos.productos : [];
+                    if (catalogo.length) {
+                        const mapa = new Map(productosParaFisicoCamila().map(p => [String(p.id || p.codigo || p.ref), p]));
+                        catalogo.forEach(p => mapa.set(String(p.id || p.codigo || p.ref), p));
+                        productosDB = Array.from(mapa.values());
+                        window.productosDB = productosDB;
+                        localStorage.setItem('productosV36', JSON.stringify(productosDB));
+                    }
+                    const encontradoPublico = buscarProductoFisicoCamila(ref);
+                    if (encontradoPublico) return encontradoPublico;
+                } catch(e) {
+                    console.warn('Consulta del catálogo público:', e.message);
+                }
+                try {
+                    const respuestaHtml = await fetch('/index.html?t='+Date.now(), { cache:'no-store' });
+                    if (!respuestaHtml.ok) throw new Error('Respuesta '+respuestaHtml.status);
+                    const html = await respuestaHtml.text();
+                    const coincidencia = html.match(/window\.productosQ\s*=\s*(\[[\s\S]*?\]);\s*window\.pedidosQ/);
+                    const quemados = coincidencia ? JSON.parse(coincidencia[1]) : [];
+                    if (quemados.length) {
+                        const mapa = new Map(productosParaFisicoCamila().map(p => [String(p.id || p.codigo || p.ref), p]));
+                        quemados.forEach(p => mapa.set(String(p.id || p.codigo || p.ref), p));
+                        productosDB = Array.from(mapa.values());
+                        window.productosDB = productosDB;
+                        localStorage.setItem('productosV36', JSON.stringify(productosDB));
+                    }
+                    return buscarProductoFisicoCamila(ref);
+                } catch(e) {
+                    console.warn('Consulta del catálogo publicado:', e.message);
+                    return null;
+                }
+            })();
+            try { return await consultaStockFisicoCamilaEnCurso; }
+            finally { consultaStockFisicoCamilaEnCurso = null; referenciaConsultaStockFisicoCamila = ''; }
+        }
+
+        window.abrirInventarioFisicoCamila = function() {
+            if (!esCamilaInventarioFisico()) return alert('Este inventario es exclusivo de Camila.');
+            cargarDatosInventarioFisicoCamila();
+            let modal = document.getElementById('modal-inventario-fisico-camila');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'modal-inventario-fisico-camila';
+                modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:100020;background:rgba(20,12,5,.68);padding:14px;box-sizing:border-box;overflow:auto;font-family:Nunito,sans-serif;';
+                modal.innerHTML = '<div style="max-width:1280px;margin:2vh auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 70px #0006;">'
+                    + '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;"><div><h2 style="margin:0;color:#c2410c;">📦 Inventario físico</h2><p style="margin:5px 0;color:#667085;font-size:.84em;">Conteo de Camila, separado del de Yohana. Se guarda en su propio inventario y no cambia el stock del catálogo.</p></div><button onclick="cerrarInventarioFisicoCamila()" style="border:0;background:#f2f4f7;border-radius:50%;width:36px;height:36px;font-size:1.1em;font-weight:900;cursor:pointer;">✕</button></div>'
+                    + '<div style="margin-top:14px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:13px;padding:13px;"><div style="display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(130px,.5fr) minmax(100px,.35fr) auto;gap:9px;align-items:end;">'
+                    + '<label style="font-size:.78em;font-weight:900;color:#9a3412;">Escanear referencia<input id="fisico-camila-codigo" autocomplete="off" inputmode="numeric" placeholder="Escanea o escribe el código" oninput="buscarReferenciaFisicoCamila()" onkeydown="manejarScannerFisicoCamila(event)" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px;border:2px solid #fb923c;border-radius:9px;font-size:1.05em;font-weight:900;"></label>'
+                    + '<label style="font-size:.78em;font-weight:900;color:#9a3412;">Talla<select id="fisico-camila-talla" style="display:block;width:100%;margin-top:5px;padding:12px;border:1.5px solid #fdba74;border-radius:9px;background:white;font-weight:900;"></select></label>'
+                    + '<label style="font-size:.78em;font-weight:900;color:#9a3412;">Cantidad<input id="fisico-camila-cantidad" type="number" min="1" value="1" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px;border:1.5px solid #fdba74;border-radius:9px;font-weight:900;"></label>'
+                    + '<button onclick="agregarAlInventarioFisicoCamila()" style="border:0;background:#ea580c;color:white;border-radius:9px;padding:13px 16px;font-weight:950;cursor:pointer;white-space:nowrap;">+ Agregar conteo</button></div>'
+                    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"><button id="btn-camara-fisico-camila" onclick="iniciarLectorCamaraFisicoCamila()" style="border:1.5px solid #fb923c;background:white;color:#c2410c;border-radius:9px;padding:9px 13px;font-weight:950;cursor:pointer;">📷 Escanear con cámara del celular</button><button id="btn-detener-camara-fisico-camila" onclick="detenerLectorCamaraFisicoCamila()" style="display:none;border:0;background:#475467;color:white;border-radius:9px;padding:9px 13px;font-weight:900;cursor:pointer;">Detener cámara</button></div>'
+                    + '<div id="fisico-camila-camara-box" style="display:none;margin-top:10px;background:#111;border-radius:12px;padding:8px;text-align:center;"><video id="fisico-camila-video" autoplay playsinline muted style="width:100%;max-height:320px;object-fit:cover;border-radius:8px;"></video><div id="fisico-camila-camara-estado" style="color:white;font-size:.82em;font-weight:900;padding:7px;">Apunta al código de barras</div></div>'
+                    + '<div id="fisico-camila-producto" style="margin-top:10px;min-height:42px;color:#667085;font-size:.84em;font-weight:800;">Conecta el lector y escanea una referencia.</div></div>'
+                    + '<div id="fisico-camila-resumen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:13px 0;"></div>'
+                    + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:#fffaf5;border:1.5px solid #fed7aa;border-radius:11px;"><input id="fisico-camila-buscar-lista" type="search" placeholder="Buscar por referencia o nombre de la prenda..." oninput="filtrarListaInventarioFisicoCamila()" onkeydown="if(event.key===\'Enter\')abrirPrimeraCoincidenciaFisicoCamila(event)" style="flex:1;min-width:240px;padding:10px 12px;border:1.5px solid #fb923c;border-radius:9px;font-family:Nunito,sans-serif;font-weight:800;"><button type="button" onclick="limpiarBusquedaInventarioFisicoCamila()" style="border:1px solid #fdba74;background:white;color:#9a3412;border-radius:9px;padding:9px 12px;font-weight:900;cursor:pointer;">Limpiar</button><span id="fisico-camila-busqueda-estado" style="font-size:.78em;color:#667085;font-weight:800;"></span></div>'
+                    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:7px;"><button onclick="mostrarComparacionFisicoCamila()" style="border:0;background:#7e22ce;color:white;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">🔎 Comparar con stock</button><button onclick="exportarInventarioFisicoCamilaExcel()" style="border:0;background:#168653;color:white;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">📊 Exportar Excel</button><button id="btn-importar-fisico-camila" onclick="seleccionarExcelInventarioFisicoCamila()" style="border:0;background:#2563eb;color:white;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">📥 Importar Excel</button><input id="archivo-importar-fisico-camila" type="file" accept=".xlsx,.xls" onchange="importarExcelInventarioFisicoCamila(event)" style="display:none;"><button onclick="sincronizarInventarioFisicoCamilaNube(false)" style="border:0;background:#0369a1;color:white;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">☁️ Sincronizar celular/PC</button><button onclick="recuperarRespaldoInventarioFisicoCamila()" style="border:1.5px solid #16a34a;background:#f0fdf4;color:#166534;border-radius:9px;padding:10px 14px;font-weight:950;cursor:pointer;">♻️ Recuperar respaldo</button><button onclick="reiniciarInventarioFisicoCamila()" style="border:1px solid #fda4af;background:white;color:#be123c;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">Vaciar conteo</button></div><div id="fisico-camila-sync-estado" style="min-height:18px;margin-bottom:8px;font-size:.76em;color:#667085;font-weight:900;">Comprobando sincronización…</div>'
+                    + '<div style="overflow:auto;border:1.5px solid #fed7aa;border-radius:11px;max-height:440px;"><table style="border-collapse:collapse;min-width:1900px;width:100%;font-size:.76em;"><thead id="fisico-camila-thead" style="position:sticky;top:0;background:#ffedd5;color:#9a3412;z-index:2;"></thead><tbody id="fisico-camila-tbody"></tbody></table></div>'
+                    + '<div id="fisico-camila-comparacion" style="display:none;margin-top:16px;"></div></div>';
+                document.body.appendChild(modal);
+                document.getElementById('fisico-camila-talla').innerHTML = TALLAS_FISICO_CAMILA.map(t => '<option value="'+t+'">'+t+'</option>').join('');
+            }
+            modal.style.display = 'block';
+            document.getElementById('fisico-camila-codigo').value = '';
+            document.getElementById('fisico-camila-producto').textContent = 'Conecta el lector y escanea una referencia.';
+            renderizarInventarioFisicoCamila();
+            sincronizarInventarioFisicoCamilaNube(false).then(escucharInventarioFisicoCamilaNube);
+            setTimeout(() => document.getElementById('fisico-camila-codigo').focus(), 50);
+        };
+
+        window.cerrarInventarioFisicoCamila = function() {
+            detenerLectorCamaraFisicoCamila();
+            const modal = document.getElementById('modal-inventario-fisico-camila');
+            if (modal) modal.style.display = 'none';
+        };
+
+        let streamCamaraFisicoCamila = null;
+        let detectorCamaraFisicoCamila = null;
+        let lectorZxingFisicoCamila = null;
+        let cicloCamaraFisicoCamila = 0;
+
+        function cargarZxingFisicoCamila() {
+            if (window.ZXing) return Promise.resolve();
+            return new Promise(function(resolve,reject) {
+                const anterior=document.getElementById('script-zxing-fisico-camila');
+                if(anterior){anterior.addEventListener('load',resolve,{once:true});anterior.addEventListener('error',reject,{once:true});return;}
+                const script=document.createElement('script'); script.id='script-zxing-fisico-camila';
+                script.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+                script.onload=resolve; script.onerror=function(){reject(new Error('No se pudo cargar el lector de códigos.'));};
+                document.head.appendChild(script);
+            });
+        }
+
+        function aplicarCodigoCamaraFisicoCamila(codigo) {
+            const caja=document.getElementById('fisico-camila-codigo'); if(!caja)return;
+            caja.value=String(codigo||'').trim(); buscarReferenciaFisicoCamila(); detenerLectorCamaraFisicoCamila();
+            const estado=document.getElementById('fisico-camila-camara-estado'); if(estado)estado.textContent='Código leído: '+caja.value;
+            const selector=document.getElementById('fisico-camila-talla'); if(selector)selector.focus();
+        }
+
+        window.iniciarLectorCamaraFisicoCamila = async function() {
+            const box=document.getElementById('fisico-camila-camara-box'), estado=document.getElementById('fisico-camila-camara-estado');
+            if(box)box.style.display='block'; if(estado)estado.textContent='Solicitando cámara trasera…';
+            document.getElementById('btn-camara-fisico-camila').disabled=true;
+            document.getElementById('btn-detener-camara-fisico-camila').style.display='inline-block';
+            try {
+                if ('BarcodeDetector' in window) {
+                    const formatos=await BarcodeDetector.getSupportedFormats();
+                    const preferidos=['code_128','code_39','ean_13','ean_8','upc_a','upc_e','itf'].filter(f=>formatos.includes(f));
+                    detectorCamaraFisicoCamila=new BarcodeDetector(preferidos.length?{formats:preferidos}:undefined);
+                    streamCamaraFisicoCamila=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+                    const video=document.getElementById('fisico-camila-video'); video.srcObject=streamCamaraFisicoCamila; await video.play();
+                    if(estado)estado.textContent='Apunta la cámara al código de barras';
+                    const revisar=async function(){
+                        if(!streamCamaraFisicoCamila||!detectorCamaraFisicoCamila)return;
+                        try{const codigos=await detectorCamaraFisicoCamila.detect(video);if(codigos&&codigos[0]&&codigos[0].rawValue){aplicarCodigoCamaraFisicoCamila(codigos[0].rawValue);return;}}catch(e){}
+                        cicloCamaraFisicoCamila=requestAnimationFrame(revisar);
+                    }; revisar();
+                } else {
+                    if(estado)estado.textContent='Preparando lector compatible…';
+                    await cargarZxingFisicoCamila();
+                    lectorZxingFisicoCamila=new ZXing.BrowserMultiFormatReader();
+                    if(estado)estado.textContent='Apunta la cámara al código de barras';
+                    await lectorZxingFisicoCamila.decodeFromVideoDevice(undefined,'fisico-camila-video',function(resultado,error){if(resultado&&resultado.getText)aplicarCodigoCamaraFisicoCamila(resultado.getText());});
+                }
+            } catch(error) {
+                detenerLectorCamaraFisicoCamila();
+                if(box)box.style.display='block';
+                if(estado){estado.style.color='#fecaca';estado.textContent='No se pudo usar la cámara: '+(error.message||error)+'. Abre la páanterior publicada en GitHub y permite el acceso a la cámara.';}
+            }
+        };
+
+        window.detenerLectorCamaraFisicoCamila = function() {
+            if(cicloCamaraFisicoCamila)cancelAnimationFrame(cicloCamaraFisicoCamila); cicloCamaraFisicoCamila=0;
+            if(streamCamaraFisicoCamila){streamCamaraFisicoCamila.getTracks().forEach(t=>t.stop());streamCamaraFisicoCamila=null;}
+            if(lectorZxingFisicoCamila){try{lectorZxingFisicoCamila.reset();}catch(e){}lectorZxingFisicoCamila=null;}
+            detectorCamaraFisicoCamila=null;
+            const video=document.getElementById('fisico-camila-video'); if(video)video.srcObject=null;
+            const btn=document.getElementById('btn-camara-fisico-camila'); if(btn)btn.disabled=false;
+            const detener=document.getElementById('btn-detener-camara-fisico-camila'); if(detener)detener.style.display='none';
+            const box=document.getElementById('fisico-camila-camara-box'); if(box)box.style.display='none';
+        };
+
+        function mostrarProductoEncontradoFisicoCamila(producto, salida) {
+            const tallas = (producto.tallasObj || []).map(t => normalizarTallaFisicoCamila(t.nombre || t.talla)).filter(Boolean).sort((a,b) => indiceTallaFisicoCamila(a)-indiceTallaFisicoCamila(b));
+            if (tallas.length) document.getElementById('fisico-camila-talla').value = tallas[0];
+            seleccionarTallaCodigoFisicoCamila();
+            salida.innerHTML = '<b style="color:#9a3412;">'+escapeHtml(producto.nombre || 'Sin nombre')+'</b> · Ref. '+escapeHtml(producto.codigo || producto.ref || '')+'<br><span style="color:#667085;">Tallas en stock: '+escapeHtml(tallas.join(', ') || 'sin tallas')+'</span>';
+        }
+
+        window.buscarReferenciaFisicoCamila = function() {
+            const caja = document.getElementById('fisico-camila-codigo');
+            const salida = document.getElementById('fisico-camila-producto');
+            if (!caja || !salida) return;
+            caja.value = caja.value.replace(/[\r\n\t]/g, '').trim();
+            const lectura = leerCodigoInternoTalla(caja.value);
+            if (lectura.error) { salida.textContent='Código por talla incompleto. Termina de escanear.'; return; }
+            const refBuscada = lectura.ref;
+            seleccionarTallaCodigoFisicoCamila();
+            const producto = buscarProductoFisicoCamila(refBuscada);
+            if (!caja.value) { salida.textContent = 'Conecta el lector y escanea una referencia.'; return; }
+            if (producto) { mostrarProductoEncontradoFisicoCamila(producto, salida); return; }
+            salida.innerHTML = '<span style="color:#2563eb;">Buscando la referencia '+escapeHtml(refBuscada)+' en el stock oficial actualizado…</span>';
+            buscarProductoFisicoCamilaEnStockOficial(refBuscada).then(function(encontrado) {
+                const cajaActual = document.getElementById('fisico-camila-codigo');
+                const salidaActual = document.getElementById('fisico-camila-producto');
+                if (!cajaActual || !salidaActual || leerCodigoInternoTalla(cajaActual.value).ref !== refBuscada) return;
+                if (encontrado) { mostrarProductoEncontradoFisicoCamila(encontrado, salidaActual); return; }
+                salidaActual.innerHTML = '<span style="color:#b42318;">No encontramos esa referencia en el stock oficial actualizado.</span> Puedes conservarla como referencia externa seleccionando una talla y agregándola.';
+            });
+        };
+
+        window.manejarScannerFisicoCamila = function(event) {
+            if (event.key !== 'Enter' && event.key !== 'Tab') return;
+            event.preventDefault();
+            buscarReferenciaFisicoCamila();
+            const selector = document.getElementById('fisico-camila-talla');
+            if (selector) selector.focus();
+        };
+
+        window.agregarAlInventarioFisicoCamila = function() {
+            const lectura = leerCodigoInternoTalla((document.getElementById('fisico-camila-codigo') || {}).value);
+            if (lectura.error) return alert('Código por talla incompleto o inválido. Escanea nuevamente.');
+            const codigo = lectura.ref;
+            const talla = lectura.talla || normalizarTallaFisicoCamila((document.getElementById('fisico-camila-talla') || {}).value);
+            const cantidad = Math.max(1, parseInt((document.getElementById('fisico-camila-cantidad') || {}).value, 10) || 1);
+            if (!codigo) return alert('Escanea o escribe una referencia.');
+            const producto = buscarProductoFisicoCamila(codigo);
+            if (!inventarioFisicoCamila[codigo]) inventarioFisicoCamila[codigo] = { ref:codigo, nombre:producto ? (producto.nombre || '') : 'Referencia no encontrada en stock', tallas:{}, actualizadoEn:'' };
+            inventarioFisicoCamila[codigo].nombre = producto ? (producto.nombre || inventarioFisicoCamila[codigo].nombre) : inventarioFisicoCamila[codigo].nombre;
+            inventarioFisicoCamila[codigo].tallas[talla] = Math.max(0, parseInt(inventarioFisicoCamila[codigo].tallas[talla], 10) || 0) + cantidad;
+            inventarioFisicoCamila[codigo].actualizadoEn = new Date().toISOString();
+            guardarDatosInventarioFisicoCamila();
+            renderizarInventarioFisicoCamila();
+            const salida = document.getElementById('fisico-camila-producto');
+            if (salida) salida.innerHTML = '<span style="color:#187548;">✓ Agregado: '+escapeHtml(codigo)+' · '+escapeHtml(talla)+' · +'+cantidad+'</span>';
+            document.getElementById('fisico-camila-codigo').value = '';
+            document.getElementById('fisico-camila-cantidad').value = '1';
+            document.getElementById('fisico-camila-codigo').focus();
+        };
+
+        window.ajustarCantidadFisicoCamila = function(refCodificada, talla, cambio) {
+            const ref = decodeURIComponent(refCodificada);
+            const registro = inventarioFisicoCamila[ref]; if (!registro) return;
+            const nueva = Math.max(0, (parseInt(registro.tallas[talla], 10) || 0) + cambio);
+            if (nueva) registro.tallas[talla] = nueva; else delete registro.tallas[talla];
+            if (!Object.keys(registro.tallas).length) delete inventarioFisicoCamila[ref];
+            guardarDatosInventarioFisicoCamila(); renderizarInventarioFisicoCamila();
+        };
+
+        window.editarReferenciaFisicoCamila = function(refCodificada) {
+            const ref=decodeURIComponent(refCodificada), registro=inventarioFisicoCamila[ref]; if(!registro)return;
+            let modal=document.getElementById('modal-editar-referencia-fisico-camila');
+            if(!modal){
+                modal=document.createElement('div');modal.id='modal-editar-referencia-fisico-camila';modal.style.cssText='display:none;position:fixed;inset:0;z-index:100025;background:rgba(0,0,0,.58);padding:16px;overflow:auto;box-sizing:border-box;font-family:Nunito,sans-serif;';
+                modal.innerHTML='<div style="max-width:690px;margin:5vh auto;background:white;border-radius:16px;padding:20px;"><div style="display:flex;justify-content:space-between;gap:10px;"><div><h3 id="editar-fisico-camila-titulo" style="margin:0;color:#c2410c;">Editar referencia</h3><p id="editar-fisico-camila-nombre" style="margin:4px 0;color:#667085;font-size:.84em;"></p></div><button onclick="cerrarEditarReferenciaFisicoCamila()" style="border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-weight:900;">✕</button></div><input type="hidden" id="editar-fisico-camila-ref"><div id="editar-fisico-camila-tallas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:15px;"></div><div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap;"><button onclick="guardarEdicionReferenciaFisicoCamila()" style="flex:1;min-width:170px;border:0;background:#168653;color:white;border-radius:9px;padding:11px;font-weight:950;">Guardar cambios</button><button id="btn-imprimir-etiquetas-fisico-camila" onclick="imprimirEtiquetasReferenciaFisicoCamila()" style="flex:1;min-width:170px;border:0;background:#2563eb;color:white;border-radius:9px;padding:11px;font-weight:950;">🖨️ Imprimir etiquetas</button><button onclick="cerrarEditarReferenciaFisicoCamila()" style="flex:1;min-width:140px;border:1px solid #cbd5e1;background:white;color:#475467;border-radius:9px;padding:11px;font-weight:900;">Cancelar</button></div><p style="margin:8px 0 0;color:#667085;font-size:.72em;text-align:center;">Formato DYMO 89 × 28 mm · una etiqueta por unidad</p></div>';
+                document.body.appendChild(modal);
+            }
+            document.getElementById('editar-fisico-camila-ref').value=ref;
+            document.getElementById('editar-fisico-camila-titulo').textContent='Editar referencia '+ref;
+            document.getElementById('editar-fisico-camila-nombre').textContent=registro.nombre||'';
+            document.getElementById('editar-fisico-camila-tallas').innerHTML=TALLAS_FISICO_CAMILA.map(t=>'<label style="font-size:.76em;font-weight:900;color:#9a3412;">'+t+'<input class="editar-fisico-camila-cantidad" data-talla="'+t+'" type="number" min="0" value="'+(parseInt((registro.tallas||{})[t],10)||0)+'" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #fdba74;border-radius:8px;text-align:center;font-weight:900;"></label>').join('');
+            modal.style.display='block';
+        };
+
+        window.cerrarEditarReferenciaFisicoCamila=function(){const m=document.getElementById('modal-editar-referencia-fisico-camila');if(m)m.style.display='none';};
+
+        window.guardarEdicionReferenciaFisicoCamila=function(){
+            const ref=document.getElementById('editar-fisico-camila-ref').value,registro=inventarioFisicoCamila[ref];if(!registro)return;
+            const tallas={};document.querySelectorAll('#editar-fisico-camila-tallas .editar-fisico-camila-cantidad').forEach(inp=>{const n=Math.max(0,parseInt(inp.value,10)||0);if(n)tallas[inp.dataset.talla]=n;});
+            registro.tallas=tallas;registro.actualizadoEn=new Date().toISOString();
+            if(!Object.keys(tallas).length)delete inventarioFisicoCamila[ref];
+            guardarDatosInventarioFisicoCamila();cerrarEditarReferenciaFisicoCamila();renderizarInventarioFisicoCamila();
+        };
+
+        function cargarCodigoBarrasFisicoCamila() {
+            if (window.JsBarcode) return Promise.resolve(window.JsBarcode);
+            return new Promise(function(resolve, reject) {
+                const anterior = document.getElementById('script-jsbarcode-fisico-camila');
+                if (anterior) {
+                    anterior.addEventListener('load', function(){ resolve(window.JsBarcode); }, {once:true});
+                    anterior.addEventListener('error', function(){ reject(new Error('No se pudo cargar el generador de códigos.')); }, {once:true});
+                    return;
+                }
+                const script = document.createElement('script');
+                script.id = 'script-jsbarcode-fisico-camila';
+                script.src = 'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js';
+                script.onload = function(){ resolve(window.JsBarcode); };
+                script.onerror = function(){ reject(new Error('No se pudo cargar el generador de códigos. Revisa la conexión.')); };
+                document.head.appendChild(script);
+            });
+        }
+
+        function codigoInternoTalla(ref, talla) {
+            const r = _ipNormalizar(ref), t = normalizarTallaFisicoCamila(talla);
+            if (!r || !t) throw new Error('La etiqueta necesita referencia y talla.');
+            return 'SK1:'+encodeURIComponent(r)+':'+encodeURIComponent(t)+':';
+        }
+        function leerCodigoInternoTalla(valor) {
+            const raw = String(valor || '').replace(/[\r\n\t]/g,'').trim();
+            if (!raw.startsWith('SK1:')) return {ref:_ipNormalizar(raw),talla:null};
+            const partes = raw.split(':');
+            if (partes.length !== 4 || partes[3] !== '') return {ref:'',talla:null,error:true};
+            try { const ref=_ipNormalizar(decodeURIComponent(partes[1])),talla=normalizarTallaFisicoCamila(decodeURIComponent(partes[2]));if(!ref||!talla)throw new Error('Código incompleto');return {ref,talla}; }
+            catch(e){return {ref:'',talla:null,error:true}}
+        }
+        function seleccionarTallaCodigoFisicoCamila() {
+            const lectura=leerCodigoInternoTalla((document.getElementById('fisico-camila-codigo')||{}).value),selector=document.getElementById('fisico-camila-talla');
+            if(lectura.talla&&selector)selector.value=lectura.talla;
+        }
+
+        function svgCodigoBarrasFisicoCamila(valor) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            window.JsBarcode(svg, String(valor), { format:'CODE128', width:2, height:42, displayValue:false, margin:0, background:'#ffffff', lineColor:'#000000' });
+            return new XMLSerializer().serializeToString(svg);
+        }
+
+        function puedeImprimirEtiquetasEntrada() {
+            const u = window.usuarioActual;
+            if (!u) return false;
+            const uid = u.uid;
+            const nombre = String(u.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+            return uid === UID_YOHANA || uid === UID_ANGELA || u.rol === 'admin' || nombre === 'yohana' || nombre === 'angela';
+        }
+
+        function actualizarPermisoEtiquetasEntrada() {
+            const permitido = puedeImprimirEtiquetasEntrada();
+            const boton = document.getElementById('btn-imprimir-etiquetas-entrada');
+            const ayuda = document.getElementById('ayuda-etiquetas-entrada');
+            if (boton) boton.style.display = permitido ? 'block' : 'none';
+            if (ayuda) ayuda.style.display = permitido ? 'block' : 'none';
+        }
+
+        window.imprimirEtiquetasEntradaInventarioFisicoCamila = async function() {
+            if (!puedeImprimirEtiquetasEntrada()) return alert('Esta opción está disponible únicamente para Camila y Ángela.');
+            const ref = _ipNormalizar((document.getElementById('inv-ref') || {}).value);
+            if (!ref) return alert('Escribe primero la referencia de la prenda.');
+            const tallas = obtenerTallasInventarioFormulario();
+            const etiquetas = [];
+            tallas.forEach(function(item) {
+                const cantidad = Math.max(0, parseInt(item.cantidad, 10) || 0);
+                for (let i = 0; i < cantidad; i++) etiquetas.push({ ref:ref, talla:normalizarTallaFisicoCamila(item.talla) });
+            });
+            if (!etiquetas.length) return alert('Escribe al menos una talla con cantidad para preparar las etiquetas.');
+            if (etiquetas.length > 500) return alert('El máximo por impresión es de 500 etiquetas. Divide el trabajo en varios grupos.');
+            const tipo = buscarProductoCatalogoPorReferencia(ref) ? 'reposición' : 'nueva colección';
+            if (!confirm('Se prepararán '+etiquetas.length+' etiquetas para la referencia '+ref+' ('+tipo+').\n\nSaldrá una etiqueta por cada unidad y talla. ¿Continuar?')) return;
+            const ventana = window.open('', '_blank', 'width=960,height=720');
+            if (!ventana) return alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para superkidsbabys.com.');
+            ventana.document.write('<!doctype html><title>Preparando etiquetas...</title><body style="font-family:Arial;text-align:center;padding:40px;">Preparando '+etiquetas.length+' etiquetas DYMO…</body>');
+            ventana.document.close();
+            const boton = document.getElementById('btn-imprimir-etiquetas-entrada');
+            if (boton) { boton.disabled=true; boton.textContent='⏳ Preparando...'; }
+            try {
+                await cargarCodigoBarrasFisicoCamila();
+                const paanteriors = etiquetas.map(function(etiqueta) {
+                    return '<section class="etiqueta"><div class="codigo">'+svgCodigoBarrasFisicoCamila(codigoInternoTalla(etiqueta.ref,etiqueta.talla))+'</div><div class="referencia">'+escapeHtml(etiqueta.ref)+'</div><div class="talla">'+escapeHtml(etiqueta.talla)+'</div></section>';
+                }).join('');
+                ventana.document.open();
+                ventana.document.write('<!doctype html><html><head><meta charset="UTF-8"><title>Etiquetas '+escapeHtml(ref)+'</title><style>@page{size:89mm 28mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white;font-family:Arial,sans-serif}.etiqueta{width:89mm;height:28mm;margin:0;padding:1.5mm 5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;page-break-after:always;break-after:page}.etiqueta:last-child{page-break-after:auto;break-after:auto}.codigo{width:76mm;height:10.5mm;display:flex;align-items:center;justify-content:center}.codigo svg{width:100%;height:100%;display:block}.referencia{font-size:13pt;font-weight:800;line-height:1.05;margin-top:.4mm;letter-spacing:.6mm}.talla{font-size:18pt;font-weight:900;line-height:1.05;margin-top:.8mm}</style></head><body>'+paanteriors+'<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},250)});window.addEventListener("afterprint",function(){window.close()});<\/script></body></html>');
+                ventana.document.close();
+            } catch(error) {
+                try { ventana.close(); } catch(e) {}
+                console.error('Error preparando etiquetas de entrada:', error);
+                alert('No se pudieron preparar las etiquetas: '+(error.message || error));
+            } finally {
+                if (boton) { boton.disabled=false; boton.textContent='🖨️ Imprimir etiquetas'; }
+            }
+        };
+
+        window.imprimirEtiquetasReferenciaFisicoCamila = async function() {
+            const ref = _ipNormalizar((document.getElementById('editar-fisico-camila-ref') || {}).value);
+            if (!ref) return alert('No encontré la referencia para imprimir.');
+            const etiquetas = [];
+            document.querySelectorAll('#editar-fisico-camila-tallas .editar-fisico-camila-cantidad').forEach(function(input) {
+                const cantidad = Math.max(0, parseInt(input.value, 10) || 0);
+                for (let i = 0; i < cantidad; i++) etiquetas.push({ ref:ref, talla:normalizarTallaFisicoCamila(input.dataset.talla) });
+            });
+            if (!etiquetas.length) return alert('Indica al menos una unidad para imprimir etiquetas.');
+            if (etiquetas.length > 500) return alert('El máximo por impresión es de 500 etiquetas. Divide el trabajo en varios grupos.');
+            if (!confirm('Se prepararán '+etiquetas.length+' etiquetas para la referencia '+ref+'.\n\nCada etiqueta llevará el código de barras, la referencia y la talla. ¿Continuar?')) return;
+
+            const ventana = window.open('', '_blank', 'width=960,height=720');
+            if (!ventana) return alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para superkidsbabys.com.');
+            ventana.document.write('<!doctype html><title>Preparando etiquetas...</title><body style="font-family:Arial;text-align:center;padding:40px;">Preparando '+etiquetas.length+' etiquetas DYMO…</body>');
+            ventana.document.close();
+            const boton = document.getElementById('btn-imprimir-etiquetas-fisico-camila');
+            if (boton) { boton.disabled=true; boton.textContent='⏳ Preparando...'; }
+            try {
+                await cargarCodigoBarrasFisicoCamila();
+                const paanteriors = etiquetas.map(function(etiqueta) {
+                    return '<section class="etiqueta"><div class="codigo">'+svgCodigoBarrasFisicoCamila(codigoInternoTalla(etiqueta.ref,etiqueta.talla))+'</div><div class="referencia">'+escapeHtml(etiqueta.ref)+'</div><div class="talla">'+escapeHtml(etiqueta.talla)+'</div></section>';
+                }).join('');
+                ventana.document.open();
+                ventana.document.write('<!doctype html><html><head><meta charset="UTF-8"><title>Etiquetas '+escapeHtml(ref)+'</title><style>@page{size:89mm 28mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white;font-family:Arial,sans-serif}.etiqueta{width:89mm;height:28mm;margin:0;padding:1.5mm 5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;page-break-after:always;break-after:page}.etiqueta:last-child{page-break-after:auto;break-after:auto}.codigo{width:76mm;height:10.5mm;display:flex;align-items:center;justify-content:center}.codigo svg{width:100%;height:100%;display:block}.referencia{font-size:13pt;font-weight:800;line-height:1.05;margin-top:.4mm;letter-spacing:.6mm}.talla{font-size:18pt;font-weight:900;line-height:1.05;margin-top:.8mm}</style></head><body>'+paanteriors+'<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},250)});window.addEventListener("afterprint",function(){window.close()});<\/script></body></html>');
+                ventana.document.close();
+            } catch(error) {
+                try { ventana.close(); } catch(e) {}
+                console.error('Error preparando etiquetas:', error);
+                alert('No se pudieron preparar las etiquetas: '+(error.message || error));
+            } finally {
+                if (boton) { boton.disabled=false; boton.textContent='🖨️ Imprimir etiquetas'; }
+            }
+        };
+
+        window.eliminarReferenciaFisicoCamila=function(refCodificada){
+            const ref=decodeURIComponent(refCodificada);if(!inventarioFisicoCamila[ref])return;
+            if(!confirm('¿Eliminar la referencia '+ref+' del inventario físico? El stock oficial no cambiará.'))return;
+            delete inventarioFisicoCamila[ref];guardarDatosInventarioFisicoCamila();renderizarInventarioFisicoCamila();
+        };
+
+        function renderizarInventarioFisicoCamila() {
+            const thead = document.getElementById('fisico-camila-thead'), tbody = document.getElementById('fisico-camila-tbody');
+            if (!thead || !tbody) return;
+            thead.innerHTML = '<tr><th style="padding:9px;text-align:left;position:sticky;left:0;background:#ffedd5;">Referencia</th><th style="text-align:left;min-width:190px;">Prenda</th>'+TALLAS_FISICO_CAMILA.map(t => '<th style="min-width:54px;">'+t+'</th>').join('')+'<th>Total</th><th style="min-width:145px;">Acciones</th></tr>';
+            const registros = Object.values(inventarioFisicoCamila).sort((a,b) => String(a.ref).localeCompare(String(b.ref),'es',{numeric:true}));
+            tbody.innerHTML = registros.map(r => {
+                const total = Object.values(r.tallas || {}).reduce((s,n) => s + (parseInt(n,10)||0), 0);
+                const refUrl = encodeURIComponent(r.ref);
+                return '<tr data-fisico-camila-ref="'+escapeHtml(r.ref)+'" data-fisico-camila-nombre="'+escapeHtml(r.nombre || '')+'" data-fisico-camila-ref-url="'+refUrl+'" style="border-bottom:1px solid #f1e3d8;"><td style="padding:8px;font-weight:950;color:#9a3412;position:sticky;left:0;background:white;">'+escapeHtml(r.ref)+'</td><td>'+escapeHtml(r.nombre || '')+'</td>'+TALLAS_FISICO_CAMILA.map(t => { const n=parseInt((r.tallas||{})[t],10)||0; return '<td style="text-align:center;">'+(n ? '<button title="Restar una" onclick="ajustarCantidadFisicoCamila(\''+refUrl+'\',\''+t+'\',-1)" style="border:0;background:#fff7ed;color:#c2410c;border-radius:7px;padding:5px 7px;font-weight:950;cursor:pointer;">'+n+'</button>' : '—')+'</td>'; }).join('')+'<td style="text-align:center;font-weight:950;">'+total+'</td><td style="text-align:center;white-space:nowrap;"><button onclick="editarReferenciaFisicoCamila(\''+refUrl+'\')" style="border:0;background:#7e22ce;color:white;border-radius:7px;padding:6px 8px;font-weight:900;cursor:pointer;">Editar</button> <button onclick="eliminarReferenciaFisicoCamila(\''+refUrl+'\')" style="border:0;background:#e11d48;color:white;border-radius:7px;padding:6px 8px;font-weight:900;cursor:pointer;">Eliminar</button></td></tr>';
+            }).join('') || '<tr><td colspan="29" style="padding:26px;text-align:center;color:#98a2b3;font-weight:900;">Todavía no has escaneado prendas para el inventario físico.</td></tr>';
+            const totalRefs = registros.length;
+            const totalUnidades = registros.reduce((s,r) => s + Object.values(r.tallas||{}).reduce((a,n)=>a+(parseInt(n,10)||0),0),0);
+            const totalTallas = registros.reduce((s,r) => s + Object.keys(r.tallas||{}).filter(t => (parseInt(r.tallas[t],10)||0)>0).length,0);
+            const resumen = document.getElementById('fisico-camila-resumen');
+            if (resumen) resumen.innerHTML = [['Referencias',totalRefs,'#c2410c'],['Unidades contadas',totalUnidades,'#168653'],['Combinaciones de talla',totalTallas,'#7e22ce']].map(x => '<div style="border:1.5px solid #fed7aa;border-radius:10px;padding:10px;background:#fffaf5;"><div style="font-size:.72em;color:#667085;font-weight:800;">'+x[0]+'</div><div style="font-size:1.4em;font-weight:950;color:'+x[2]+';">'+x[1]+'</div></div>').join('');
+            filtrarListaInventarioFisicoCamila();
+            const comparacion = document.getElementById('fisico-camila-comparacion'); if (comparacion && comparacion.style.display !== 'none') mostrarComparacionFisicoCamila();
+        }
+
+        window.filtrarListaInventarioFisicoCamila = function() {
+            const input = document.getElementById('fisico-camila-buscar-lista');
+            const texto = String(input ? input.value : '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const filas = Array.from(document.querySelectorAll('#fisico-camila-tbody tr[data-fisico-camila-ref]'));
+            let visibles = 0;
+            filas.forEach(function(fila) {
+                const contenido = ((fila.dataset.fisicoCamilaRef || '')+' '+(fila.dataset.fisicoCamilaNombre || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const coincide = !texto || contenido.includes(texto);
+                fila.style.display = coincide ? '' : 'none';
+                if (coincide) visibles++;
+            });
+            const estado = document.getElementById('fisico-camila-busqueda-estado');
+            if (estado) estado.textContent = texto ? (visibles ? 'Mostrando '+visibles+' de '+filas.length : 'No encontramos coincidencias') : '';
+        };
+
+        window.limpiarBusquedaInventarioFisicoCamila = function() {
+            const input = document.getElementById('fisico-camila-buscar-lista');
+            if (input) { input.value=''; input.focus(); }
+            filtrarListaInventarioFisicoCamila();
+        };
+
+        window.abrirPrimeraCoincidenciaFisicoCamila = function(event) {
+            if (event) event.preventDefault();
+            const fila = Array.from(document.querySelectorAll('#fisico-camila-tbody tr[data-fisico-camila-ref]')).find(function(item){ return item.style.display !== 'none'; });
+            if (fila && fila.dataset.fisicoCamilaRefUrl) editarReferenciaFisicoCamila(fila.dataset.fisicoCamilaRefUrl);
+        };
+
+        function filasComparacionFisicoCamila() {
+            const mapa = new Map();
+            function fila(ref,nombre,talla) { const clave=ref+'|'+talla; if(!mapa.has(clave)) mapa.set(clave,{ref,nombre:nombre||'',talla,stock:0,contado:0}); return mapa.get(clave); }
+            productosParaFisicoCamila().forEach(p => { const ref=_ipNormalizar(p.codigo||p.ref); if(!ref)return; (p.tallasObj||[]).forEach(t => { const f=fila(ref,p.nombre,normalizarTallaFisicoCamila(t.nombre||t.talla)); f.stock += Math.max(0,parseInt(t.stock,10)||0); }); });
+            Object.values(inventarioFisicoCamila).forEach(r => Object.keys(r.tallas||{}).forEach(t => { const f=fila(r.ref,r.nombre,normalizarTallaFisicoCamila(t)); f.contado += Math.max(0,parseInt(r.tallas[t],10)||0); }));
+            return Array.from(mapa.values()).map(f => { f.diferencia=f.contado-f.stock; f.estado=f.diferencia===0?'Cuadra':(f.stock===0?'Solo en fisico-camila':(f.contado===0?'No encontrada en fisico-camila':(f.diferencia>0?'Sobra en fisico-camila':'Falta en fisico-camila'))); return f; }).sort((a,b)=>a.ref.localeCompare(b.ref,'es',{numeric:true})||indiceTallaFisicoCamila(a.talla)-indiceTallaFisicoCamila(b.talla));
+        }
+
+        window.mostrarComparacionFisicoCamila = function() {
+            const panel = document.getElementById('fisico-camila-comparacion'); if (!panel) return;
+            const filas = filasComparacionFisicoCamila();
+            const diferencias = filas.filter(f => f.diferencia !== 0);
+            const faltan = diferencias.filter(f => f.diferencia < 0).reduce((s,f)=>s+Math.abs(f.diferencia),0);
+            const sobran = diferencias.filter(f => f.diferencia > 0).reduce((s,f)=>s+f.diferencia,0);
+            panel.style.display = 'block';
+            panel.innerHTML = '<h3 style="color:#6b21a8;margin:0 0 8px;">Comparación con el stock oficial</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><span style="background:#fff1f2;color:#b42318;padding:7px 10px;border-radius:14px;font-weight:900;">Faltan '+faltan+'</span><span style="background:#fffaeb;color:#9a6700;padding:7px 10px;border-radius:14px;font-weight:900;">Sobran '+sobran+'</span><span style="background:#f3e8ff;color:#6b21a8;padding:7px 10px;border-radius:14px;font-weight:900;">Diferencias '+diferencias.length+'</span></div><div style="overflow:auto;border:1.5px solid #e5d5f4;border-radius:10px;max-height:360px;"><table style="width:100%;border-collapse:collapse;font-size:.79em;min-width:760px;"><thead style="position:sticky;top:0;background:#f3e8ff;color:#6b21a8;"><tr><th style="padding:9px;text-align:left;">Referencia</th><th style="text-align:left;">Prenda</th><th>Talla</th><th>Stock</th><th>FisicoCamila</th><th>Diferencia</th><th style="text-align:left;">Resultado</th></tr></thead><tbody>'+diferencias.map(f => '<tr style="border-bottom:1px solid #eee;"><td style="padding:8px;font-weight:900;">'+escapeHtml(f.ref)+'</td><td>'+escapeHtml(f.nombre)+'</td><td style="text-align:center;">'+escapeHtml(f.talla)+'</td><td style="text-align:center;">'+f.stock+'</td><td style="text-align:center;">'+f.contado+'</td><td style="text-align:center;font-weight:950;color:'+(f.diferencia<0?'#b42318':'#9a6700')+';">'+(f.diferencia>0?'+':'')+f.diferencia+'</td><td>'+escapeHtml(f.estado)+'</td></tr>').join('')+'</tbody></table></div>';
+        };
+
+        window.exportarInventarioFisicoCamilaExcel = function() {
+            const registros = Object.values(inventarioFisicoCamila).sort((a,b)=>String(a.ref).localeCompare(String(b.ref),'es',{numeric:true}));
+            if (!registros.length) return alert('Primero escanea algunas prendas.');
+            const filasComparacion = filasComparacionFisicoCamila().filter(f => f.diferencia !== 0);
+            const esc = v => escapeHtml(v == null ? '' : v);
+            const encabezadoTallas = TALLAS_FISICO_CAMILA.map(t=>'<th>'+t+'</th>').join('');
+            const cuerpo = registros.map(r => '<tr><td class="texto">'+esc(r.ref)+'</td><td class="texto">'+esc(r.nombre)+'</td>'+TALLAS_FISICO_CAMILA.map(t=>'<td class="num">'+(parseInt((r.tallas||{})[t],10)||0)+'</td>').join('')+'<td class="total">'+Object.values(r.tallas||{}).reduce((s,n)=>s+(parseInt(n,10)||0),0)+'</td></tr>').join('');
+            const comparacion = filasComparacion.map(f=>'<tr><td class="texto">'+esc(f.ref)+'</td><td class="texto">'+esc(f.nombre)+'</td><td>'+esc(f.talla)+'</td><td class="num">'+f.stock+'</td><td class="num">'+f.contado+'</td><td class="num">'+f.diferencia+'</td><td class="texto">'+esc(f.estado)+'</td></tr>').join('');
+            const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>body{font-family:Arial;color:#25324a}table{border-collapse:collapse;margin-bottom:28px}h1{color:#c2410c}h2{color:#6b21a8}th{background:#c2410c;color:white;border:1px solid #fed7aa;padding:8px;font-weight:bold}td{border:1px solid #eadfd6;padding:7px}.num{text-align:center;mso-number-format:"0"}.texto{mso-number-format:"\\@"}.total{background:#fff7ed;font-weight:bold;text-align:center}.comparacion th{background:#6b21a8}</style></head><body><h1>Inventario físico — SuperKids &amp; Babys</h1><p>Generado el '+esc(new Date().toLocaleString('es-CO'))+' · Conteo independiente del stock oficial</p><table><tr><th>Referencia</th><th>Prenda</th>'+encabezadoTallas+'<th>Total</th></tr>'+cuerpo+'</table><h2>Diferencias frente al stock oficial</h2><table class="comparacion"><tr><th>Referencia</th><th>Prenda</th><th>Talla</th><th>Stock oficial</th><th>Conteo físico</th><th>Diferencia</th><th>Resultado</th></tr>'+comparacion+'</table></body></html>';
+            const blob = new Blob(['\ufeff',html],{type:'application/vnd.ms-excel;charset=utf-8'}), a=document.createElement('a');
+            a.href=URL.createObjectURL(blob); a.download='Inventario_Fisico_Camila_'+new Date().toISOString().slice(0,10)+'.xls'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+        };
+
+        function cargarLibreriaExcelFisicoCamila() {
+            if (window.XLSX) return Promise.resolve(window.XLSX);
+            return new Promise(function(resolve, reject) {
+                const existente = document.getElementById('script-xlsx-fisico-camila');
+                if (existente) {
+                    existente.addEventListener('load', function(){ resolve(window.XLSX); }, { once:true });
+                    existente.addEventListener('error', function(){ reject(new Error('No se pudo cargar el lector de Excel.')); }, { once:true });
+                    return;
+                }
+                const script = document.createElement('script');
+                script.id = 'script-xlsx-fisico-camila';
+                script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+                script.onload = function(){ resolve(window.XLSX); };
+                script.onerror = function(){ reject(new Error('No se pudo cargar el lector de Excel. Revisa la conexión.')); };
+                document.head.appendChild(script);
+            });
+        }
+
+        function textoCabeceraFisicoCamila(valor) {
+            return String(valor == null ? '' : valor).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+        }
+
+        function respaldarInventarioFisicoCamila(motivo) {
+            try {
+                const lista = JSON.parse(localStorage.getItem(CLAVE_RESPALDOS_FISICO_CAMILA) || '[]');
+                lista.unshift({ fecha:new Date().toISOString(), motivo:motivo || 'Respaldo automático', datos:JSON.parse(JSON.stringify(inventarioFisicoCamila || {})) });
+                localStorage.setItem(CLAVE_RESPALDOS_FISICO_CAMILA, JSON.stringify(lista.slice(0, 5)));
+            } catch(e) { console.warn('No se pudo crear el respaldo de fisico-camila:', e); }
+        }
+
+        window.seleccionarExcelInventarioFisicoCamila = function() {
+            if (!esCamilaInventarioFisico()) return alert('Esta función es exclusiva de Camila.');
+            const input = document.getElementById('archivo-importar-fisico-camila');
+            if (input) { input.value = ''; input.click(); }
+        };
+
+        window.importarExcelInventarioFisicoCamila = async function(event) {
+            const archivo = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!archivo) return;
+            if (!esCamilaInventarioFisico()) return alert('Esta función es exclusiva de Camila.');
+            const boton = document.getElementById('btn-importar-fisico-camila');
+            if (boton) { boton.disabled = true; boton.textContent = '⏳ Leyendo Excel...'; }
+            try {
+                const XLSX = await cargarLibreriaExcelFisicoCamila();
+                const libro = XLSX.read(await archivo.arrayBuffer(), { type:'array', cellDates:true });
+                if (!esCamilaInventarioFisico()) return;
+                const hoja = libro.Sheets[libro.SheetNames[0]];
+                if (!hoja) throw new Error('El archivo no contiene hojas.');
+                const filas = XLSX.utils.sheet_to_json(hoja, { header:1, defval:'', raw:false });
+                const indiceCabecera = filas.findIndex(function(fila) {
+                    const primera = textoCabeceraFisicoCamila(fila[0]);
+                    const segunda = textoCabeceraFisicoCamila(fila[1]);
+                    return primera === 'referencia' && (segunda === 'nombre' || segunda === 'prenda' || segunda.includes('nombre'));
+                });
+                if (indiceCabecera < 0) throw new Error('No encontré las columnas Referencia y Nombre/Prenda.');
+                const cabeceras = filas[indiceCabecera].map(textoCabeceraFisicoCamila);
+                const columnasTalla = [];
+                cabeceras.forEach(function(titulo, indice) {
+                    const talla = normalizarTallaFisicoCamila(titulo);
+                    if (TALLAS_FISICO_CAMILA.includes(talla)) columnasTalla.push({ indice:indice, talla:talla });
+                });
+                if (!columnasTalla.length) throw new Error('No encontré columnas de tallas compatibles.');
+
+                const importado = {};
+                for (let i = indiceCabecera + 1; i < filas.length; i++) {
+                    const fila = filas[i] || [];
+                    const ref = _ipNormalizar(fila[0]);
+                    if (!ref) continue;
+                    const tallas = {};
+                    columnasTalla.forEach(function(columna) {
+                        const cantidad = Math.max(0, parseInt(String(fila[columna.indice] || '0').replace(/[^0-9-]/g, ''), 10) || 0);
+                        if (cantidad) tallas[columna.talla] = cantidad;
+                    });
+                    if (!Object.keys(tallas).length) continue;
+                    const producto = buscarProductoFisicoCamila(ref);
+                    importado[ref] = {
+                        ref: ref,
+                        nombre: String(fila[1] || (producto && producto.nombre) || 'Referencia no encontrada en stock').trim(),
+                        tallas: tallas,
+                        actualizadoEn: new Date().toISOString()
+                    };
+                }
+
+                const referencias = Object.keys(importado).length;
+                const unidades = Object.values(importado).reduce(function(suma, registro) {
+                    return suma + Object.values(registro.tallas || {}).reduce(function(s, n){ return s + (parseInt(n,10) || 0); }, 0);
+                }, 0);
+                if (!referencias) throw new Error('El Excel no contiene cantidades mayores que cero.');
+                const actuales = Object.keys(inventarioFisicoCamila || {}).length;
+                const unidadesActuales = Object.values(inventarioFisicoCamila || {}).reduce(function(suma, registro) {
+                    return suma + Object.values(registro.tallas || {}).reduce(function(s, n){ return s + (parseInt(n,10) || 0); }, 0);
+                }, 0);
+                const mensaje = 'Encontré '+referencias+' referencias y '+unidades+' unidades en el Excel.\n\nSe SUMARÁN al conteo actual de '+actuales+' referencias y '+unidadesActuales+' unidades, talla por talla. También se guardará un respaldo antes de combinar. ¿Deseas continuar?';
+                if (!confirm(mensaje)) return;
+                respaldarInventarioFisicoCamila('Antes de importar '+archivo.name);
+                const combinado = JSON.parse(JSON.stringify(inventarioFisicoCamila || {}));
+                Object.keys(importado).forEach(function(ref) {
+                    const nuevo = importado[ref];
+                    if (!combinado[ref]) {
+                        combinado[ref] = JSON.parse(JSON.stringify(nuevo));
+                        return;
+                    }
+                    if ((!combinado[ref].nombre || combinado[ref].nombre === 'Referencia no encontrada en stock') && nuevo.nombre) combinado[ref].nombre = nuevo.nombre;
+                    combinado[ref].tallas = combinado[ref].tallas || {};
+                    Object.keys(nuevo.tallas || {}).forEach(function(talla) {
+                        combinado[ref].tallas[talla] = (parseInt(combinado[ref].tallas[talla],10) || 0) + (parseInt(nuevo.tallas[talla],10) || 0);
+                    });
+                    combinado[ref].actualizadoEn = new Date().toISOString();
+                });
+                inventarioFisicoCamila = combinado;
+                guardarDatosInventarioFisicoCamila();
+                renderizarInventarioFisicoCamila();
+                const panel = document.getElementById('fisico-camila-comparacion'); if (panel) panel.style.display = 'none';
+                const referenciasFinales = Object.keys(inventarioFisicoCamila).length;
+                const unidadesFinales = Object.values(inventarioFisicoCamila).reduce(function(suma, registro) { return suma + Object.values(registro.tallas || {}).reduce(function(s,n){ return s + (parseInt(n,10) || 0); }, 0); }, 0);
+                alert('Importación completada. El conteo combinado quedó con '+referenciasFinales+' referencias y '+unidadesFinales+' unidades.');
+            } catch(error) {
+                console.error('Error importando inventario físico:', error);
+                alert('No se pudo importar el Excel: '+(error.message || error));
+            } finally {
+                if (boton) { boton.disabled = false; boton.textContent = '📥 Importar Excel'; }
+                if (event && event.target) event.target.value = '';
+            }
+        };
+
+        window.reiniciarInventarioFisicoCamila = function() {
+            if (!confirm('¿Vaciar todo el conteo físico? Esta acción no afecta el stock oficial.')) return;
+            inventarioFisicoCamila = {}; guardarDatosInventarioFisicoCamila(); renderizarInventarioFisicoCamila();
+            const panel=document.getElementById('fisico-camila-comparacion'); if(panel) panel.style.display='none';
+        };
+
+
+        function limpiarSesionFisicoCamila() {
+            generacionFisicoCamila++;
+            clearTimeout(temporizadorSincronizacionFisicoCamila);
+            if(cancelarEscuchaFisicoCamilaNube) cancelarEscuchaFisicoCamilaNube();
+            cancelarEscuchaFisicoCamilaNube=null;
+            detenerLectorCamaraFisicoCamila();
+            inventarioFisicoCamila={};
+            for(const id of ['modal-inventario-fisico-camila','modal-editar-referencia-fisico-camila']){
+                const el=document.getElementById(id);if(el)el.remove();
+            }
+        }
+        window.addEventListener('superkids-session-change',limpiarSesionFisicoCamila);
+        for(const nombre of ["recuperarRespaldoInventarioFisicoCamila","sincronizarInventarioFisicoCamilaNube","abrirInventarioFisicoCamila","iniciarLectorCamaraFisicoCamila","buscarReferenciaFisicoCamila","manejarScannerFisicoCamila","agregarAlInventarioFisicoCamila","ajustarCantidadFisicoCamila","editarReferenciaFisicoCamila","guardarEdicionReferenciaFisicoCamila","imprimirEtiquetasEntradaInventarioFisicoCamila","imprimirEtiquetasReferenciaFisicoCamila","eliminarReferenciaFisicoCamila","filtrarListaInventarioFisicoCamila","limpiarBusquedaInventarioFisicoCamila","abrirPrimeraCoincidenciaFisicoCamila","mostrarComparacionFisicoCamila","exportarInventarioFisicoCamilaExcel","seleccionarExcelInventarioFisicoCamila","importarExcelInventarioFisicoCamila","reiniciarInventarioFisicoCamila"]){
+            const original=window[nombre];
+            window[nombre]=function(...args){
+                if(!esCamilaInventarioFisico())return;
+                return original.apply(this,args);
+            };
+        }
+        })();
         function cambiarTab(tab) {
             accesoRespuestasV52();
             if(tab==='respuestas-sofia'){if(!esYohanaInventario())return;cargarRespuestasSofiaV52();}
@@ -13997,6 +14833,125 @@ document.addEventListener('DOMContentLoaded', function() {
   }
  }
  new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});mount();
+})();
+
+</script>
+<script id="seleccion-prendas-v230">
+(function(){
+ 'use strict';
+ const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',API='https://superkids-pagos-api.superkids-babys.workers.dev';
+ const aliases=['subcategoria','subCategoria','sub_cat','subcat'];
+ function firma(p){return JSON.stringify([p.genero,p.categoria,...aliases.map(k=>p[k]??null),p.precio,(p.tallasObj||[]).map(t=>[t.nombre,t.precio??null]),!!p.ventaSeparada,(p.opcionesVenta||[]).map(o=>[o.nombre,o.precio??null])]);}
+ function cambios(p,action){
+  if(action.tipo==='categoria'){
+   if(!String(action.categoria||'').trim())throw Error('Selecciona la categoría de destino.');
+   const next={categoria:String(action.categoria).trim()};for(const key of aliases)if(Object.hasOwn(p,key))next[key]=next.categoria;
+   if(action.genero){if(!['Niñas','Niños','Junior Niñas','Junior Niños','Accesorios','Unisex'].includes(action.genero))throw Error('Grupo inválido.');next.genero=action.genero;}return next;
+  }
+  if(action.tipo!=='precio'||!['fijar','sumar','restar'].includes(action.modo)||!Number.isSafeInteger(action.valor)||action.valor<=0)throw Error('Escribe un valor entero mayor que cero.');
+  const base=Number(p.precio);if(!Number.isSafeInteger(base)||base<=0)throw Error('Esta prenda no tiene un precio base válido.');
+  const delta=action.modo==='fijar'?action.valor-base:action.modo==='restar'?-action.valor:action.valor;
+  const price=n=>{n=Number(n);const v=n+delta;if(!Number.isSafeInteger(n)||n<=0||!Number.isSafeInteger(v)||v<=0)throw Error('Un precio quedaría en cero, negativo o inválido.');return v;};
+  const next={precio:price(base)};
+  if(Array.isArray(p.tallasObj))next.tallasObj=p.tallasObj.map(t=>Number(t.precio)>0?{...t,precio:price(t.precio)}:{...t});
+  if(p.ventaSeparada&&Array.isArray(p.opcionesVenta))next.opcionesVenta=p.opcionesVenta.map(o=>({...o,precio:price(o.precio)}));return next;
+ }
+ async function ejecutar(db,sdk,plan,action,operacion,permitido){
+  if(!permitido()||!plan.length||plan.length>400||new Set(plan.map(x=>x.docId)).size!==plan.length)throw Error('Sesión o selección inválida.');
+  const mark=sdk.doc(db,'config_tienda','seleccion_prendas_'+operacion);
+  return sdk.runTransaction(db,async tx=>{
+   if(!permitido())throw Error('La sesión cambió.');const prev=await tx.get(mark);if(!permitido())throw Error('La sesión cambió.');
+   if(prev.exists()){if(prev.data().uid!==OWNER||prev.data().accion!==JSON.stringify(action))throw Error('Operación incompatible.');return prev.data();}
+   const docs=[];for(const item of plan){const ref=sdk.doc(db,'productos',item.docId),snap=await tx.get(ref);if(!permitido())throw Error('La sesión cambió.');if(!snap.exists()||firma(snap.data())!==item.firma)throw Error('Una prenda cambió o fue eliminada. Cierra y vuelve a revisar la selección.');docs.push({ref,p:snap.data(),next:cambios(snap.data(),action)});}
+   if(!permitido())throw Error('La sesión cambió.');const fecha=new Date().toISOString();
+   const registro={uid:OWNER,accion:JSON.stringify(action),fecha,cantidad:docs.length,prendas:docs.map((d,i)=>({id:plan[i].docId,referencia:String(d.p.codigo||''),precioAntes:Number(d.p.precio||0),precioDespues:Number(d.next.precio??d.p.precio??0),categoriaAntes:String(d.p.categoria||''),categoriaDespues:String(d.next.categoria??d.p.categoria??'')}))};
+   for(const d of docs)tx.update(d.ref,{...d.next,actualizadoEn:fecha});tx.set(mark,registro);return registro;
+  });
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={firma,cambios,ejecutar};return;}
+ const admin=()=>window.usuarioActual?.uid===OWNER;
+ const money=n=>'$'+Number(n).toLocaleString('es-CO');
+ const selected=new Set();let selecting=false,kind='categoria',dialog=null,busy=false,generation=0,scheduled=false;
+ const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
+ const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
+ function cardId(card){const image=card.querySelector('[id^="img-pr-"]');return image?.id.slice(7)||card.id?.replace(/^producto-card-/,'')||'';}
+ function stop(){if(busy)return;selecting=false;selected.clear();mount();}
+ function session(){generation++;selecting=false;selected.clear();dialog?.remove();dialog=null;mount();}
+ function mount(){
+  scheduled=false;const host=document.getElementById('contenedor-productos');if(!host)return;
+  if(!admin()){
+   document.getElementById('seleccion-prendas-v230-bar')?.remove();document.querySelectorAll('.seleccion-v230-marca').forEach(e=>e.remove());return;
+  }
+  let bar=document.getElementById('seleccion-prendas-v230-bar');
+  if(!bar){bar=el('div');bar.id='seleccion-prendas-v230-bar';bar.setAttribute('aria-label','Editar prendas seleccionadas');bar.append(btn('Cambiar categoría',()=>start('categoria')),btn('Cambiar precio',()=>start('precio')),el('span'),btn('Cancelar selección',stop));host.before(bar);}
+  const buttons=bar.querySelectorAll('button'),status=bar.querySelector('span');
+  const labels=['Cambiar categoría','Cambiar precio'];buttons[0].textContent=labels[0]+(selecting&&kind==='categoria'?' ('+selected.size+')':'');buttons[1].textContent=labels[1]+(selecting&&kind==='precio'?' ('+selected.size+')':'');
+  status.textContent=selecting?(selected.size+' seleccionadas · marca las prendas y pulsa de nuevo el botón') : '';
+  if(buttons[2].hidden===selecting)buttons[2].hidden=!selecting;
+  for(const card of host.querySelectorAll('.producto')){
+   const id=cardId(card);if(!id)continue;let mark=card.querySelector('.seleccion-v230-marca');
+   if(!selecting){mark?.remove();continue;}
+   if(!mark){mark=el('label');mark.className='seleccion-v230-marca';const input=el('input');input.type='checkbox';input.setAttribute('aria-label','Seleccionar '+(card.querySelector('h3')?.textContent||id));input.onchange=()=>{if(!admin()||busy)return;input.checked?selected.add(id):selected.delete(id);mount();};mark.onclick=e=>e.stopPropagation();mark.append(input,document.createTextNode('Seleccionar'));card.style.position='relative';card.prepend(mark);}
+   const input=mark.querySelector('input');if(input.checked!==selected.has(id))input.checked=selected.has(id);input.disabled=busy;
+  }
+ }
+ function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(mount);}
+ async function start(type){if(!admin()||busy||dialog)return;if(!selecting){selecting=true;kind=type;mount();return;}kind=type;mount();if(selected.size)await review(type);}
+ async function review(type){
+  if(!admin()||dialog||!selected.size)return;const epoch=generation,allowed=()=>admin()&&generation===epoch;
+  const overlay=el('div');overlay.id='seleccion-prendas-v230-dialog';const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',type==='precio'?'Cambiar precio de seleccionadas':'Cambiar categoría de seleccionadas');overlay.append(box);document.body.append(overlay);dialog=overlay;
+  const title=el('h2',type==='precio'?'Precio de prendas seleccionadas':'Categoría de prendas seleccionadas'),status=el('p','Consultando las prendas seleccionadas…'),controls=el('div'),list=el('div'),save=btn('Confirmar cambios',apply),retry=btn('Publicar los cambios guardados',publish),close=btn('Cerrar',()=>{if(!busy){overlay.remove();dialog=null;}});
+  box.append(title,status,controls,list,save,retry,close);save.disabled=true;retry.hidden=true;
+  let sdk,auth,products=[],plan=[],action=null,committed=false;const operation=crypto.randomUUID();
+  const check=()=>{if(!allowed()||auth?.currentUser?.uid!==OWNER)throw Error('Tu sesión cambió. Entra nuevamente como Yohana.');};
+  try{
+   sdk=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');const authSDK=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');auth=authSDK.getAuth();check();
+   const snap=await sdk.getDocsFromServer(sdk.collection(window.db,'productos'));check();const all=snap.docs.map(d=>({...d.data(),docId:d.id}));
+   const ids=[...selected];products=ids.map(id=>{const matches=all.filter(p=>[p.docId,p.id,p._firebaseId].filter(Boolean).map(String).includes(id));if(matches.length!==1)throw Error('No se identificó de forma única una prenda. Actualiza el catálogo y vuelve a seleccionarla.');return matches[0];});
+   if(new Set(products.map(p=>p.docId)).size!==products.length||products.length>400)throw Error('Selección repetida o mayor de 400 prendas.');
+   let category,group,mode,value;
+   function select(label,options){const wrap=el('label',label),s=el('select');s.setAttribute('aria-label',label);options.forEach(([v,t])=>{const o=el('option',t);o.value=v;s.append(o);});wrap.append(s);controls.append(wrap);return s;}
+   if(type==='categoria'){
+    group=select('Grupo de destino',[['','Conservar el grupo actual'],...['Niñas','Niños','Junior Niñas','Junior Niños','Accesorios','Unisex'].map(x=>[x,x])]);
+    const cats=new Set(all.flatMap(p=>[p.categoria,...aliases.map(k=>p[k])]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()));
+    if(typeof config!=='undefined'&&Array.isArray(config.categorias))config.categorias.forEach(c=>cats.add(c));
+    category=select('Categoría de destino',[['','Selecciona una categoría'],...[...cats].sort((a,b)=>a.localeCompare(b,'es')).map(x=>[x,x])]);group.onchange=category.onchange=preview;
+   }else{
+    mode=select('Tipo de cambio',[['fijar','Poner un precio nuevo'],['sumar','Sumar un valor al precio actual'],['restar','Restar un valor al precio actual']]);const wrap=el('label','Valor en pesos');value=el('input');value.type='number';value.min='1';value.step='1';value.setAttribute('aria-label','Valor en pesos');wrap.append(value);controls.append(wrap);mode.onchange=value.oninput=preview;
+    controls.append(el('p','Los precios especiales por talla o pieza conservarán su diferencia respecto al precio base. Los precios tachados se conservan.'));
+   }
+   function preview(){
+    list.replaceChildren();plan=[];save.disabled=true;
+    try{
+     action=type==='categoria'?{tipo:type,categoria:category.value,genero:group.value}:{tipo:type,modo:mode.value,valor:Number(value.value)};
+     const table=el('table');table.append(el('caption',products.length+' prendas seleccionadas · Actual → Nuevo'));
+     for(const p of products){const next=cambios(p,action),row=el('tr');row.append(el('td',String(p.codigo||p.docId)+' · '+String(p.nombre||'')),el('td',type==='precio'?money(p.precio)+' → '+money(next.precio):[p.genero,p.categoria].join(' / ')+' → '+[next.genero||p.genero,next.categoria].join(' / ')));table.append(row);plan.push({docId:p.docId,firma:firma(p)});}
+     list.append(table);status.textContent='Solo se modificarán estas '+products.length+' prendas. El cambio se publicará para todas las clientas.';save.disabled=false;
+    }catch(e){plan=[];status.textContent=e.message;}
+   }
+   preview();
+  }catch(e){status.textContent=e.message;}
+  async function publish(){
+   if(busy||!committed)return;busy=true;close.disabled=retry.disabled=true;
+   try{check();const token=await auth.currentUser.getIdToken();check();const response=await fetch(API+'/catalogo-publico',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'}),data=await response.json();check();if(!response.ok||!data.ok)throw Error(data.error||'El catálogo no confirmó la publicación.');
+    status.textContent='Cambios guardados y publicados para todas las clientas.';retry.hidden=true;selected.clear();selecting=false;
+    try{const snap=await sdk.getDocsFromServer(sdk.collection(window.db,'productos'));check();const fresh=snap.docs.map(d=>({...d.data(),id:d.data().id||d.id,_firebaseId:d.id}));if(typeof productosDB!=='undefined')productosDB=fresh;window.productosDB=fresh;localStorage.setItem('productosV36',JSON.stringify(fresh));if(typeof renderizarFiltroTallas==='function')renderizarFiltroTallas();if(typeof renderizarCatalogo==='function')renderizarCatalogo();}catch(e){status.textContent+=' Actualiza la página para verlos aquí.';}
+   }catch(e){if(allowed()){status.textContent='Los cambios ya están guardados. Falta publicarlos: '+e.message;retry.hidden=false;}}
+   finally{busy=false;close.disabled=retry.disabled=false;mount();}
+  }
+  async function apply(){
+   if(busy||committed||!plan.length)return;
+   try{check();}catch(e){status.textContent=e.message;return;}
+   if(!confirm('¿Confirmas cambiar '+(type==='precio'?'el precio':'la categoría')+' únicamente de estas '+plan.length+' prendas?'))return;
+   busy=true;save.disabled=close.disabled=true;controls.querySelectorAll('input,select').forEach(e=>e.disabled=true);status.textContent='Guardando las prendas seleccionadas…';
+   try{await ejecutar(window.db,sdk,plan,action,operation,()=>allowed()&&auth.currentUser?.uid===OWNER);committed=true;save.hidden=true;busy=false;await publish();}
+   catch(e){if(allowed()){status.textContent='No se confirmó el cambio: '+e.message;save.disabled=false;}}
+   finally{busy=false;close.disabled=false;}
+  }
+ }
+ const style=el('style');style.textContent=`#seleccion-prendas-v230-bar{max-width:1200px;margin:5px auto;display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;padding:0 12px;font:11px Arial;color:#746871}#seleccion-prendas-v230-bar button{font:11px Arial;padding:5px 9px;border:1px solid #dfd4dc;border-radius:14px;background:#fff9;color:#746871;cursor:pointer}#seleccion-prendas-v230-bar span{font-size:11px}.seleccion-v230-marca{position:absolute;top:7px;left:7px;z-index:5;background:#fffffff0;color:#63394e;padding:5px 7px;border-radius:9px;box-shadow:0 1px 5px #0002;font:12px Arial;display:flex;gap:4px;align-items:center;cursor:pointer}.seleccion-v230-marca input{accent-color:#c44a88;width:17px;height:17px}#seleccion-prendas-v230-dialog{position:fixed;inset:0;background:#201822a8;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#seleccion-prendas-v230-dialog section{max-width:760px;width:100%;max-height:90dvh;overflow:auto;background:white;color:#46323d;padding:20px;border-radius:16px;font:14px Arial}#seleccion-prendas-v230-dialog h2{font-size:19px}#seleccion-prendas-v230-dialog label{display:block;margin:12px 0}#seleccion-prendas-v230-dialog input,#seleccion-prendas-v230-dialog select{display:block;box-sizing:border-box;width:100%;padding:10px;border:1px solid #cdb9c5;border-radius:8px;margin-top:5px}#seleccion-prendas-v230-dialog table{width:100%;border-collapse:collapse;font-size:12px}#seleccion-prendas-v230-dialog td{padding:9px 4px;border-bottom:1px solid #eee}#seleccion-prendas-v230-dialog button{padding:9px 12px;border:1px solid #cdb9c5;border-radius:9px;background:#faf5f8;color:#683a50;margin:12px 6px 0 0;cursor:pointer}#seleccion-prendas-v230-dialog button:disabled{opacity:.5;cursor:wait}`;
+ document.head.append(style);new MutationObserver(records=>{if(records.some(r=>r.target.closest?.('#seleccion-prendas-v230-bar,#seleccion-prendas-v230-dialog,.seleccion-v230-marca')))return;schedule();}).observe(document.body,{childList:true,subtree:true});
+ window.addEventListener('superkids-session-change',session);mount();
 })();
 
 </script>
