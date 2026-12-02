@@ -9344,7 +9344,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 <script id="ordenar-prendas-v235">
 (function(){
  'use strict';
- const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',DOC='orden_visual_catalogo_v235';
+ const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',BIBIANA='MtQpryHLGYab5v3UjhRZw88CAD63',EDITORS=[OWNER,BIBIANA],DOC='orden_visual_catalogo_v235';
  const GROUPS=['Niñas','Niños','Junior Niñas','Junior Niños','Accesorios','Unisex'];
  const stable=v=>JSON.stringify(v&&typeof v==='object'?Array.isArray(v)?v.map(x=>JSON.parse(stable(x))):Object.fromEntries(Object.keys(v).sort().map(k=>[k,JSON.parse(stable(v[k]))])):v??null);
  function mergeSlots(full,before,after){
@@ -9356,23 +9356,23 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   function rank(p){const saved=legacy[String(p.id||p.docId)]||{};const primary=saved.orden??p.orden??100;const isGirls=group==='Niñas'||group==='Junior Niñas';const order=p.genero==='Unisex'?(isGirls?p.ordenNinas:p.ordenNinos)||primary:primary;const sub=[saved.suborden,p.subordenInterno,p._suborden,saved.ts,p._ts,p.ts].map(Number).find(n=>Number.isFinite(n)&&n!==0)||0;return [Number(order)||100,sub,String(p.id||p.docId||'')];}
   const x=rank(a),y=rank(b);return x[0]-y[0]||x[1]-y[1]||x[2].localeCompare(y[2]);
  }
- async function guardar(db,sdk,input,operation,allowed){
-  if(!allowed()||!GROUPS.includes(input.group))throw Error('Inicia sesión como Yohana.');
+ async function guardar(db,sdk,input,operation,allowed,actorUid=OWNER){
+  if(!EDITORS.includes(actorUid)||!allowed()||!GROUPS.includes(input.group))throw Error('Inicia sesión como Yohana o Bibiana.');
   const after=mergeSlots(input.full,input.before,input.after),ref=sdk.doc(db,'config_tienda',DOC),marker=sdk.doc(db,'config_tienda','orden_visual_op_'+operation),oldRef=sdk.doc(db,'config_tienda','orden_productos');
   const fingerprint=stable([input.group,input.before,input.after]);
   return sdk.runTransaction(db,async tx=>{
    if(!allowed())throw Error('La sesión cambió.');const prior=await tx.get(marker);if(!allowed())throw Error('La sesión cambió.');
-   if(prior.exists()){if(prior.data().uid!==OWNER||prior.data().huella!==fingerprint)throw Error('La operación no coincide.');const snap=await tx.get(ref);if(!allowed())throw Error('La sesión cambió.');return snap.data();}
+   if(prior.exists()){if(prior.data().uid!==actorUid||prior.data().huella!==fingerprint)throw Error('La operación no coincide.');const snap=await tx.get(ref);if(!allowed())throw Error('La sesión cambió.');return snap.data();}
    const snapshot=await tx.get(ref);if(!allowed())throw Error('La sesión cambió.');const current=snapshot.exists()?snapshot.data():{};
    if(stable(current.groups?.[input.group]||[])!==input.expected)throw Error('El orden cambió en otro dispositivo. Cierra y vuelve a ordenar.');
    if(!current.groups?.[input.group]?.length){const legacy=await tx.get(oldRef);if(!allowed())throw Error('La sesión cambió.');if(stable(legacy.exists()?legacy.data():{})!==input.legacyExpected)throw Error('Cambió el orden anterior. Cierra y vuelve a revisar las prendas.');}
-   const next={version:1,revision:(Number(current.revision)||0)+1,groups:{...(current.groups||{}),[input.group]:after},actualizadoEn:new Date().toISOString(),actualizadoPor:OWNER};
+   const next={version:1,revision:(Number(current.revision)||0)+1,groups:{...(current.groups||{}),[input.group]:after},actualizadoEn:new Date().toISOString(),actualizadoPor:actorUid};
    if(JSON.stringify(next).length>800000)throw Error('Este orden supera el tamaño permitido. No se guardó ningún cambio.');
-   if(!allowed())throw Error('La sesión cambió.');tx.set(ref,next);tx.set(marker,{uid:OWNER,huella:fingerprint,grupo:input.group,prendas:input.after,fecha:next.actualizadoEn});return next;
+   if(!allowed())throw Error('La sesión cambió.');tx.set(ref,next);tx.set(marker,{uid:actorUid,huella:fingerprint,grupo:input.group,prendas:input.after,fecha:next.actualizadoEn});return next;
   });
  }
  if(typeof module!=='undefined'&&module.exports){module.exports={mergeSlots,legacyCompare,guardar,stable};return;}
- const admin=()=>window.usuarioActual?.uid===OWNER;
+ const admin=()=>EDITORS.includes(window.usuarioActual?.uid);
  const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
  const button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
  let config={version:1,revision:0,groups:{}},ranks=new Map(),epoch=0,overlay=null,busy=false,connected=false;
@@ -9397,12 +9397,12 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   if(visible.length<2){alert('Abre una categoría con al menos dos prendas para ordenarlas.');return;}
   if(new Set(visible).size!==visible.length){alert('Hay prendas repetidas en esta vista. Actualiza el catálogo.');return;}
   const group=typeof generoActual!=='undefined'?generoActual:'';if(!GROUPS.includes(group)){alert('Elige primero un grupo del catálogo.');return;}
-  const version=epoch,allowed=()=>admin()&&epoch===version;
+  const version=epoch,actorUid=window.usuarioActual?.uid,allowed=()=>admin()&&epoch===version&&window.usuarioActual?.uid===actorUid;
   const layer=el('div');layer.id='orden-visual-v235';overlay=layer;const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Ordenar prendas');layer.append(box);document.body.append(layer);
   const category=typeof filtroActual!=='undefined'?filtroActual:'',title=el('h2','Ordenar prendas · '+group),status=el('p','Preparando las prendas actuales…'),grid=el('div'),save=button('Guardar orden',saveOrder),close=button('Cancelar',()=>{if(!busy){layer.remove();overlay=null;}});
   grid.className='orden-v235-grid';status.setAttribute('role','status');box.append(title,el('p',(category&&category!=='Todos'?category+' · ':'')+'Arrastra las miniaturas hasta su nueva posición o utiliza las flechas. Solo se guardará cuando pulses «Guardar orden».'),status,grid,save,close);save.disabled=true;
   let sdk,auth,input=null,items=[],initial=[],dragging='',touchTarget='',operation=crypto.randomUUID();
-  function current(){if(!allowed()||auth?.currentUser?.uid!==OWNER)throw Error('La sesión cambió. Entra como Yohana nuevamente.');}
+  function current(){if(!allowed()||auth?.currentUser?.uid!==actorUid)throw Error('La sesión cambió. Entra con tu usuario nuevamente.');}
   try{
    const [firestore,authentication]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')]);sdk=firestore;auth=authentication.getAuth();current();if(!window.db)throw Error('La conexión todavía no está lista.');
    const [products,saved,legacySnapshot]=await Promise.all([sdk.getDocsFromServer(sdk.collection(window.db,'productos')),sdk.getDocFromServer(sdk.doc(window.db,'config_tienda',DOC)),sdk.getDocFromServer(sdk.doc(window.db,'config_tienda','orden_productos'))]);current();
@@ -9434,7 +9434,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   async function saveOrder(){
    if(busy||!input)return;try{current();}catch(e){status.textContent=e.message;return;}
    busy=true;save.disabled=close.disabled=true;status.textContent='Guardando el nuevo orden…';
-   try{const result=await guardar(window.db,sdk,{...input,after:items.map(p=>p.id)},operation,()=>allowed()&&auth.currentUser?.uid===OWNER);current();apply(result);status.textContent='Orden guardado para el catálogo. Puedes cerrar esta ventana.';save.hidden=true;close.textContent='Cerrar';grid.style.pointerEvents='none';}
+   try{const result=await guardar(window.db,sdk,{...input,after:items.map(p=>p.id)},operation,()=>allowed()&&auth.currentUser?.uid===actorUid,actorUid);current();apply(result);status.textContent='Orden guardado para el catálogo. Puedes cerrar esta ventana.';save.hidden=true;close.textContent='Cerrar';grid.style.pointerEvents='none';}
    catch(e){if(allowed()){status.textContent='No se confirmó el orden: '+e.message;save.disabled=false;}}
    finally{busy=false;close.disabled=false;}
   }

@@ -14242,6 +14242,25 @@ document.addEventListener('DOMContentLoaded', function() {
   let current='',refreshing=false,sessionEpoch=0,currentConversation=null,currentProfileName='',composeTextArea=null,inboxControls=null,inboxFilter='all';const endpoint='https://superkids-pagos-api.superkids-babys.workers.dev/equipo/whatsapp';
   const inboxMediaCache=new Map(); let inboxMessages=[],historyHasMore=false,historyCursor=null,loadingOlder=false;
   const UID_YOHANA_BANDEJA='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',UID_BIBIANA_BANDEJA='MtQpryHLGYab5v3UjhRZw88CAD63',UID_ANGELA_BANDEJA='IEB65uKdgldevmgRuenCj7pPwc12',UID_CAMILA_BANDEJA='yI067cx29zbmiBOd9wyKcwp0HpF2';
+  let resetMediaDraftV237=()=>{};
+  function stopMediaV237(){document.querySelectorAll('#wa-inbox-messages audio,#wa-inbox-messages video').forEach(n=>n.pause());resetMediaDraftV237();}
+  function audioPlayerV237(message){
+    const wrap=element('div');wrap.dataset.waAudioV237=message.id;
+    const player=element('audio');player.controls=true;player.preload='none';player.className='wa-audio-v237';player.setAttribute('aria-label','Audio recibido de la clienta');
+    const load=element('button','▶ Cargar audio'),note=element('small','Audio privado');
+    load.onclick=async()=>{const conversation=current,epoch=sessionEpoch;load.disabled=true;note.textContent='Preparando audio…';
+      try{const result=await api('audio-token',{conversation,messageId:message.id});if(current!==conversation||sessionEpoch!==epoch||!wrap.isConnected)return;const url=String(result.url||'');
+        if(!/^https:\/\/superkids-pagos-api\.superkids-babys\.workers\.dev\/equipo\/whatsapp-media\?token=[a-f0-9-]{36}$/i.test(url))throw Error('Enlace inválido');
+        player.src=url;player.load();note.textContent='Pulsa ▶ en el reproductor para escuchar';load.textContent='Renovar audio';
+      }catch(e){if(current===conversation&&sessionEpoch===epoch)note.textContent='Audio no disponible: '+e.message;}
+      finally{load.disabled=false;}
+    };
+    player.addEventListener('error',()=>{note.textContent='No se pudo reproducir. Pulsa «Renovar audio»; algunos formatos dependen del navegador.';});
+    player.addEventListener('pause',()=>{const box=document.getElementById('wa-inbox-messages');if(wrap.isConnected&&box&&document.getElementById('wa-inbox-root')?.style.display!=='none')renderMessages(box,true);});
+    player.addEventListener('play',()=>document.querySelectorAll('#wa-inbox-messages audio').forEach(n=>{if(n!==player)n.pause();}));
+    wrap.append(player,load,note);return wrap;
+  }
+
   function renderInboxControls(){
     if(!inboxControls)return;
     inboxControls.replaceChildren();
@@ -14261,12 +14280,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const data=await response.json();if(actorUid!==window.usuarioActual?.uid||epoch!==sessionEpoch)throw Error('La sesión cambió');if(response.status===401||response.status===403)clearPrivate();if(!response.ok||data.ok!==true)throw Error(data.error||'No se pudo abrir la bandeja.');
     if(!await window.obtenerTokenSesion?.()){clearPrivate();throw Error('La sesión se cerró.');}return data;
   }
-  function clearPrivate(){for(const id of ['wa-inbox-messages','wa-inbox-list'])document.getElementById(id)?.replaceChildren();current='';const root=document.getElementById('wa-inbox-root');if(root)root.style.display='none';}
+  function clearPrivate(){stopMediaV237();for(const id of ['wa-inbox-messages','wa-inbox-list'])document.getElementById(id)?.replaceChildren();current='';const root=document.getElementById('wa-inbox-root');if(root)root.style.display='none';}
   function element(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
   function status(text){document.getElementById('wa-inbox-status').textContent=text;}
   function internalNotice(text){const notice=document.getElementById('wa-inbox-internal-notice');if(!notice)return;notice.textContent='🔒 Aviso interno · '+String(text||'');notice.classList.toggle('is-visible',Boolean(text));}
   function customerCard(name,phone){const card=document.getElementById('wa-inbox-client-card');if(!card)return;card.replaceChildren();const safeName=String(name||'').trim(),safePhone=String(phone||'');if(!safePhone){card.classList.remove('is-visible');return;}const detail=element('div');if(safeName){detail.append(element('strong','Cliente WhatsApp: '+safeName),element('small','Teléfono: '+safePhone+' · Nombre compartido por la clienta en WhatsApp'));const use=element('button','Usar nombre');use.onclick=()=>{if(composeTextArea&&!composeTextArea.value.trim()){composeTextArea.value='Hola '+safeName+', ';composeTextArea.focus();}};card.append(detail,use);}else{detail.append(element('strong','Cliente WhatsApp: nombre pendiente'),element('small','Teléfono: '+safePhone+' · Meta compartirá su nombre cuando responda un nuevo mensaje.'));card.append(detail);}card.classList.add('is-visible');}
-  function showConversationList(){current='';currentConversation=null;currentProfileName='';inboxMessages=[];historyHasMore=false;historyCursor=null;internalNotice('');customerCard('','');renderInboxControls();const root=document.getElementById('wa-inbox-root');root?.classList.remove('wa-chat-open');document.getElementById('wa-inbox-messages')?.replaceChildren();document.querySelectorAll('#wa-inbox-list button').forEach(b=>b.classList.remove('wa-selected'));status('Selecciona una conversación para abrir el chat.');}
+  function showConversationList(){stopMediaV237();current='';currentConversation=null;currentProfileName='';inboxMessages=[];historyHasMore=false;historyCursor=null;internalNotice('');customerCard('','');renderInboxControls();const root=document.getElementById('wa-inbox-root');root?.classList.remove('wa-chat-open');document.getElementById('wa-inbox-messages')?.replaceChildren();document.querySelectorAll('#wa-inbox-list button').forEach(b=>b.classList.remove('wa-selected'));status('Selecciona una conversación para abrir el chat.');}
   function isAdvisorChat(conversation){return Number(conversation?.paused)===1||Boolean(String(conversation?.owner_name||'').trim());}
   function renderInboxFilters(conversations){
     const root=document.getElementById('wa-inbox-filters');if(!root)return;
@@ -14316,7 +14335,8 @@ document.addEventListener('DOMContentLoaded', function() {
     if(/^sks1:/.test(id))return 'Pulsó una opción del catálogo';
     return id;
   }  function renderMessages(box,keepPosition){
-    const priorHeight=box.scrollHeight,priorTop=box.scrollTop;box.replaceChildren();
+    if(Array.from(box.querySelectorAll('audio')).some(n=>!n.paused&&!n.ended))return;
+    const priorHeight=box.scrollHeight,priorTop=box.scrollTop;const audioNodes=new Map(Array.from(box.querySelectorAll('[data-wa-audio-v237]')).map(n=>[n.dataset.waAudioV237,n]));box.replaceChildren();
     if(historyHasMore){const older=element('button','↑ Cargar mensajes anteriores');older.className='wa-load-history';older.disabled=loadingOlder;older.onclick=()=>openConversation(current,true).catch(e=>status(e.message));box.append(older);}
     for(const m of inboxMessages){
       const row=element('div');row.className='wa-bubble'+(m.direction==='in'?'':' wa-out');
@@ -14326,17 +14346,19 @@ document.addEventListener('DOMContentLoaded', function() {
       const body=textoBotonLegible(m.body)||'['+m.kind+']';row.append(element('small',(m.direction==='in'?'Cliente':m.staff_name||'Sofía')+' · '+new Date(m.created_at).toLocaleString('es-CO')+' · '+(labels[m.status]||m.status)),element('p',body));
       if(esOpcionCliente){const badge=element('span','Selección hecha en WhatsApp');badge.className='wa-choice-badge';row.append(badge);}
       if(m.templateName){row.append(element('span','Plantilla: '+m.templateName));row.lastChild.className='wa-template-badge';const button=element('button',m.templateButton||'Continuar conversación');button.className='wa-template-button';button.disabled=true;row.append(button);}
-      if(m.mediaId){const img=element('img');img.className='wa-photo';img.alt='Cargando foto del cliente…';img.onclick=()=>{if(img.src)window.open(img.src,'_blank','noopener');};row.append(img);cargarFotoBandeja(m.mediaId,img);}
+      if(m.mediaId){const img=element('img');img.className='wa-photo';img.alt=m.direction==='in'?'Foto recibida del cliente':'Foto enviada por el equipo';img.onclick=()=>{if(img.src)window.open(img.src,'_blank','noopener');};row.append(img);cargarFotoBandeja(m.mediaId,img);}
+      else if(m.audioId){row.append(audioNodes.get(m.id)||audioPlayerV237(m));audioNodes.delete(m.id);}
       else if(m.videoId){const video=element('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label','Video enviado por el cliente');video.style.cssText='display:block;width:min(300px,100%);max-height:360px;margin-top:8px;border-radius:10px;border:1px solid #c9e7c6;background:#111';const note=element('small','Preparando video privado…');note.style.cssText='display:block;margin-top:6px;color:#557469;font-size:10px';row.append(video,note);cargarVideoBandeja(m.id,video,note);}
       else if(m.imageUrl){const img=element('img');img.className='wa-photo';img.alt='Prenda enviada por Sofía';img.src=m.imageUrl;img.onclick=()=>window.open(m.imageUrl,'_blank','noopener');row.append(img);}
       else if(!['text','interactive','template'].includes(m.kind))row.append(element('small','Adjunto '+m.kind));
       box.append(row);
     }
+    for(const node of audioNodes.values())node.querySelector('audio')?.pause();
     if(keepPosition)box.scrollTop=box.scrollHeight-priorHeight+priorTop;else box.scrollTop=box.scrollHeight;
   }
   async function openConversation(id,older=false){
     document.getElementById('wa-inbox-root').classList.add('wa-chat-open');
-    const changed=current!==id;if(changed){current=id;currentProfileName='';inboxMessages=[];historyHasMore=false;historyCursor=null;internalNotice('');customerCard('','');}const box=document.getElementById('wa-inbox-messages');
+    const changed=current!==id;if(changed){stopMediaV237();current=id;currentProfileName='';inboxMessages=[];historyHasMore=false;historyCursor=null;internalNotice('');customerCard('','');}const box=document.getElementById('wa-inbox-messages');
     if(older){if(loadingOlder||!historyHasMore||!historyCursor)return;loadingOlder=true;}
     let data;try{data=await api('messages',{conversation:id,...(older?{before:historyCursor}:{})});}catch(error){if(older)loadingOlder=false;throw error;}if(current!==id)return;
     currentConversation=data.conversation||null;currentProfileName=String(data.profileName||'').trim();customerCard(currentProfileName,currentConversation?.phone||'');renderInboxControls();
@@ -14358,7 +14380,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if(document.getElementById('wa-inbox-root'))return;
     const root=element('section');root.id='wa-inbox-root';root.setAttribute('aria-label','WhatsApp del equipo');const top=element('header');top.className='wa-top';top.append(element('h2','💬 WhatsApp del equipo'));root.append(top);
     const back=element('button','← Atrás');back.className='wa-back';back.setAttribute('aria-label','Volver a todas las conversaciones');back.onclick=showConversationList;top.prepend(back);
-    const close=element('button','Cerrar');close.onclick=()=>{root.style.display='none';document.getElementById('wa-inbox-list').replaceChildren();document.getElementById('wa-inbox-messages').replaceChildren();current='';};top.append(close);
+    const close=element('button','Cerrar');close.onclick=()=>{stopMediaV237();root.style.display='none';document.getElementById('wa-inbox-list').replaceChildren();document.getElementById('wa-inbox-messages').replaceChildren();current='';};top.append(close);
     const reload=element('button','Actualizar');reload.onclick=refresh;top.append(reload);
     const message=element('p');message.id='wa-inbox-status';message.setAttribute('role','status');root.append(message);
     const privateNotice=element('div');privateNotice.id='wa-inbox-internal-notice';privateNotice.className='wa-internal-notice';privateNotice.setAttribute('role','status');root.append(privateNotice);
@@ -14372,8 +14394,51 @@ document.addEventListener('DOMContentLoaded', function() {
     const send=element('button','Enviar respuesta');let pending=null,confirmacionEnvioUid='';
     send.onclick=async()=>{if(!current||!text.value.trim())return;const uidEnvio=window.usuarioActual?.uid||'';if(confirmacionEnvioUid!==uidEnvio){if(!confirm('¿Enviar respuestas al WhatsApp del cliente? Esta confirmación se pedirá solo una vez durante esta sesión.'))return;confirmacionEnvioUid=uidEnvio;}
       const body=text.value.trim();if(!pending||pending.text!==body||pending.conversation!==current)pending={conversation:current,text:body,requestId:crypto.randomUUID()};
-      send.disabled=true;try{await api('send',pending);text.value='';pending=null;await refresh();status('Respuesta aceptada por Meta; no confirma entrega al cliente.');}catch(e){status(e.message);}finally{send.disabled=false;}
+      const target=pending.conversation,epoch=sessionEpoch;send.disabled=true;try{await api('send',pending);if(current===target&&sessionEpoch===epoch){text.value='';pending=null;await refresh();status('Respuesta aceptada por Meta; no confirma entrega al cliente.');}}catch(e){status(e.message);}finally{send.disabled=false;}
     };text.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();if(!send.disabled)send.click();}});send.className='wa-send';input.append(send);
+    // Fotos del equipo: un archivo por envío, solo al pulsar Enviar foto.
+    const photoTools=element('div');photoTools.className='wa-photo-tools-v237';
+    const attach=element('button','📎 Adjuntar foto'),file=element('input');file.type='file';file.accept='image/jpeg,image/png';file.hidden=true;
+    const hint=element('small','También puedes pegar una foto con Ctrl+V · JPG/PNG hasta 5 MB');
+    const preview=element('div');preview.className='wa-photo-preview-v237';preview.hidden=true;preview.setAttribute('aria-label','Foto pendiente de enviar');
+    photoTools.append(attach,file,hint,preview);input.before(photoTools);
+    let photoDraft=null,photoEpoch=0,photoBusy=false;
+    function removePhotoV237(){photoEpoch++;photoDraft=null;preview.replaceChildren();preview.hidden=true;file.value='';send.textContent='Enviar respuesta';}
+    resetMediaDraftV237=()=>{removePhotoV237();text.value='';pending=null;};
+    async function preparePhotoV237(selected){
+      if(photoBusy)return;
+      if(!current){status('Selecciona una conversación antes de adjuntar una foto.');return;}
+      if(photoDraft){status('Quita o envía primero la foto pendiente.');return;}
+      if(!['image/jpeg','image/png'].includes(selected.type)||selected.size<8||selected.size>5*1024*1024){status('Elige una foto JPG o PNG de hasta 5 MB.');return;}
+      const conversation=current,uid=window.usuarioActual?.uid,epoch=sessionEpoch,generation=++photoEpoch;
+      try{
+        const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('No se pudo leer la foto'));reader.readAsDataURL(selected);});
+        if(conversation!==current||uid!==window.usuarioActual?.uid||epoch!==sessionEpoch||generation!==photoEpoch)return;
+        photoDraft={conversation,uid,epoch,imageData:data,requestId:crypto.randomUUID(),text:null};
+        const img=element('img');img.src=data;img.alt='Vista previa de la foto que vas a enviar';
+        const remove=element('button','✕ Quitar foto');remove.onclick=()=>{if(!photoBusy)removePhotoV237();};
+        preview.replaceChildren(img,element('span',selected.name||'Foto pegada'),remove);preview.hidden=false;send.textContent='Enviar foto';status('Foto preparada. Puedes escribir una descripción y pulsar «Enviar foto».');
+      }catch(e){status(e.message);}
+    }
+    attach.onclick=()=>{if(!photoBusy){file.value='';file.click();}};
+    file.onchange=()=>{if(file.files?.[0])preparePhotoV237(file.files[0]);};
+    text.addEventListener('paste',event=>{const photos=Array.from(event.clipboardData?.items||[]).filter(x=>x.kind==='file'&&x.type.startsWith('image/'));if(!photos.length)return;event.preventDefault();const selected=photos[0].getAsFile();if(selected)preparePhotoV237(selected);if(photos.length>1)status('Adjunta una foto por envío.');});
+    send.addEventListener('click',async event=>{
+      if(!photoDraft)return;event.preventDefault();event.stopImmediatePropagation();if(photoBusy)return;
+      const draft=photoDraft;
+      if(draft.conversation!==current||draft.uid!==window.usuarioActual?.uid||draft.epoch!==sessionEpoch){removePhotoV237();return;}
+      if(!currentConversation?.paused||currentConversation?.owner_uid!==draft.uid){status('Toma primero la conversación para enviar la foto.');return;}
+      if(draft.text===null){if(text.value.trim().length>1024){status('La descripción de la foto admite hasta 1024 caracteres.');return;}draft.text=text.value.trim();}
+      if(confirmacionEnvioUid!==draft.uid){if(!confirm('¿Enviar esta foto al WhatsApp del cliente?'))return;confirmacionEnvioUid=draft.uid;}
+      photoBusy=true;send.disabled=attach.disabled=true;
+      try{
+        await api('send-image',{conversation:draft.conversation,requestId:draft.requestId,text:draft.text,imageData:draft.imageData});
+        if(current===draft.conversation&&window.usuarioActual?.uid===draft.uid&&sessionEpoch===draft.epoch&&photoDraft===draft){removePhotoV237();text.value='';await refresh();status('Foto aceptada por Meta. El estado no confirma su entrega al cliente.');}
+      }catch(e){if(current===draft.conversation&&sessionEpoch===draft.epoch){status(e.message+' La misma solicitud no se enviará dos veces.');send.textContent='Consultar envío de foto';}}
+      finally{photoBusy=false;send.disabled=attach.disabled=false;}
+    },true);
+    const photoStyle=element('style');photoStyle.textContent='.wa-photo-tools-v237{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;color:#557469;font-size:11px}.wa-photo-tools-v237>button,.wa-photo-preview-v237 button{font:12px Arial;border:1px solid #b9d8d2;border-radius:14px;padding:6px 10px;background:#f4fbf9;color:#086b60;cursor:pointer}.wa-photo-preview-v237:not([hidden]){display:flex;align-items:center;gap:10px;width:100%;overflow:hidden}.wa-photo-preview-v237 img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#eef5f2}.wa-photo-preview-v237 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40%}.wa-audio-v237{max-width:100%;width:300px;display:block;margin-top:8px}.wa-bubble [data-wa-audio-v237] button{display:block;margin-top:5px;border:1px solid #b9d8d2;border-radius:10px;background:#fff;color:#086b60;padding:5px 8px}';document.head.append(photoStyle);
+
     const templateRow=element('div');templateRow.className='wa-template-row';const templateSend=element('button','📩 Reabrir chat con plantilla');templateSend.className='wa-template-send';templateSend.title='Solo para conversaciones cuya ventana de 24 horas venció';templateRow.append(templateSend);compose.append(templateRow);
     templateSend.onclick=async()=>{if(!current)return;const name=window.prompt('Escribe el primer nombre de la clienta para la plantilla:', currentProfileName||'amiga');if(name===null)return;if(!confirm('¿Enviar la plantilla “retomar_conversacion”? Se usa solo para reabrir un chat vencido y puede tener cobro de Marketing.'))return;templateSend.disabled=true;try{const result=await api('send-template',{conversation:current,name,requestId:crypto.randomUUID()});await refresh();internalNotice(result.status==='accepted'?'Plantilla enviada a la clienta. Cuando pulse “Continuar conversacion”, Sofía podrá responder.':(result.error||'Revisa el estado de la plantilla.'));}catch(e){internalNotice(e.message);status(e.message);}finally{templateSend.disabled=false;}};
     root.append(compose);document.body.append(root);
@@ -14381,7 +14446,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let lastUid='',requestedInbox=/^#whatsapp-equipo(?:=|$)/.test(location.hash),requestedConversation=/^#whatsapp-equipo=([a-f0-9]{64})$/.exec(location.hash)?.[1]||'';
     function syncSession(){
       const uid=window.usuarioActual?.uid||'',allowed=[UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA].includes(uid);
-      if(uid!==lastUid||!allowed){if(uid!==lastUid)sessionEpoch++;root.style.display='none';history.replaceChildren();list.replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;confirmacionEnvioUid='';lastUid=uid;}
+      if(uid!==lastUid||!allowed){stopMediaV237();if(uid!==lastUid)sessionEpoch++;root.style.display='none';history.replaceChildren();list.replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;confirmacionEnvioUid='';lastUid=uid;}
       renderInboxControls();
       launcher.style.setProperty('display',allowed?'block':'none','important');
       if(allowed&&requestedInbox){requestedInbox=false;root.style.display='grid';const target=requestedConversation;requestedConversation='';if(target)openConversation(target).catch(e=>status(e.message));else refresh();}
@@ -14391,7 +14456,7 @@ document.addEventListener('DOMContentLoaded', function() {
     launcher.onclick=()=>{if(!syncSession())return;if(window.matchMedia('(max-width:700px)').matches)showConversationList();root.style.display='grid';refresh();};document.body.append(launcher);
     window.abrirWhatsappEquipo=async(id)=>{if(!syncSession())return;root.style.display='grid';if(id)await openConversation(id);else{showConversationList();await refresh();}};
     navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='SUPERKIDS_ABRIR_WHATSAPP_EQUIPO'){requestedInbox=true;requestedConversation=/^[a-f0-9]{64}$/.test(event.data.conversationId||'')?event.data.conversationId:'';syncSession();}});
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&root.style.display!=='none'){root.style.display='none';document.getElementById('wa-inbox-list').replaceChildren();document.getElementById('wa-inbox-messages').replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;}});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&root.style.display!=='none'){stopMediaV237();root.style.display='none';document.getElementById('wa-inbox-list').replaceChildren();document.getElementById('wa-inbox-messages').replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;}});
     window.addEventListener('superkids-session-change',syncSession);
     window.addEventListener('focus',syncSession);
     document.addEventListener('visibilitychange',syncSession);
@@ -15038,7 +15103,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script id="ordenar-prendas-v235">
 (function(){
  'use strict';
- const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',DOC='orden_visual_catalogo_v235';
+ const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',BIBIANA='MtQpryHLGYab5v3UjhRZw88CAD63',EDITORS=[OWNER,BIBIANA],DOC='orden_visual_catalogo_v235';
  const GROUPS=['Niñas','Niños','Junior Niñas','Junior Niños','Accesorios','Unisex'];
  const stable=v=>JSON.stringify(v&&typeof v==='object'?Array.isArray(v)?v.map(x=>JSON.parse(stable(x))):Object.fromEntries(Object.keys(v).sort().map(k=>[k,JSON.parse(stable(v[k]))])):v??null);
  function mergeSlots(full,before,after){
@@ -15050,23 +15115,23 @@ document.addEventListener('DOMContentLoaded', function() {
   function rank(p){const saved=legacy[String(p.id||p.docId)]||{};const primary=saved.orden??p.orden??100;const isGirls=group==='Niñas'||group==='Junior Niñas';const order=p.genero==='Unisex'?(isGirls?p.ordenNinas:p.ordenNinos)||primary:primary;const sub=[saved.suborden,p.subordenInterno,p._suborden,saved.ts,p._ts,p.ts].map(Number).find(n=>Number.isFinite(n)&&n!==0)||0;return [Number(order)||100,sub,String(p.id||p.docId||'')];}
   const x=rank(a),y=rank(b);return x[0]-y[0]||x[1]-y[1]||x[2].localeCompare(y[2]);
  }
- async function guardar(db,sdk,input,operation,allowed){
-  if(!allowed()||!GROUPS.includes(input.group))throw Error('Inicia sesión como Yohana.');
+ async function guardar(db,sdk,input,operation,allowed,actorUid=OWNER){
+  if(!EDITORS.includes(actorUid)||!allowed()||!GROUPS.includes(input.group))throw Error('Inicia sesión como Yohana o Bibiana.');
   const after=mergeSlots(input.full,input.before,input.after),ref=sdk.doc(db,'config_tienda',DOC),marker=sdk.doc(db,'config_tienda','orden_visual_op_'+operation),oldRef=sdk.doc(db,'config_tienda','orden_productos');
   const fingerprint=stable([input.group,input.before,input.after]);
   return sdk.runTransaction(db,async tx=>{
    if(!allowed())throw Error('La sesión cambió.');const prior=await tx.get(marker);if(!allowed())throw Error('La sesión cambió.');
-   if(prior.exists()){if(prior.data().uid!==OWNER||prior.data().huella!==fingerprint)throw Error('La operación no coincide.');const snap=await tx.get(ref);if(!allowed())throw Error('La sesión cambió.');return snap.data();}
+   if(prior.exists()){if(prior.data().uid!==actorUid||prior.data().huella!==fingerprint)throw Error('La operación no coincide.');const snap=await tx.get(ref);if(!allowed())throw Error('La sesión cambió.');return snap.data();}
    const snapshot=await tx.get(ref);if(!allowed())throw Error('La sesión cambió.');const current=snapshot.exists()?snapshot.data():{};
    if(stable(current.groups?.[input.group]||[])!==input.expected)throw Error('El orden cambió en otro dispositivo. Cierra y vuelve a ordenar.');
    if(!current.groups?.[input.group]?.length){const legacy=await tx.get(oldRef);if(!allowed())throw Error('La sesión cambió.');if(stable(legacy.exists()?legacy.data():{})!==input.legacyExpected)throw Error('Cambió el orden anterior. Cierra y vuelve a revisar las prendas.');}
-   const next={version:1,revision:(Number(current.revision)||0)+1,groups:{...(current.groups||{}),[input.group]:after},actualizadoEn:new Date().toISOString(),actualizadoPor:OWNER};
+   const next={version:1,revision:(Number(current.revision)||0)+1,groups:{...(current.groups||{}),[input.group]:after},actualizadoEn:new Date().toISOString(),actualizadoPor:actorUid};
    if(JSON.stringify(next).length>800000)throw Error('Este orden supera el tamaño permitido. No se guardó ningún cambio.');
-   if(!allowed())throw Error('La sesión cambió.');tx.set(ref,next);tx.set(marker,{uid:OWNER,huella:fingerprint,grupo:input.group,prendas:input.after,fecha:next.actualizadoEn});return next;
+   if(!allowed())throw Error('La sesión cambió.');tx.set(ref,next);tx.set(marker,{uid:actorUid,huella:fingerprint,grupo:input.group,prendas:input.after,fecha:next.actualizadoEn});return next;
   });
  }
  if(typeof module!=='undefined'&&module.exports){module.exports={mergeSlots,legacyCompare,guardar,stable};return;}
- const admin=()=>window.usuarioActual?.uid===OWNER;
+ const admin=()=>EDITORS.includes(window.usuarioActual?.uid);
  const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
  const button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
  let config={version:1,revision:0,groups:{}},ranks=new Map(),epoch=0,overlay=null,busy=false,connected=false;
@@ -15091,12 +15156,12 @@ document.addEventListener('DOMContentLoaded', function() {
   if(visible.length<2){alert('Abre una categoría con al menos dos prendas para ordenarlas.');return;}
   if(new Set(visible).size!==visible.length){alert('Hay prendas repetidas en esta vista. Actualiza el catálogo.');return;}
   const group=typeof generoActual!=='undefined'?generoActual:'';if(!GROUPS.includes(group)){alert('Elige primero un grupo del catálogo.');return;}
-  const version=epoch,allowed=()=>admin()&&epoch===version;
+  const version=epoch,actorUid=window.usuarioActual?.uid,allowed=()=>admin()&&epoch===version&&window.usuarioActual?.uid===actorUid;
   const layer=el('div');layer.id='orden-visual-v235';overlay=layer;const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Ordenar prendas');layer.append(box);document.body.append(layer);
   const category=typeof filtroActual!=='undefined'?filtroActual:'',title=el('h2','Ordenar prendas · '+group),status=el('p','Preparando las prendas actuales…'),grid=el('div'),save=button('Guardar orden',saveOrder),close=button('Cancelar',()=>{if(!busy){layer.remove();overlay=null;}});
   grid.className='orden-v235-grid';status.setAttribute('role','status');box.append(title,el('p',(category&&category!=='Todos'?category+' · ':'')+'Arrastra las miniaturas hasta su nueva posición o utiliza las flechas. Solo se guardará cuando pulses «Guardar orden».'),status,grid,save,close);save.disabled=true;
   let sdk,auth,input=null,items=[],initial=[],dragging='',touchTarget='',operation=crypto.randomUUID();
-  function current(){if(!allowed()||auth?.currentUser?.uid!==OWNER)throw Error('La sesión cambió. Entra como Yohana nuevamente.');}
+  function current(){if(!allowed()||auth?.currentUser?.uid!==actorUid)throw Error('La sesión cambió. Entra con tu usuario nuevamente.');}
   try{
    const [firestore,authentication]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')]);sdk=firestore;auth=authentication.getAuth();current();if(!window.db)throw Error('La conexión todavía no está lista.');
    const [products,saved,legacySnapshot]=await Promise.all([sdk.getDocsFromServer(sdk.collection(window.db,'productos')),sdk.getDocFromServer(sdk.doc(window.db,'config_tienda',DOC)),sdk.getDocFromServer(sdk.doc(window.db,'config_tienda','orden_productos'))]);current();
@@ -15128,7 +15193,7 @@ document.addEventListener('DOMContentLoaded', function() {
   async function saveOrder(){
    if(busy||!input)return;try{current();}catch(e){status.textContent=e.message;return;}
    busy=true;save.disabled=close.disabled=true;status.textContent='Guardando el nuevo orden…';
-   try{const result=await guardar(window.db,sdk,{...input,after:items.map(p=>p.id)},operation,()=>allowed()&&auth.currentUser?.uid===OWNER);current();apply(result);status.textContent='Orden guardado para el catálogo. Puedes cerrar esta ventana.';save.hidden=true;close.textContent='Cerrar';grid.style.pointerEvents='none';}
+   try{const result=await guardar(window.db,sdk,{...input,after:items.map(p=>p.id)},operation,()=>allowed()&&auth.currentUser?.uid===actorUid,actorUid);current();apply(result);status.textContent='Orden guardado para el catálogo. Puedes cerrar esta ventana.';save.hidden=true;close.textContent='Cerrar';grid.style.pointerEvents='none';}
    catch(e){if(allowed()){status.textContent='No se confirmó el orden: '+e.message;save.disabled=false;}}
    finally{busy=false;close.disabled=false;}
   }
