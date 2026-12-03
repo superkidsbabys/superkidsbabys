@@ -15294,6 +15294,91 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 
 </script>
+<script id="bibiana-editar-v245">
+(function(){
+ 'use strict';
+ const BIBIANA='MtQpryHLGYab5v3UjhRZw88CAD63',API='https://superkids-pagos-api.superkids-babys.workers.dev';
+ const photos=p=>Array.isArray(p.imagenes)?p.imagenes.slice():[];
+ const fingerprint=p=>JSON.stringify([photos(p),p.precio??null,p.precioAnterior??null]);
+ function patch(current,initial,entries,price,previous){
+  if(fingerprint(current)!==fingerprint(initial))throw Error('Las fotos o el precio cambiaron en otro dispositivo. Cierra y vuelve a abrir la prenda.');
+  const value=Number(price),old=previous===''||previous==null?null:Number(previous);
+  if(!Number.isSafeInteger(value)||value<=0||old!==null&&(!Number.isSafeInteger(old)||old<=0))throw Error('Escribe precios válidos, en pesos enteros.');
+  if(!Array.isArray(entries)||!entries.length||entries.length>40||new Set(entries.map(e=>e.id)).size!==entries.length)throw Error('La prenda debe conservar entre 1 y 40 fotos.');
+  const original=photos(initial),urls=entries.map(e=>e.url);
+  if(urls.some(url=>typeof url!=='string'||!url||url.length>3000||!original.includes(url)&&!url.startsWith('https://superkids-fotos-api.superkids-babys.workers.dev/fotos/')))throw Error('Hay una foto inválida. Vuelve a subirla a Cloudflare.');
+  const changes={};if(value!==Number(current.precio))changes.precio=value;if(old!==(current.precioAnterior??null))changes.precioAnterior=old;
+  if(JSON.stringify(urls)!==JSON.stringify(photos(current))){
+   changes.imagenes=urls;
+   if(Array.isArray(current.tallasObj)){
+    const next=current.tallasObj.map(row=>{if(!Number.isInteger(row.imgIndex)||row.imgIndex<1||row.imgIndex>original.length)return {...row};const index=entries.findIndex(e=>e.id==='old:'+String(row.imgIndex-1));const result={...row};if(index<0)delete result.imgIndex;else result.imgIndex=index+1;return result;});
+    if(JSON.stringify(next)!==JSON.stringify(current.tallasObj))changes.tallasObj=next;
+   }
+  }
+  if(Object.keys(changes).length)changes.actualizadoEn=new Date().toISOString();return changes;
+ }
+ async function save(db,sdk,docId,initial,entries,price,previous,allowed){
+  if(!allowed())throw Error('La sesión cambió. Inicia sesión como Bibiana.');
+  return sdk.runTransaction(db,async tx=>{const ref=sdk.doc(db,'productos',docId),snap=await tx.get(ref);if(!allowed())throw Error('La sesión cambió.');if(!snap.exists())throw Error('La prenda ya no existe.');const current=snap.data(),changes=patch(current,initial,entries,price,previous);if(!allowed())throw Error('La sesión cambió.');if(Object.keys(changes).length)tx.update(ref,changes);return {...current,...changes};});
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={patch,save,fingerprint};return;}
+ const allowed=()=>window.usuarioActual?.uid===BIBIANA;
+ const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+ const button=(text,fn)=>{const n=el('button',text);n.type='button';n.onclick=fn;return n;};
+ let layer=null,epoch=0;
+ function mount(){
+  if(!allowed()){document.querySelectorAll('[data-bibiana-editar-v245]').forEach(n=>n.remove());return;}
+  for(const card of document.querySelectorAll('#contenedor-productos .producto')){if(card.querySelector('[data-bibiana-editar-v245]'))continue;const image=card.querySelector('[id^="img-pr-"]');if(!image)continue;const id=image.id.slice(7),b=button('✏️ Editar fotos y precio',()=>open(id));b.dataset.bibianaEditarV245=id;const host=card.querySelector('.info-producto')||card;host.append(b);}
+ }
+ async function publish(docId,product,token,current){
+  current();const response=await fetch(API+'/auditoria',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({accion:'editar_fotos_precio',recurso:'producto',recursoId:docId,resultado:'exitoso',detalle:{codigo:String(product.codigo||''),nombre:String(product.nombre||'')}})});const data=await response.json();current();if(!response.ok||!data.ok)throw Error(data.error||'No se confirmó la actualización del catálogo público.');
+  for(let attempt=0;attempt<4;attempt++){if(attempt)await new Promise(r=>setTimeout(r,600));current();const r=await fetch(API+'/catalogo-publico?bibiana='+Date.now()+'-'+attempt,{cache:'no-store'});if(!r.ok)continue;const result=await r.json();current();const found=result.productos?.find(p=>String(p._firebaseId||p.id)===docId||String(p.id)===String(product.id||docId));if(found&&fingerprint(found)===fingerprint(product))return;}
+  throw Error('Los cambios quedaron guardados, pero falta confirmarlos en el catálogo público. Pulsa Guardar nuevamente para publicarlos.');
+ }
+ async function open(id){
+  if(!allowed()||layer)return;const version=epoch;
+  const overlay=el('div');overlay.id='bibiana-editor-v245';layer=overlay;const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Editar fotos y precio');overlay.append(box);document.body.append(overlay);
+  const title=el('h2','Editar fotos y precio'),note=el('p','Cargando la prenda desde Firebase…'),gallery=el('div'),controls=el('div'),saveButton=button('Guardar fotos y precio',commit),close=button('Cancelar',()=>{if(!busy){overlay.remove();layer=null;}});note.setAttribute('role','status');gallery.className='bibiana-gallery-v245';box.append(title,note,gallery,controls,saveButton,close);saveButton.disabled=true;
+  let sdk,auth,docId='',initial=null,entries=[],busy=false,price=null,previous=null,committed=false;
+  function current(){if(!allowed()||epoch!==version||auth?.currentUser?.uid!==BIBIANA)throw Error('La sesión cambió. Entra como Bibiana nuevamente.');}
+  function state(message){if(layer===overlay)note.textContent=message;}
+  function lockInputs(value){controls.querySelectorAll('input').forEach(n=>n.disabled=value);gallery.querySelectorAll('input').forEach(n=>n.disabled=value);}
+  try{
+   const [firestore,authentication]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')]);sdk=firestore;auth=authentication.getAuth();current();if(!window.db)throw Error('Firebase todavía no está listo.');
+   const cache=typeof productosDB!=='undefined'?productosDB:window.productosDB||[],cached=cache.find(p=>String(p.id)===String(id));docId=String(cached?._firebaseId||id);
+   let snap=await sdk.getDocFromServer(sdk.doc(window.db,'productos',docId));current();
+   if(!snap.exists()||String(snap.data().id||docId)!==String(id)&&docId!==String(id)){
+    const all=await sdk.getDocsFromServer(sdk.collection(window.db,'productos'));current();const matches=all.docs.filter(d=>d.id===String(id)||String(d.data().id||'')===String(id));if(matches.length!==1)throw Error('No se encontró una prenda única. Actualiza el catálogo.');snap=matches[0];docId=snap.id;
+   }
+   initial=snap.data();entries=photos(initial).map((url,index)=>({id:'old:'+index,url}));title.textContent='Editar fotos y precio · '+String(initial.nombre||initial.codigo||'Prenda');
+   const priceLabel=el('label','Precio actual ($)'),oldLabel=el('label','Precio anterior tachado ($, opcional)');price=el('input');previous=el('input');for(const n of [price,previous]){n.type='number';n.min='1';n.step='1';}price.setAttribute('aria-label','Precio actual');previous.setAttribute('aria-label','Precio anterior');price.value=initial.precio||'';previous.value=initial.precioAnterior||'';priceLabel.append(price);oldLabel.append(previous);controls.append(priceLabel,oldLabel);
+   const files=el('input');files.type='file';files.accept='image/*';files.multiple=true;files.setAttribute('aria-label','Añadir fotos');files.onchange=()=>upload(files.files);controls.append(files);
+   controls.append(el('small','La primera foto es la principal. Los precios propios por talla o pieza se mantienen.'));draw();saveButton.disabled=false;state('Puedes cambiar las fotos y los precios. Los cambios se publican al guardar.');
+  }catch(e){state(e.message);}
+  function draw(){gallery.replaceChildren();entries.forEach((item,index)=>{const tile=el('article'),img=el('img');img.src=item.url;img.alt='Foto '+(index+1);const label=el('strong',index===0?'Principal':'Foto '+(index+1));const replacement=el('input');replacement.type='file';replacement.accept='image/*';replacement.setAttribute('aria-label','Reemplazar foto '+(index+1));replacement.onchange=()=>upload(replacement.files,item.id);
+   const first=button('Hacer principal',()=>{if(!busy){entries.splice(index,1);entries.unshift(item);draw();}});first.disabled=index===0;const remove=button('Quitar',()=>{if(busy)return;if(entries.length<2){state('La prenda debe conservar al menos una foto.');return;}entries.splice(index,1);draw();});tile.append(label,img,replacement,first,remove);gallery.append(tile);});}
+  async function upload(files,replaceId=''){
+   if(busy||!files?.length)return;try{current();}catch(e){state(e.message);return;}const list=Array.from(files);if(list.some(f=>!f.type.startsWith('image/'))){state('Selecciona archivos de imagen.');return;}if(!replaceId&&entries.length+list.length>40){state('Máximo 40 fotos por prenda.');return;}
+   busy=true;saveButton.disabled=close.disabled=true;lockInputs(true);state('Subiendo fotos a Cloudflare…');
+   try{const uploader=typeof subirFotoR2==='function'?subirFotoR2:typeof subirACloudinary==='function'?subirACloudinary:null;if(!uploader)throw Error('La conexión de fotos todavía no está lista.');
+    for(const file of list){current();const url=await uploader(file);current();if(!String(url).startsWith('https://superkids-fotos-api.superkids-babys.workers.dev/fotos/'))throw Error('Cloudflare no confirmó la foto.');if(replaceId){const item=entries.find(e=>e.id===replaceId);if(!item)throw Error('La foto cambió durante la subida.');item.url=url;break;}entries.push({id:'new:'+crypto.randomUUID(),url});}
+    committed=false;draw();state('Fotos subidas. Pulsa Guardar fotos y precio para publicarlas.');
+   }catch(e){state(e.message);}finally{busy=false;if(layer===overlay)draw();lockInputs(false);saveButton.disabled=!initial;close.disabled=false;}
+  }
+  async function commit(){
+   if(busy||!initial)return;try{current();}catch(e){state(e.message);return;}busy=true;saveButton.disabled=close.disabled=true;lockInputs(true);state('Guardando y publicando…');
+   try{const saved=await save(window.db,sdk,docId,initial,entries,price.value,previous.value,()=>allowed()&&epoch===version&&auth.currentUser?.uid===BIBIANA);committed=true;initial=saved;entries=photos(saved).map((url,index)=>({id:'old:'+index,url}));current();const token=await window.obtenerTokenSesion?.();current();if(!token)throw Error('Inicia sesión para publicar los cambios guardados.');await publish(docId,saved,token,current);current();
+    const list=typeof productosDB!=='undefined'?productosDB:window.productosDB||[],index=list.findIndex(p=>String(p.id)===String(id));if(index>=0)list[index]={...saved,id:saved.id||id,_firebaseId:docId};window.productosDB=list;try{localStorage.setItem('productosV36',JSON.stringify(list));}catch{}
+    if(typeof renderizarCatalogo==='function')renderizarCatalogo();state('Fotos y precios guardados y publicados para las clientas.');close.textContent='Cerrar';draw();
+   }catch(e){state((committed?'Guardado en Firebase. ':'')+e.message);}finally{busy=false;lockInputs(false);saveButton.disabled=false;close.disabled=false;}
+  }
+ }
+ const original=window.abrirModalEditar;window.abrirModalEditar=function(id){return allowed()?open(id):original?.apply(this,arguments);};
+ const style=el('style');style.textContent='[data-bibiana-editar-v245]{display:block;width:100%;margin-top:7px;padding:8px;border:1px solid #d6b4cc;background:#fff7fc;color:#974577;border-radius:10px;cursor:pointer;font:12px Arial}#bibiana-editor-v245{position:fixed;inset:0;background:#251b2da6;z-index:2147483400;padding:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}#bibiana-editor-v245 section{background:#fffafd;color:#503548;padding:20px;border-radius:18px;max-width:760px;width:100%;max-height:94dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#bibiana-editor-v245 h2{font-size:20px;margin-top:0}#bibiana-editor-v245 button{border:1px solid #dabcd1;border-radius:9px;padding:8px 12px;margin:4px;background:white;color:#77355e;cursor:pointer}#bibiana-editor-v245 button:disabled{opacity:.45;cursor:default}#bibiana-editor-v245 label{display:block;margin:12px 0}#bibiana-editor-v245 input[type=number]{display:block;padding:10px;width:90%;margin-top:6px;border:1px solid #d6b4cc;border-radius:8px}#bibiana-editor-v245 input[type=file]{max-width:100%;font-size:12px;margin:6px 0}#bibiana-editor-v245 small{display:block;margin:10px 0;color:#746475}.bibiana-gallery-v245{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bibiana-gallery-v245 article{background:white;border:1px solid #ebcddd;border-radius:10px;padding:8px;min-width:0}.bibiana-gallery-v245 img{display:block;width:100%;height:140px;object-fit:contain;margin:7px 0}.bibiana-gallery-v245 strong{font-size:12px}@media(max-width:500px){.bibiana-gallery-v245{grid-template-columns:repeat(2,minmax(0,1fr))}.bibiana-gallery-v245 img{height:110px}}';document.head.append(style);
+ new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
+})();
+
+</script>
 </body></html>
 
 
