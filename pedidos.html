@@ -1200,6 +1200,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
 })();
 
 </script>
+<style id="bandeja-v255">#wa-inbox-root .wa-manage-v255{display:flex;flex-wrap:wrap;gap:6px;padding:9px;background:#f0f9f6;font-size:11px}#wa-inbox-root .wa-manage-v255 button,#wa-inbox-root .wa-tags-tools-v255 button{border:1px solid #b7d4cc;background:white;border-radius:10px;padding:5px 7px;font-size:11px;cursor:pointer}#wa-inbox-root .wa-manage-v255 select{max-width:100%;padding:5px;border:1px solid #b7d4cc;border-radius:8px}#wa-inbox-root .wa-manage-v255 label{display:flex;flex-wrap:wrap;gap:4px}#wa-inbox-root .wa-manage-v255 small{display:block;flex-basis:100%;color:#536c64}#wa-inbox-root .wa-chat-row-v255{display:flex;align-items:center;border-bottom:1px solid #e7efea}#wa-inbox-root .wa-chat-row-v255>input{margin:8px;width:18px;height:18px;flex-shrink:0}#wa-inbox-root .wa-chat-row-v255>button{flex:1;min-width:0;border-bottom:0}#wa-inbox-root .wa-chat-row-v255 small{display:block;font-size:10px;color:#55796c;margin:6px 0}#wa-inbox-root .wa-tags-tools-v255{display:flex;gap:4px;flex-wrap:wrap;flex-basis:100%}#wa-inbox-root .wa-tags-tools-v255 .is-active{background:#dbeee8;border-color:#0f766e}#wa-inbox-root .wa-tag-v255{display:inline-block;border-radius:8px;background:#e8f0ff;color:#335486;font-size:10px;padding:3px 5px;margin:2px}#wa-delete-review-v255{max-width:620px;width:calc(100% - 40px);max-height:80vh;overflow:auto;border:1px solid #b7d4cc;border-radius:16px;padding:22px;color:#25483c;font:14px Arial}#wa-delete-review-v255::backdrop{background:#0008}#wa-delete-review-v255 li{padding:7px 0}#wa-delete-review-v255 button{margin:5px;padding:10px;border-radius:10px;border:1px solid #bbb;cursor:pointer}.wa-delete-v255{color:#a52539!important;border-color:#dfa7b0!important}button:disabled{cursor:default}</style>
 </head>
 <body>
 <!-- ====================================================
@@ -15022,6 +15023,62 @@ document.addEventListener('DOMContentLoaded', function() {
     wrap.append(player,load,note);return wrap;
   }
 
+  const tagsV255=[['pedido-pendiente','🛍 Pedido pendiente'],['pendiente-pago','💳 Pendiente de pago'],['importante','⭐ Importante'],['seguimiento','🔔 Seguimiento'],['esperando-respuesta','⏳ Esperando respuesta'],['faltan-datos','📋 Faltan datos'],['resuelto','✅ Resuelto']];
+  let listV255=[],selectedV255=new Set(),bulkV255=false,tagFilterV255='',bulkBusyV255=false,labelBusyV255=false,refreshAgainV255=false;
+  const bogotaDateV255=t=>new Date(t-5*3600000).toISOString().slice(0,10);
+  let cutoffDateV255=bogotaDateV255(Date.now()-7*86400000);
+  function resetManageV255(){listV255=[];selectedV255.clear();bulkV255=false;tagFilterV255='';document.getElementById('wa-delete-review-v255')?.remove();document.getElementById('wa-manage-v255')?.remove();}
+  function cutoffV255(){return Date.parse(cutoffDateV255+'T00:00:00-05:00');}
+  function eligibleV255(c){return Number(c.updated_at)>0&&Number(c.updated_at)<cutoffV255()&&Number(c.paused)!==1&&Number(c.bot_busy_until||0)<=Date.now();}
+  function visibleV255(conversations){return conversations.filter(c=>(inboxFilter==='all'||(inboxFilter==='sofia'&&!isAdvisorChat(c))||(inboxFilter==='advisor'&&isAdvisorChat(c))||(inboxFilter==='unread'&&Number(c.unread)===1))&&(!tagFilterV255||(c.labels||[]).includes(tagFilterV255))&&(!bulkV255||eligibleV255(c)));}
+  function renderManageV255(conversations){
+    listV255=conversations;const old=document.getElementById('wa-manage-v255');old?.remove();const host=document.getElementById('wa-inbox-filters');if(!host)return;
+    const wrap=element('div');wrap.id='wa-manage-v255';wrap.className='wa-manage-v255';
+    const filter=element('select');filter.setAttribute('aria-label','Filtrar por etiqueta');filter.append(new Option('Todas las etiquetas',''));tagsV255.forEach(([id,name])=>filter.append(new Option(name,id)));filter.value=tagFilterV255;
+    filter.onchange=()=>{tagFilterV255=filter.value;selectedV255.clear();document.getElementById('wa-delete-review-v255')?.remove();renderInboxFilters(listV255);renderConversationList(listV255);};wrap.append(filter);
+    if(window.usuarioActual?.uid===UID_YOHANA_BANDEJA){
+      const toggle=element('button',bulkV255?'Salir de selección':'Seleccionar chats antiguos');toggle.disabled=bulkBusyV255;toggle.onclick=()=>{bulkV255=!bulkV255;refresh();selectedV255.clear();document.getElementById('wa-delete-review-v255')?.remove();renderInboxFilters(listV255);renderConversationList(listV255);};wrap.append(toggle);
+      if(bulkV255){
+        const label=element('label','Sin actividad desde antes de '),date=element('input');date.type='date';date.value=cutoffDateV255;date.max=bogotaDateV255(Date.now()-86400000);date.setAttribute('aria-label','Chats sin actividad antes de');date.disabled=bulkBusyV255;date.onchange=()=>{cutoffDateV255=date.value;refresh();selectedV255.clear();document.getElementById('wa-delete-review-v255')?.remove();renderInboxFilters(listV255);renderConversationList(listV255);};label.append(date);wrap.append(label);
+        const all=element('button','Marcar hasta 20 visibles');all.disabled=bulkBusyV255;all.onclick=()=>{selectedV255=new Set(visibleV255(listV255).filter(eligibleV255).slice(0,20).map(c=>c.id));renderInboxFilters(listV255);renderConversationList(listV255);};
+        const review=element('button','Revisar borrado ('+selectedV255.size+')');review.className='wa-delete-v255';review.disabled=bulkBusyV255||!selectedV255.size;review.onclick=reviewDeleteV255;wrap.append(all,review,element('small','Solo este panel · hasta 20 chats por lote. Se muestran hasta 100 chats anteriores a la fecha; al borrar se cargan más. Retención: 30 días.'));
+      }
+    }
+    host.after(wrap);
+  }
+  function renderEtiquetasV255(){
+    if(!current||!inboxControls)return;const wrap=element('div');wrap.className='wa-tags-tools-v255';wrap.append(element('small','Etiquetas: '));const row=listV255.find(c=>c.id===current),labels=row?.labels||[];
+    for(const [id,title] of tagsV255){const b=element('button',title);b.setAttribute('aria-pressed',String(labels.includes(id)));b.classList.toggle('is-active',labels.includes(id));b.disabled=labelBusyV255;b.onclick=async()=>{const conversation=current,epoch=sessionEpoch,next=labels.includes(id)?labels.filter(x=>x!==id):[...labels,id];labelBusyV255=true;renderInboxControls();try{await api('set-labels',{conversation,labels:next});if(current===conversation&&epoch===sessionEpoch)await refresh();}catch(e){status(e.message);}finally{labelBusyV255=false;renderInboxControls();}};wrap.append(b);}inboxControls.append(wrap);
+  }
+  async function reviewDeleteV255(){
+    if(bulkBusyV255||window.usuarioActual?.uid!==UID_YOHANA_BANDEJA)return;
+    const epoch=sessionEpoch;bulkBusyV255=true;renderManageV255(listV255);
+    try{
+      const result=await api('delete-preview',{conversations:[...selectedV255],cutoff:cutoffV255()});if(epoch!==sessionEpoch)return;
+      document.getElementById('wa-delete-review-v255')?.remove();const dialog=element('dialog');dialog.id='wa-delete-review-v255';dialog.setAttribute('aria-labelledby','wa-delete-title-v255');
+      const title=element('h3','Revisar '+result.conversations.length+' conversaciones');title.id='wa-delete-title-v255';dialog.append(title,element('p','Se borrarán los mensajes y adjuntos visibles de estos chats del panel del equipo. No se puede deshacer desde el panel. Se conservan los pedidos y pagos. Esto no borra los mensajes del WhatsApp de la clienta.'));
+      const list=element('ul');for(const c of result.conversations)list.append(element('li',c.phone+' · '+new Date(c.updated_at).toLocaleString('es-CO',{timeZone:'America/Bogota'})+' · '+c.messages+' mensajes'));dialog.append(list);
+      const cancel=element('button','Cancelar'),apply=element('button','Borrar definitivamente '+result.conversations.length+' chats del panel');apply.className='wa-delete-v255';cancel.onclick=()=>dialog.remove();dialog.append(cancel,apply);document.body.append(dialog);dialog.showModal();
+      apply.onclick=async()=>{if(epoch!==sessionEpoch||window.usuarioActual?.uid!==UID_YOHANA_BANDEJA){dialog.remove();return;}apply.disabled=true;cancel.disabled=true;const note=element('p');note.setAttribute('role','status');dialog.append(note);
+        try{const done=await api('delete-apply',{previewId:result.previewId});if(epoch!==sessionEpoch)return;if(done.deleted.includes(current))showConversationList();selectedV255.clear();dialog.remove();await refresh();status(done.deleted.length+' conversaciones borradas del panel.');}
+        catch(e){note.textContent=e.message;apply.disabled=false;cancel.disabled=false;}
+      };
+    }catch(e){status(e.message);}finally{bulkBusyV255=false;renderManageV255(listV255);}
+  }
+  function renderConversationListV255(conversations){
+    const list=document.getElementById('wa-inbox-list');if(!list)return;list.replaceChildren();const visible=visibleV255(conversations);
+    for(const c of visible){
+      const row=element('div');row.className='wa-chat-row-v255';
+      if(bulkV255&&window.usuarioActual?.uid===UID_YOHANA_BANDEJA){const check=element('input');check.type='checkbox';check.checked=selectedV255.has(c.id);check.setAttribute('aria-label','Seleccionar chat '+c.phone);check.disabled=bulkBusyV255;check.onchange=()=>{if(check.checked&&selectedV255.size>=20){check.checked=false;status('Puedes borrar hasta 20 chats por lote.');return;}if(check.checked)selectedV255.add(c.id);else selectedV255.delete(c.id);document.getElementById('wa-delete-review-v255')?.remove();renderManageV255(listV255);};row.append(check);}
+      const advisor=isAdvisorChat(c),button=element('button');button.className=(current===c.id?'wa-selected ':'')+(advisor?'wa-chat-advisor':'wa-chat-sofia');const avatar=element('span','WA');avatar.className='wa-avatar';const name=element('strong',c.phone);if(Number(c.unread)===1){const dot=element('span');dot.className='wa-unread-dot';dot.title='Mensaje nuevo sin leer';name.append(dot);}const chip=element('span',advisor?'👩‍💼 Asesora: '+(c.owner_name||'Equipo'):'🤖 Sofía');chip.className='wa-owner-chip '+(advisor?'wa-owner-advisor':'wa-owner-sofia');button.append(avatar,name,element('br'),chip);
+      if(c.updated_at)button.append(element('small',new Date(c.updated_at).toLocaleString('es-CO',{timeZone:'America/Bogota'})));
+      for(const [pending,label] of [[c.advisor_pending,'🔵 Solicita asesora'],[c.receipt_pending,'🔴 Revisar comprobante']])if(pending)button.append(element('br'),element('span',label));
+      for(const [id,label] of tagsV255)if((c.labels||[]).includes(id)){const tag=element('span',label);tag.className='wa-tag-v255';button.append(tag);}
+      button.onclick=()=>{document.querySelectorAll('#wa-inbox-list button').forEach(b=>b.classList.remove('wa-selected'));button.classList.add('wa-selected');openConversation(c.id).then(()=>refresh()).catch(e=>status(e.message));};row.append(button);list.append(row);
+    }
+    if(!visible.length)list.append(element('p','No hay conversaciones en este filtro.'));
+  }
+
   function renderInboxControls(){
     if(!inboxControls)return;
     inboxControls.replaceChildren();
@@ -15031,6 +15088,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if(name==='take'&&(!puedeTomar||(esAsesora&&chatAjenoActivo)))continue;
       const b=element('button',label);b.onclick=()=>action(name);inboxControls.append(b);
     }
+    renderEtiquetasV255();
   }
   async function api(action,extra={}){
     const actorUid=window.usuarioActual?.uid,epoch=sessionEpoch;
@@ -15041,7 +15099,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const data=await response.json();if(actorUid!==window.usuarioActual?.uid||epoch!==sessionEpoch)throw Error('La sesión cambió');if(response.status===401||response.status===403)clearPrivate();if(!response.ok||data.ok!==true)throw Error(data.error||'No se pudo abrir la bandeja.');
     if(!await window.obtenerTokenSesion?.()){clearPrivate();throw Error('La sesión se cerró.');}return data;
   }
-  function clearPrivate(){stopMediaV237();for(const id of ['wa-inbox-messages','wa-inbox-list'])document.getElementById(id)?.replaceChildren();current='';const root=document.getElementById('wa-inbox-root');if(root)root.style.display='none';}
+  function clearPrivate(){resetManageV255();stopMediaV237();for(const id of ['wa-inbox-messages','wa-inbox-list'])document.getElementById(id)?.replaceChildren();current='';const root=document.getElementById('wa-inbox-root');if(root)root.style.display='none';}
   function element(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
   function status(text){document.getElementById('wa-inbox-status').textContent=text;}
   function internalNotice(text){const notice=document.getElementById('wa-inbox-internal-notice');if(!notice)return;notice.textContent='🔒 Aviso interno · '+String(text||'');notice.classList.toggle('is-visible',Boolean(text));}
@@ -15049,19 +15107,13 @@ document.addEventListener('DOMContentLoaded', function() {
   function showConversationList(){stopMediaV237();current='';currentConversation=null;currentProfileName='';inboxMessages=[];historyHasMore=false;historyCursor=null;internalNotice('');customerCard('','');renderInboxControls();const root=document.getElementById('wa-inbox-root');root?.classList.remove('wa-chat-open');document.getElementById('wa-inbox-messages')?.replaceChildren();document.querySelectorAll('#wa-inbox-list button').forEach(b=>b.classList.remove('wa-selected'));status('Selecciona una conversación para abrir el chat.');}
   function isAdvisorChat(conversation){return Number(conversation?.paused)===1||Boolean(String(conversation?.owner_name||'').trim());}
   function renderInboxFilters(conversations){
+    renderManageV255(conversations);
     const root=document.getElementById('wa-inbox-filters');if(!root)return;
     const unread=conversations.filter(c=>Number(c.unread)===1).length;
     const options=[['all','Todas'],['sofia','Sofía'],['advisor','Asesora'],['unread','No leídas']];root.replaceChildren();
     for(const [value,label] of options){const button=element('button',label);button.classList.toggle('is-active',inboxFilter===value);if(value==='unread'&&unread){const count=element('span',String(unread));count.className='wa-filter-count';button.append(count);}button.onclick=()=>{inboxFilter=value;renderInboxFilters(conversations);renderConversationList(conversations);};root.append(button);}
   }
-  function renderConversationList(conversations){
-    const list=document.getElementById('wa-inbox-list');if(!list)return;list.replaceChildren();
-    const visible=conversations.filter(c=>inboxFilter==='all'||(inboxFilter==='sofia'&&!isAdvisorChat(c))||(inboxFilter==='advisor'&&isAdvisorChat(c))||(inboxFilter==='unread'&&Number(c.unread)===1));
-    for(const c of visible){const advisor=isAdvisorChat(c),button=element('button');button.className=(current===c.id?'wa-selected ':'')+(advisor?'wa-chat-advisor':'wa-chat-sofia');const avatar=element('span','WA');avatar.className='wa-avatar';const name=element('strong',c.phone);if(Number(c.unread)===1){const dot=element('span');dot.className='wa-unread-dot';dot.title='Mensaje nuevo sin leer';dot.setAttribute('aria-label','Mensaje nuevo sin leer');name.append(dot);}const chip=element('span',advisor?'👩‍💼 Asesora: '+(c.owner_name||'Equipo'):'🤖 Sofía');chip.className='wa-owner-chip '+(advisor?'wa-owner-advisor':'wa-owner-sofia');button.append(avatar,name,element('br'),chip);
-      for(const [pending,label,color] of [[c.advisor_pending,'Solicita asesora','blue'],[c.receipt_pending,'Revisar comprobante','red']]){if(!pending)continue;const badge=element('span',label);badge.className='wa-alert wa-alert-'+color;const dot=element('span');dot.className='wa-alert-dot';dot.setAttribute('aria-hidden','true');badge.prepend(dot);button.append(element('br'),badge);}
-      button.onclick=()=>{document.querySelectorAll('#wa-inbox-list button').forEach(b=>b.classList.remove('wa-selected'));button.classList.add('wa-selected');openConversation(c.id).then(()=>refresh()).catch(e=>status(e.message));};list.append(button);}
-    if(!visible.length){const empty=element('p','No hay conversaciones en este filtro.');empty.style.cssText='padding:18px;color:#678075;text-align:center;font-size:12px';list.append(empty);}
-  }
+  function renderConversationList(conversations){return renderConversationListV255(conversations);}
   async function cargarFotoBandeja(mediaId,img){
     try{
       let dataUrl=inboxMediaCache.get(mediaId);
@@ -15128,13 +15180,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const responsable=data.conversation.paused?(data.conversation.owner_name?'Atiende: '+data.conversation.owner_name:'Atiende: Equipo'):'Bot disponible';status('Chat '+data.conversation.phone+' · '+responsable+' · Fotos e historial privado.');
     renderMessages(box,older);
   }  async function refresh(){
-    if(refreshing)return;refreshing=true;
-    try{const data=await api('list');
+    if(refreshing){refreshAgainV255=true;return;}refreshing=true;
+    try{const data=await api(bulkV255?'list-old':'list',bulkV255?{cutoff:cutoffV255()}:{});
       renderInboxFilters(data.conversations||[]);renderConversationList(data.conversations||[]);
       if(!data.conversations.length)status('Sin conversaciones registradas. Se mostrarán mensajes nuevos tras activar la bandeja.');
       if(current)await openConversation(current);
       if(data.attentionUnavailable)status('No se pudieron consultar las solicitudes de asesora. Los chats siguen disponibles; vuelve a actualizar.');
-    }catch(e){status(e.message);}finally{refreshing=false;}
+    }catch(e){status(e.message);}finally{refreshing=false;if(refreshAgainV255){refreshAgainV255=false;refresh();}}
   }
   async function action(name){if(!current)return status('Selecciona una conversación.');try{await api(name,{conversation:current});await refresh();}catch(e){status(e.message);}}
   function setup(){
@@ -15297,7 +15349,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let lastUid='',requestedInbox=/^#whatsapp-equipo(?:=|$)/.test(location.hash),requestedConversation=/^#whatsapp-equipo=([a-f0-9]{64})$/.exec(location.hash)?.[1]||'';
     function syncSession(){
       const uid=window.usuarioActual?.uid||'',allowed=[UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA, UID_SUPERKIDS_BANDEJA].includes(uid);
-      if(uid!==lastUid||!allowed){stopMediaV237();if(uid!==lastUid)sessionEpoch++;root.style.display='none';history.replaceChildren();list.replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;confirmacionEnvioUid='';lastUid=uid;}
+      if(uid!==lastUid||!allowed){stopMediaV237();if(uid!==lastUid)sessionEpoch++;root.style.display='none';history.replaceChildren();list.replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;confirmacionEnvioUid='';lastUid=uid;resetManageV255();}
       renderInboxControls();
       launcher.style.setProperty('display',allowed?'block':'none','important');
       if(allowed&&requestedInbox){requestedInbox=false;root.style.display='grid';const target=requestedConversation;requestedConversation='';if(target)openConversation(target).catch(e=>status(e.message));else refresh();}
