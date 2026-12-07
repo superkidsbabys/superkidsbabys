@@ -1181,6 +1181,25 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
     </style>
 <script id="secciones-v248">function coincideSeccionV248(p,g,empty=false){return p.genero===g||p.genero==='Unisex'||empty&&!p.genero||Array.isArray(p.generosAdicionales)&&p.generosAdicionales.includes(g);}</script>
 <script id="perfil-operativo-v250">function perfilOperativoV250(uid){return ['yI067cx29zbmiBOd9wyKcwp0HpF2','moE4Gfg34AUx7VCjTyzXt5uX9hF2'].includes(uid);}</script>
+<script id="pedidos-lectura-v254">
+(function(){
+ function numero(value){const m=/^(?:SK)?(\d{1,12})$/i.exec(String(value??'').trim());const n=m?Number(m[1]):0;return Number.isSafeInteger(n)&&n>0&&n<1000000?n:0;}
+ function stamp(value){
+  if(value&&typeof value.toMillis==='function')value=value.toMillis();else if(value&&typeof value==='object'&&Number.isFinite(Number(value.seconds)))value=Number(value.seconds)*1000;
+  if(typeof value==='number'||typeof value==='string'&&/^\d{12,14}$/.test(value)){const n=Number(value);return Number.isFinite(n)&&n>946684800000&&n<Date.now()+86400000?n:0;}
+  if(typeof value!=='string')return 0;if(/^\d{4}-\d{2}-\d{2}T/.test(value)){const n=Date.parse(value);return Number.isFinite(n)?n:0;}
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])?\.?\s*m?\.?)?/i.exec(value.trim());if(!m)return 0;let h=Number(m[4]||0);if(m[7])h=h%12+(m[7].toLowerCase()==='p'?12:0);const n=Date.parse(m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+'T'+String(h).padStart(2,'0')+':'+(m[5]||'00')+':'+(m[6]||'00')+'-05:00');return Number.isFinite(n)?n:0;
+ }
+ function timestamp(p){if(!p)return 0;for(const value of [p.timestampPedido,p.timestamp,p.creadoEn,p.fechaISO,p.fechaIso,p.fecha,p.pagoVerificadoEn,p.fechaPago]){const n=stamp(value);if(n)return n;}return 0;}
+ function esWompi(p){return !!p&&(!!p.wompiTransactionId||/WOMPI/i.test([p.tipoVenta,p.canalPago,p.metodoPago].join(' ')));}
+ function esPrueba(p){return !!p&&(!!p.esPruebaWompi||String(p.ambientePago||'').toLowerCase()==='sandbox'||/WOMPI\s+SANDBOX/i.test(String(p.tipoVenta||'')));}
+ function normalizar(p,id){if(!p||typeof p!=='object'||!p.nom&&!p.nombre&&!p.wompiTransactionId&&!(p.items||[]).length)return null;const out={...p,...(id?{_firebaseId:id}:{})},fromId=/^pedido-(\d+)$/.exec(String(id||p._firebaseId||''));const n=numero(p.num)||numero(p.numOrden)||numero(fromId?.[1]);if(!numero(p.num)&&n){out.num=n;out._numeroRecuperadoV254=true;}if(!p.numOrden&&n)out.numOrden='SK'+String(n).padStart(5,'0');return out;}
+ function depurar(orders){const map=new Map();let anonymous=0;for(const p of orders||[]){if(!p)continue;const key=p._firebaseId?'doc:'+p._firebaseId:p.wompiTransactionId?'tx:'+p.wompiTransactionId:'local:'+(++anonymous);const previous=map.get(key);if(!previous||timestamp(p)>=timestamp(previous))map.set(key,{...p});}const result=[...map.values()],counts=new Map();for(const p of result){const n=numero(p.num)||numero(p.numOrden);if(n)counts.set(n,(counts.get(n)||0)+1);}for(const p of result)p._numeroDuplicadoV254=(counts.get(numero(p.num)||numero(p.numOrden))||0)>1;return result;}
+ function soloLectura(p){const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');return '<div class="tarjeta-pedido-cb" style="padding:15px;border:1px solid #e4bb77"><b>'+esc(p.numOrden||'SK'+String(p.num||0).padStart(5,'0'))+' · '+esc(p.nom||p.nombre)+'</b><p style="color:#935b12">Número repetido en otro documento. Este pedido se conserva visible; revisa la corrección de secuencia antes de editarlo.</p><p>'+esc(p.fecha||p.creadoEn||p.pagoVerificadoEn)+' · '+esc(p.tipoVenta||p.canalPago||'')+' · '+esc(p.estadoPago||'')+'</p><p>'+esc(p.tel)+' · '+esc(p.dir)+'</p><p>'+(p.items||[]).map(i=>esc(i.nom||i.nombre||i.cod)+' · '+esc(i.talla)+' · '+esc(i.cant||i.cantidad||1)+' unidad(es)').join('<br>')+'</p><strong>$'+Number(p.tot||0).toLocaleString('es-CO')+'</strong></div>';}
+ const api={numero,stamp,timestamp,esWompi,esPrueba,normalizar,depurar,soloLectura};if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}window.superkidsLecturaPedidosV254=api;
+})();
+
+</script>
 </head>
 <body>
 <!-- ====================================================
@@ -1665,7 +1684,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             <div id="tab-pedidos" class="seccion-tab">
                 <div class="seccion-admin-sub" style="background: transparent; border: none; padding: 0;">
                     <div class="filtros-pedidos">
-                        <button class="btn-filtro-ped" id="fp-todos" onclick="filtrarVistaPedidos('todos')">Ingresos</button>
+                        <button class="btn-filtro-ped" id="fp-todos" onclick="filtrarVistaPedidos('todos')">Ingresos</button><button class="btn-filtro-ped" id="fp-wompi" onclick="filtrarVistaPedidos('todos','wompi')">Pagos Wompi</button>
                         <button class="btn-filtro-ped" id="fp-sofia" onclick="filtrarVistaPedidos('sofia')">Pedidos (Sofía bot)</button>
                         <button class="btn-filtro-ped activo" id="fp-nuevo" onclick="filtrarVistaPedidos('nuevo')">Nuevos</button>
                         <button class="btn-filtro-ped" id="fp-enviado" onclick="filtrarVistaPedidos('enviado')">Enviados</button>
@@ -2612,24 +2631,16 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
 
         function pedidoDebeDescontarStock(pedido) {
-            if (!pedido || pedido.stockDescontado) return false;
+            if (!pedido || pedido.stockDescontado || pedido._numeroDuplicadoV254 || pedido._numeroRecuperadoV254) return false;
             if (pedido.esPruebaWompi || pedido.tipoVenta === 'Wompi Sandbox') return false;
+            if(window.superkidsLecturaPedidosV254.esWompi(pedido))return false; // El servidor gestiona su reserva de stock.
             if (normalizarEstadoPedido(pedido.estado || 'nuevo') !== 'nuevo') return false;
             const ts = timestampPedido(pedido);
             if (!ts) return true;
             return (Date.now() - ts) <= 1000 * 60 * 60 * 24 * 30;
         }
 
-        function timestampPedido(pedido) {
-            if (!pedido) return 0;
-            if (pedido.timestampPedido) return pedido.timestampPedido;
-            if (pedido.timestamp) return pedido.timestamp;
-            if (pedido.fechaISO) {
-                const iso = Date.parse(pedido.fechaISO);
-                if (!isNaN(iso)) return iso;
-            }
-            return parseInt(pedido.num, 10) || 0;
-        }
+        function timestampPedido(pedido) { return window.superkidsLecturaPedidosV254.timestamp(pedido); }
 
         function compararPedidosRecientes(a, b) {
             const tb = timestampPedido(b);
@@ -2683,32 +2694,21 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
 
         async function corregirPedidosConsecutivoCorrupto() { /* V246: los pedidos emitidos se conservan; cualquier corrección se revisa por separado. */ }
 
-        async function maximoNumeroPedidoFirebase() {
-            const {collection,getDocsFromServer}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-            const snap=await getDocsFromServer(collection(window.db,'pedidos'));let highest=0;
-            snap.forEach(d=>{const p=d.data(),id=/^pedido-(\d+)$/.exec(d.id);for(const value of [p.num,p.numOrden,p.numFactura,id?.[1]]){const text=String(value??'').trim().toUpperCase(),m=/^(?:SK)?(\d{1,12})$/.exec(text),n=m?Number(m[1]):0;if(Number.isSafeInteger(n)&&n>0&&n<1000000)highest=Math.max(highest,n);}});
-            return highest;
+        async function contextoSeriePedidosV254() {
+            const f=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            const [config,orders]=await Promise.all([f.getDocFromServer(f.doc(window.db,'config_tienda','serie_pedidos_v254')),f.getDocsFromServer(f.collection(window.db,'pedidos'))]);
+            const active=config.exists()?config.data():null;if(active&&active.version!==254)throw Error('La serie requiere revisión.');const usados=new Set();let maximo=active?active.base:0;
+            orders.forEach(d=>{const p=d.data();const values=[p.num,p.numOrden,p.numFactura,/^pedido-([0-9]+)$/.exec(d.id)?.[1]].map(window.superkidsLecturaPedidosV254.numero).filter(Boolean);values.forEach(n=>usados.add(n));if(!active||p.serieV254===active.serieId)maximo=Math.max(maximo,...values.filter(n=>!active||n===window.superkidsLecturaPedidosV254.numero(p.num)));});
+            return {active,usados,maximo};
         }
-        async function sincronizarContadorPedidos(minimo, forzar) {
-            const n=Number(minimo);if(!Number.isSafeInteger(n)||n<=0||n>=1000000)return;
-            const {doc,runTransaction}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-            const ref=doc(window.db,'contadores','pedidos');
-            await runTransaction(window.db,async tx=>{const snap=await tx.get(ref),actual=snap.exists()?Number(snap.data().ultimo||0):0;
-                if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('El contador requiere revisión.');
-                // El parámetro antiguo «forzar» nunca debe bajar un consecutivo reservado.
-                if(n>actual)tx.set(ref,{ultimo:n},{merge:true});
-            });
+        async function maximoNumeroPedidoFirebase(){return (await contextoSeriePedidosV254()).maximo;}
+        async function sincronizarContadorPedidos(minimo,forzar){
+            const f=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),config=await f.getDocFromServer(f.doc(window.db,'config_tienda','serie_pedidos_v254'));if(config.exists())return;
+            const n=Number(minimo);if(!Number.isSafeInteger(n)||n<=0||n>=1000000)return;await f.runTransaction(window.db,async tx=>{const ref=f.doc(window.db,'contadores','pedidos'),snap=await tx.get(ref),actual=snap.exists()?Number(snap.data().ultimo||0):0;if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('Revisa el contador.');if(n>actual)tx.set(ref,{ultimo:n},{merge:true});});
         }
-        async function obtenerSiguienteNumeroPedido() {
-            const global=await maximoNumeroPedidoFirebase();
-            const {doc,runTransaction}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-            const ref=doc(window.db,'contadores','pedidos');
-            return runTransaction(window.db,async tx=>{const snap=await tx.get(ref),actual=snap.exists()?Number(snap.data().ultimo||0):0;
-                if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('El contador requiere revisión.');
-                const next=Math.max(actual,global,maximoNumeroPedidoCorrelativoLocal())+1;
-                if(next>=1000000)throw Error('La serie requiere ampliación.');
-                tx.set(ref,{ultimo:next},{merge:true});return next;
-            });
+        async function obtenerSiguienteNumeroPedido(){
+            const context=await contextoSeriePedidosV254(),f=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            return f.runTransaction(window.db,async tx=>{const ref=f.doc(window.db,'contadores','pedidos'),snap=await tx.get(ref),data=snap.exists()?snap.data():{},actual=Number(context.active?data.ultimoSerieV254:data.ultimo||0);if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('Revisa el contador.');if(context.active&&data.serieV254!==context.active.serieId)throw Error('El contador no coincide con la serie activa.');let next=Math.max(actual,context.maximo,context.active?context.active.base:maximoNumeroPedidoCorrelativoLocal())+1;while(context.usados.has(next)&&next<1000000)next++;if(next>=1000000)throw Error('La serie requiere ampliación.');tx.set(ref,{ultimo:next,...(context.active?{ultimoSerieV254:next}:{})},{merge:true});window.seriePedidosActivaV254=context.active?.serieId||'';return next;});
         }
 
         async function asegurarNumeroPedidoActual(numero) {
@@ -5046,14 +5046,14 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         async function cargarPedidosDesdeFirebase() {
             try {
                 const { collection, onSnapshot, orderBy, query } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const q = query(collection(db, 'pedidos'), orderBy('num', 'desc'));
+                const q = collection(db, 'pedidos'); // V254: incluir también documentos antiguos sin num.
                 // Listener en tiempo real — actualiza automáticamente en todos los dispositivos
                 if (unsubscribePedidosFirebase) unsubscribePedidosFirebase();
                 unsubscribePedidosFirebase = onSnapshot(q, (snap) => {
                     const pedidosFirebase = [];
                     const pedidosNuevosDetectados = [];
                     snap.forEach(d => {
-                        const pedido = Object.assign({ _firebaseId: d.id }, d.data());
+                        const pedido = window.superkidsLecturaPedidosV254.normalizar(d.data(),d.id);if(!pedido)return;
                         pedido.estado = normalizarEstadoPedido(pedido.estado || 'nuevo');
                         pedidosFirebase.push(pedido);
                         const clavePedido = clavePedidoNotificacion(pedido);
@@ -5089,6 +5089,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
 
         async function descontarStockPedido(pedido) {
+            if(window.superkidsLecturaPedidosV254.esWompi(pedido))return;
             if (!pedido || pedido.stockDescontado) return;
             if (pedido.esPruebaWompi || pedido.tipoVenta === 'Wompi Sandbox') {
                 console.log('Pedido Sandbox: inventario real protegido.');
@@ -5429,24 +5430,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             setTimeout(function() { cerrarEditarDatosClientePedido(); renderizarPedidosPanel(); }, 650);
         }
 
-        function depurarPedidosDuplicados(pedidos) {
-            const mapa = new Map();
-            (pedidos || []).forEach(function(pedido) {
-                const clave = pedido && (pedido.numOrden || (pedido.num ? formatoNumeroPedido(pedido.num) : pedido._firebaseId));
-                if (!clave) return;
-                const actual = mapa.get(clave);
-                if (!actual) {
-                    mapa.set(clave, pedido);
-                    return;
-                }
-                const actualEsFijo = String(actual._firebaseId || '') === 'pedido-' + actual.num;
-                const nuevoEsFijo = String(pedido._firebaseId || '') === 'pedido-' + pedido.num;
-                const tActual = parseInt(actual.timestampPedido || actual.timestamp || 0, 10) || 0;
-                const tNuevo = parseInt(pedido.timestampPedido || pedido.timestamp || 0, 10) || 0;
-                if ((nuevoEsFijo && !actualEsFijo) || (!actualEsFijo && tNuevo > tActual)) mapa.set(clave, pedido);
-            });
-            return Array.from(mapa.values());
-        }
+        function depurarPedidosDuplicados(pedidos) {return window.superkidsLecturaPedidosV254.depurar(pedidos); }
 
         // MEMORIA LOCAL CLIENTES V232 · consulta privada SuperKids V234
 (function(){
@@ -5843,6 +5827,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                     items: itemsParaPanel, fecha: fechaHoy, estado: 'nuevo',
                     valorEnvio: '',
                     timestampPedido: ahoraPedido,
+                    ...(window.seriePedidosActivaV254?{serieV254:window.seriePedidosActivaV254}:{}),
                     stockDescontado: false,
                     transportadora: transp || '',
                     observaciones: obs || '',
@@ -7645,10 +7630,11 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         };
         // ── FIN SCE INDICADOR ──
 
-        function filtrarVistaPedidos(estado) {
+        function filtrarVistaPedidos(estado,metodo) {
+            window.filtroWompiPedidosV254=metodo==='wompi';
             vistaPedidosActual = estado === 'todos' ? 'todos' : normalizarEstadoPedido(estado);
             document.querySelectorAll('.btn-filtro-ped').forEach(b => b.classList.remove('activo'));
-            const btn = document.getElementById(`fp-${vistaPedidosActual}`);
+            const btn = document.getElementById(window.filtroWompiPedidosV254?'fp-wompi':`fp-${vistaPedidosActual}`);
             if (btn) btn.classList.add('activo');
             renderizarPedidosPanel();
         }
@@ -8740,6 +8726,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
 
             // ── Helper: renderizar una tarjeta de pedido individual ──
             function _htmlTarjetaPedido(ped) {
+                if(ped._numeroDuplicadoV254)return window.superkidsLecturaPedidosV254.soloLectura(ped);
                 // Un pedido antiguo podía conservar la etiqueta de ciudad pero
                 // tener el envío en $0. Corrígelo antes del cálculo visual para
                 // que "Total a recaudar" siempre incluya el envío y el 3 %.
@@ -8905,12 +8892,12 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 const termino = String(inputBusqueda ? inputBusqueda.value : '').trim().toLowerCase();
                 const esIngresoActivo = p => !p.facturaAnulada && normalizarEstadoPedido(p.estado || 'nuevo') !== 'cancelado';
                 const filtrados = historialPedidos
-                    .filter(p => esIngresoActivo(p) && (!termino || textoBusquedaPedido(p).includes(termino)))
+                    .filter(p => esIngresoActivo(p) && (!window.filtroWompiPedidosV254 || window.superkidsLecturaPedidosV254.esWompi(p)&&!window.superkidsLecturaPedidosV254.esPrueba(p)) && (!termino || textoBusquedaPedido(p).includes(termino)))
                     .sort(compararPedidosRecientes);
                 const resumen = document.getElementById('resultado-busqueda-pedidos');
                 if (resumen) resumen.textContent = termino
-                    ? (filtrados.length + ' resultado(s) encontrados entre los ingresos activos')
-                    : (filtrados.length + ' ingresos activos');
+                    ? (filtrados.length + (window.filtroWompiPedidosV254?' resultado(s) Wompi activos':' resultado(s) encontrados entre los ingresos activos'))
+                    : (filtrados.length + (window.filtroWompiPedidosV254?' pedidos Wompi activos':' ingresos activos'));
                 if (filtrados.length === 0) {
                     cont.innerHTML = `<p style='text-align:center;grid-column:1/-1;color:#888;font-weight:bold;margin-top:20px;'>No se encontró ningún ingreso activo. Los anulados se conservan en la pestaña Anulados.</p>`;
                     return;
@@ -16244,31 +16231,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
 </script>
 <script id="inventario-superkids-acceso-v250">(function(){function sync(){document.querySelectorAll('.btn-tab-inventario-fisico-superkids').forEach(b=>b.style.display=window.usuarioActual?.uid==='moE4Gfg34AUx7VCjTyzXt5uX9hF2'?'inline-block':'none');}window.addEventListener('superkids-session-change',sync);sync();})();</script>
-<script id="secuencia-v253">
+<script id="secuencia-v254">
 (function(){
  const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',API='https://superkids-pagos-api.superkids-babys.workers.dev/gestion/corregir-secuencia';let layer=null,epoch=0;
- const allowed=()=>window.usuarioActual?.uid===OWNER,el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;},format=n=>'SK'+String(n).padStart(5,'0'),btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
- function mount(){const existing=document.getElementById('secuencia-btn-v253');if(!allowed()){existing?.remove();return;}if(existing)return;const anchor=document.querySelector('#consecutivo-btn-v246')||document.querySelector('[onclick*="abrirSumadorFacturasCliente"]');if(!anchor)return;const b=btn('Corregir secuencia',open);b.id='secuencia-btn-v253';b.style.cssText='margin:4px;padding:8px 12px;border:1px solid #c9b2d9;border-radius:12px;background:#fcf5ff;color:#6c408a;cursor:pointer';anchor.after(b);}
- async function open(){if(!allowed()||layer)return;const generation=epoch,overlay=el('div');layer=overlay;overlay.id='secuencia-v253-panel';const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-label','Corregir secuencia de pedidos');overlay.append(box);document.body.append(overlay);
- const status=el('p','Leyendo los pedidos y el contador…');status.setAttribute('role','status');const list=el('div'),preview=el('div'),reload=btn('Actualizar revisión',load),selectAll=btn('Seleccionar sugeridos',()=>{if(busy)return;list.querySelectorAll('input[type=checkbox]:not(:disabled)').forEach(c=>c.checked=true);invalidate();}),review=btn('Revisar nuevos números',prepare),apply=btn('Confirmar corrección',commit),close=btn('Cerrar',()=>{if(!busy){overlay.remove();layer=null;}});apply.hidden=true;review.disabled=selectAll.disabled=true;
- box.append(el('h2','Corregir los pedidos que reiniciaron la secuencia'),status,el('p','Primero selecciona los pedidos afectados y revisa sus nuevos números. Al confirmar se guardan los números anteriores; se conservan los documentos, pagos, enlaces y existencias.'),reload,selectAll,list,review,preview,apply,close);
- let busy=false,rows=[],plan=null,operation=null,applied=false;
- function current(){if(!allowed()||epoch!==generation)throw Error('La sesión cambió.');}
- function lock(value){busy=value;for(const b of [reload,selectAll,review,close])b.disabled=value;list.querySelectorAll('input').forEach(c=>c.disabled=value||!!c.dataset.problem);apply.disabled=value;}
- function invalidate(){plan=null;operation=null;preview.replaceChildren();apply.hidden=true;}
- function ids(){return [...list.querySelectorAll('input:checked')].map(c=>c.value);}
- async function request(payload){current();const token=await window.obtenerTokenSesion?.();current();if(!token)throw Error('Inicia sesión como Yohana.');const response=await fetch(API,{method:payload?'POST':'GET',headers:{Authorization:'Bearer '+token,...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{}),cache:'no-store'}),data=await response.json();current();if(!response.ok||!data.ok)throw Error(data.error||'No se pudo revisar la secuencia. Comprueba que el Worker de pagos esté actualizado.');return data;}
- async function load(){if(busy)return;lock(true);invalidate();try{const data=await request();rows=data.candidatos||[];list.replaceChildren();status.textContent='Mayor pedido: '+format(data.mayor)+' · Contador: '+format(data.contador)+' · Próximo sin renumerar: '+format(data.proximo)+'. '+rows.length+' pedido(s) con número menor que uno anterior.';
-  for(const row of rows){const label=el('label'),c=el('input');c.type='checkbox';c.value=row.id;c.disabled=!!row.problema;if(row.problema)c.dataset.problem='1';c.onchange=invalidate;label.append(c,document.createTextNode(' '+format(row.numero)+' · '+row.nombre+' · '+row.fecha+(row.problema?' · '+row.problema:'')));list.append(label);}if(!rows.length)list.append(el('p','No se detectaron reinicios con una fecha verificable. No se modificó ningún pedido.'));if(data.sinFecha)list.append(el('small',data.sinFecha+' registro(s) sin fecha verificable quedaron fuera de la selección automática.'));
- }catch(e){status.textContent=e.message;}finally{lock(false);review.disabled=selectAll.disabled=!rows.length;}}
- async function prepare(){if(busy)return;const selected=ids();if(!selected.length){status.textContent='Selecciona los pedidos que deseas corregir.';return;}lock(true);invalidate();try{plan=await request({action:'preview',ids:selected});operation=crypto.randomUUID();preview.replaceChildren(el('h3','Comprueba cada cambio'));
-  for(const row of plan.cambios)preview.append(el('p',format(row.antes)+' → '+format(row.despues)+' · '+row.nombre+' · '+row.fecha));preview.append(el('p','Después de corregir, el siguiente pedido será '+format(plan.proximo)+'.'));apply.hidden=false;status.textContent='Revisa los cambios. Todavía no se ha guardado ninguno.';
- }catch(e){plan=null;status.textContent=e.message;}finally{lock(false);}}
- async function commit(){if(busy||!plan||!operation||applied)return;lock(true);try{const data=await request({action:'apply',ids:plan.cambios.map(c=>c.id),huella:plan.huella,operacion:operation});applied=true;status.textContent='Corrección guardada: '+data.cambios.length+' pedido(s). Próximo número: '+format(data.proximo)+'. Los números anteriores quedaron respaldados.';apply.hidden=review.hidden=selectAll.hidden=reload.hidden=true;list.replaceChildren();if(typeof renderizarPedidosPanel==='function')setTimeout(()=>{if(allowed()&&epoch===generation)renderizarPedidosPanel();},500);
- }catch(e){status.textContent=e.message+' Si hubo un corte de conexión, puedes reintentar esta confirmación: no se duplica la corrección.';}finally{lock(false);}}
+ const allowed=()=>window.usuarioActual?.uid===OWNER,el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;},fmt=n=>'SK'+String(n).padStart(5,'0'),button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
+ function mount(){let b=document.getElementById('secuencia-btn-v253');if(!allowed()){b?.remove();return;}if(b)return;const a=document.getElementById('consecutivo-btn-v246')||document.querySelector('[onclick*="abrirSumadorFacturasCliente"]');if(!a)return;b=button('Corregir secuencia',open);b.id='secuencia-btn-v253';b.style.cssText='margin:4px;padding:9px 14px;border:1px solid #c9b2d9;border-radius:12px;background:#fcf5ff;color:#6c408a';a.after(b);}
+ async function open(){if(!allowed()||layer)return;const generation=epoch,overlay=el('div');overlay.id='secuencia-v254-panel';layer=overlay;const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-label','Corregir secuencia desde el último pedido válido');overlay.append(box);document.body.append(overlay);let busy=false,plan=null,operation=null,done=false;
+ const status=el('p','Consultando…');status.setAttribute('role','status');const base=el('input');base.type='number';base.min='1';base.value='189';base.setAttribute('aria-label','Último número correcto');const anchors=el('select');anchors.setAttribute('aria-label','Pedido de referencia');const summary=el('div'),refresh=button('Buscar pedido de referencia',load),review=button('Revisar todos los pedidos posteriores',prepare),apply=button('Confirmar nueva secuencia',commit),close=button('Cerrar',()=>{if(!busy){overlay.remove();layer=null;}});apply.hidden=true;review.disabled=true;box.append(el('h2','Corregir desde el último pedido válido'),status,el('p','El máximo histórico puede estar equivocado. Elige el último pedido correcto: se revisan todos los posteriores, incluyendo Wompi y todos los estados, sin cambiar los pedidos anteriores.'),el('label','Último número correcto'),base,refresh,el('label','Selecciona el pedido correcto por cliente y fecha'),anchors,review,summary,apply,close);
+ function check(){if(!allowed()||epoch!==generation)throw Error('La sesión cambió.');}
+ function lock(value){busy=value;for(const n of [base,anchors,refresh,review,apply,close])n.disabled=value;}
+ function invalidate(){plan=null;operation=null;summary.replaceChildren();apply.hidden=true;}
+ async function call(payload){check();const token=await window.obtenerTokenSesion?.();check();if(!token)throw Error('Inicia sesión como Yohana.');const r=await fetch(API+(payload?'':'?base='+encodeURIComponent(base.value)),{method:payload?'POST':'GET',headers:{Authorization:'Bearer '+token,...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{}),cache:'no-store'}),data=await r.json();check();if(!r.ok||!data.ok)throw Error(data.error||'No se pudo consultar la serie.');return data;}
+ function configured(data){done=true;status.textContent='La serie ya está configurada desde '+fmt(data.ancla.numero)+'. Próximo número: '+fmt(data.proximo)+'.';for(const n of [base,anchors,refresh,review,apply])n.hidden=true;}
+ async function load(){if(busy)return;lock(true);invalidate();anchors.replaceChildren();try{const data=await call();if(data.configurada){configured(data);return;}status.textContent='Histórico: '+fmt(data.mayorHistorico)+' · contador anterior: '+fmt(data.contador)+'. Esos valores no se usarán como base. Selecciona tu pedido válido '+fmt(data.base)+'.';const placeholder=el('option','Selecciona cliente y fecha');placeholder.value='';anchors.append(placeholder);for(const row of data.anclas){const option=el('option',fmt(row.numero)+' · '+row.nombre+' · '+row.fecha);option.value=row.id;anchors.append(option);}if(data.anclas.length===1)anchors.value=data.anclas[0].id;if(!data.anclas.length)status.textContent+=' No se encontró ese número con una fecha verificable.';review.disabled=!data.anclas.length;}catch(e){status.textContent=e.message;}finally{lock(false);review.disabled=done||anchors.options.length<2;}}
+ anchors.onchange=invalidate;base.oninput=invalidate;
+ async function prepare(){if(busy||done)return;if(!anchors.value){status.textContent='Selecciona el pedido correcto por cliente y fecha.';return;}lock(true);invalidate();try{plan=await call({action:'preview',anchorId:anchors.value});if(plan.configurada){configured(plan);return;}operation=crypto.randomUUID();summary.append(el('h3','Base confirmada: '+fmt(plan.ancla.numero)+' · '+plan.ancla.nombre),el('p','Se revisan '+plan.cambios.length+' pedidos posteriores. Próximo después de corregir: '+fmt(plan.proximo)+'.'));for(const row of plan.cambios)summary.append(el('p',(row.antes?fmt(row.antes):'Sin número')+' → '+fmt(row.despues)+' · '+row.nombre+' · '+row.fecha+(row.wompi?' · Wompi':'')));if(plan.conflictos.length){summary.append(el('p','No se puede aplicar: '+plan.conflictos.join(' ')));plan=null;}else{apply.hidden=false;status.textContent='Revisa toda la lista. Todavía no se ha guardado ningún cambio.';}}catch(e){status.textContent=e.message;}finally{lock(false);}}
+ async function commit(){if(busy||!plan||!operation||done)return;lock(true);try{const data=await call({action:'apply',anchorId:plan.ancla.id,huella:plan.huella,operacion:operation});if(!data.aplicado)throw Error('No se confirmó la operación.');done=true;status.textContent='Nueva secuencia guardada. Próximo pedido: '+fmt(data.proximo)+'. Los números anteriores quedaron respaldados.';for(const n of [base,anchors,refresh,review,apply])n.hidden=true;if(typeof renderizarPedidosPanel==='function')setTimeout(()=>{if(allowed()&&epoch===generation)renderizarPedidosPanel();},500);}catch(e){status.textContent=e.message+' Puedes reintentar esta confirmación si hubo un corte de conexión.';}finally{lock(false);}}
  await load();
  }
- const style=el('style');style.textContent='#secuencia-v253-panel{position:fixed;inset:0;z-index:2147483550;background:#30243899;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#secuencia-v253-panel section{background:#fff;color:#3f3450;padding:20px;border-radius:18px;width:100%;max-width:900px;max-height:92dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#secuencia-v253-panel h2{font-size:20px}#secuencia-v253-panel p{line-height:1.45}#secuencia-v253-panel label{display:block;padding:10px 6px;border-bottom:1px solid #eee;line-height:1.5;cursor:pointer}#secuencia-v253-panel input{width:18px;height:18px;vertical-align:middle}#secuencia-v253-panel button{border:1px solid #c9b2d9;border-radius:9px;padding:10px 14px;margin:5px;background:#fcf5ff;color:#6c408a;cursor:pointer}#secuencia-v253-panel button:disabled{opacity:.5}';document.head.append(style);new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
+ const style=el('style');style.textContent='#secuencia-v254-panel{position:fixed;inset:0;z-index:2147483550;background:#30243899;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#secuencia-v254-panel section{background:white;color:#40324b;border-radius:18px;padding:20px;width:100%;max-width:900px;max-height:92dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#secuencia-v254-panel p{line-height:1.45}#secuencia-v254-panel label{display:block;margin:10px 0}#secuencia-v254-panel input,#secuencia-v254-panel select{max-width:100%;padding:10px;border:1px solid #c9b2d9;border-radius:8px;font-size:16px}#secuencia-v254-panel button{padding:10px 14px;margin:6px;border:1px solid #c9b2d9;background:#fcf5ff;color:#6c408a;border-radius:9px;cursor:pointer}#secuencia-v254-panel button:disabled{opacity:.5}';document.head.append(style);new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
 })();
 
 </script>
