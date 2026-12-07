@@ -40,8 +40,8 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
   const ROLES = {
     'F2SHGFQYSuMWlkbQKV8yrKAXgaH3': { nombre: 'Yohana',  rol: 'admin',   whatsapp: '573025451526' },
     'MtQpryHLGYab5v3UjhRZw88CAD63':  { nombre: 'Bibiana', rol: 'asesora', whatsapp: '15512627086', editarPrecio: true },
-    'IEB65uKdgldevmgRuenCj7pPwc12':  { nombre: 'Ángela',  rol: 'asesora', whatsapp: '573176459474' },
     'yI067cx29zbmiBOd9wyKcwp0HpF2':  { nombre: 'Camila',  rol: 'asesora', whatsapp: '573124021441' },
+    'moE4Gfg34AUx7VCjTyzXt5uX9hF2': { nombre: 'Superkids', rol: 'asesora', whatsapp: '573025451526' },
   };
 
   let usuarioActual = null;
@@ -451,8 +451,8 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
   window.ASESORAS_WHATSAPP = Object.freeze({
     'Yohana': '573025451526',
     'Bibiana': '15512627086',
-    'Ángela': '573176459474',
     'Camila': '573124021441',
+    'Superkids': '573025451526',
     'Sin asesora': '573025451526'
   });
   window.obtenerAsesoraSeleccionada = function() {
@@ -469,7 +469,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
     const params = new URLSearchParams(window.location.search);
     const desdeEnlace = params.get('asesora');
     const desdeSesion = window.usuarioActual && window.usuarioActual.nombre;
-    const candidata = desdeEnlace || desdeSesion || localStorage.getItem('superkidsAsesoraElegida') || '';
+    const candidata = [desdeSesion,desdeEnlace,localStorage.getItem('superkidsAsesoraElegida')].find(nombre=>Object.prototype.hasOwnProperty.call(window.ASESORAS_WHATSAPP,nombre)) || 'Sin asesora';
     if (Object.prototype.hasOwnProperty.call(window.ASESORAS_WHATSAPP, candidata)) selector.value = candidata;
     if (selector.dataset.asesoraConectada !== '1') {
       selector.dataset.asesoraConectada = '1';
@@ -1179,6 +1179,8 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             #cliente-detalle h4 { font-size: 0.86em !important; }
         }
     </style>
+<script id="secciones-v248">function coincideSeccionV248(p,g,empty=false){return p.genero===g||p.genero==='Unisex'||empty&&!p.genero||Array.isArray(p.generosAdicionales)&&p.generosAdicionales.includes(g);}</script>
+<script id="perfil-operativo-v250">function perfilOperativoV250(uid){return ['yI067cx29zbmiBOd9wyKcwp0HpF2','moE4Gfg34AUx7VCjTyzXt5uX9hF2'].includes(uid);}</script>
 </head>
 <body>
 <!-- ====================================================
@@ -1396,7 +1398,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                 <button class="btn-tab" onclick="cambiarTab('productos')">Productos</button>
                 <button class="btn-tab" onclick="cambiarTab('pedidos')">Pedidos</button>
                 <button class="btn-tab btn-tab-inventario" onclick="cambiarTab('inventario')" style="display:none;">Inventario</button>
-                <button class="btn-tab btn-tab-inventario-fisico-camila" onclick="abrirInventarioFisicoCamila()" style="display:none;">📦 Inventario físico</button>
+                <button class="btn-tab btn-tab-inventario-fisico-camila" onclick="abrirInventarioFisicoCamila()" style="display:none;">📦 Inventario físico</button><button class="btn-tab btn-tab-inventario-fisico-superkids" onclick="abrirInventarioFisicoSuperkids()" style="display:none;">📦 Inventario físico</button>
                 <button class="btn-tab btn-tab-inventario-personal" onclick="cambiarTab('inventario-personal')" style="display:none;">Inventario mudanza</button>
                 <button class="btn-tab btn-tab-inventario" onclick="cambiarTab('clientes')" style="display:none;">Clientes</button>
                 
@@ -1965,7 +1967,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Desde<input id="rv-desde" type="date" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;"></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Hasta<input id="rv-hasta" type="date" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;"></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Tipo de venta<select id="rv-tipo" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todos</option><option>Contraentrega</option><option>Contado</option><option>Recaudo</option><option>Pago Wompi</option></select></label>
-                        <label style="font-size:.78em;font-weight:800;color:#475467;">Asesora<select id="rv-asesora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Yohana</option><option>Ángela</option><option>Bibiana</option><option>Camila</option></select></label>
+                        <label style="font-size:.78em;font-weight:800;color:#475467;">Asesora<select id="rv-asesora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Yohana</option><option>Ángela</option><option>Bibiana</option><option>Camila</option><option>Superkids</option></select></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Buscar referencia<input id="rv-ref" type="search" placeholder="Ej: 2000038" oninput="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Buscar guía<input id="rv-guia" type="search" placeholder="Número o sin guía" oninput="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"></label><label style="font-size:.78em;font-weight:800;color:#475467;">Transportadora<select id="rv-transportadora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Interrapidísimo</option><option>Envía</option><option>23M&amp;M</option><option>Domicilio</option><option value="__sin_transportadora__">Sin transportadora</option></select></label>
                     </div>
@@ -2069,7 +2071,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                 <input type="email" id="cart-correo" placeholder="✉️ Correo electrónico" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 10px; outline: none; box-sizing: border-box;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                 <select id="cart-asesora" aria-label="Asesora que atendió al cliente" style="width:100%;padding:13px 16px;border:2px solid rgb(240,214,245);border-radius:12px;font-size:.95em;margin-bottom:10px;outline:none;box-sizing:border-box;background:white;color:#555;font-family:inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                     <option value="Sin asesora">👩‍💼 ¿Qué asesora te atendió?</option>
-                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Ángela">Ángela</option><option value="Camila">Camila</option>
+                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Superkids">Superkids</option>
                 </select>
                 <textarea id="cart-observaciones" placeholder="📝 Observaciones (opcional)" rows="2" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 16px; outline: none; box-sizing: border-box; resize: none; font-family: inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'"></textarea>
 
@@ -2392,19 +2394,20 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         // ── BUSCADOR POR REFERENCIA (admin y Ángela) ───────────────────────
         const UID_YOHANA  = 'F2SHGFQYSuMWlkbQKV8yrKAXgaH3';
         const UID_BIBIANA = 'MtQpryHLGYab5v3UjhRZw88CAD63';
-        const UID_ANGELA  = 'IEB65uKdgldevmgRuenCj7pPwc12';
+        const UID_ANGELA  = Symbol.for('superkids.cuenta.retirada.angela');
         // Camila conserva la cuenta que antes utilizaba Gina. Sus permisos
         // aquí son únicamente operativos de despacho, no de anulación.
         const UID_CAMILA  = 'yI067cx29zbmiBOd9wyKcwp0HpF2';
+        const UID_SUPERKIDS = 'moE4Gfg34AUx7VCjTyzXt5uX9hF2';
 
         function puedeGestionarDespacho() {
             const uid = window.usuarioActual && window.usuarioActual.uid;
-            return [UID_YOHANA, UID_ANGELA, UID_CAMILA].includes(uid);
+            return [UID_YOHANA, UID_ANGELA, UID_CAMILA, UID_SUPERKIDS].includes(uid);
         }
 
         function puedeAdjuntarSoportesPedido() {
             const uid = window.usuarioActual && window.usuarioActual.uid;
-            return [UID_YOHANA, UID_BIBIANA, UID_ANGELA, UID_CAMILA].includes(uid);
+            return [UID_YOHANA, UID_BIBIANA, UID_ANGELA, UID_CAMILA, UID_SUPERKIDS].includes(uid);
         }
 
         function mostrarBuscadorRef() {
@@ -2655,7 +2658,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             }, 0);
         }
 
-        const LIMITE_SERIE_ACTUAL_PEDIDOS = 1000;
+        const LIMITE_SERIE_ACTUAL_PEDIDOS = 1000000;
 
         function esNumeroPedidoCorrelativoValido(numero) {
             numero = parseInt(numero, 10) || 0;
@@ -2678,86 +2681,34 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             return (Date.now() - ts) <= 1000 * 60 * 60 * 24 * 7;
         }
 
-        async function corregirPedidosConsecutivoCorrupto(pedidos) {
-            const pendientes = (pedidos || []).filter(pedidoConConsecutivoCorruptoReciente).sort(function(a, b) {
-                return timestampPedido(a) - timestampPedido(b);
-            });
-            if (!pendientes.length) return;
-            window._pedidosCorrigiendoConsecutivo = window._pedidosCorrigiendoConsecutivo || new Set();
-            let siguiente = maximoNumeroPedidoCorrelativoLocal();
-            for (const pedido of pendientes) {
-                const clave = clavePedidoNotificacion(pedido) || String(pedido.id || pedido.numOrden || pedido.num || '');
-                if (clave && window._pedidosCorrigiendoConsecutivo.has(clave)) continue;
-                if (clave) window._pedidosCorrigiendoConsecutivo.add(clave);
-                siguiente += 1;
-                pedido.num = siguiente;
-                pedido.numOrden = formatoNumeroPedido(siguiente);
-                try {
-                    await persistirPedidoEnFirebase(pedido);
-                    await sincronizarContadorPedidos(siguiente, true);
-                    console.warn('Consecutivo corregido automaticamente a ' + pedido.numOrden);
-                } catch(e) {
-                    console.warn('No se pudo corregir consecutivo corrupto:', e.message);
-                } finally {
-                    if (clave) window._pedidosCorrigiendoConsecutivo.delete(clave);
-                }
-            }
-            localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
-        }
+        async function corregirPedidosConsecutivoCorrupto() { /* V246: los pedidos emitidos se conservan; cualquier corrección se revisa por separado. */ }
 
         async function maximoNumeroPedidoFirebase() {
-            let max = 0;
-            try {
-                const { collection, getDocs, limit, orderBy, query } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const porNum = query(collection(db, 'pedidos'), orderBy('num', 'desc'), limit(1));
-                const snapNum = await getDocs(porNum);
-                snapNum.forEach(function(d) { max = Math.max(max, numeroPedidoValor(d.data())); });
-
-                const porNumOrden = query(collection(db, 'pedidos'), orderBy('numOrden', 'desc'), limit(1));
-                const snapNumOrden = await getDocs(porNumOrden);
-                snapNumOrden.forEach(function(d) { max = Math.max(max, numeroPedidoValor(d.data())); });
-            } catch(e) {
-                console.log('No se pudo leer maximo global de pedidos:', e.message);
-            }
-            return max;
+            const {collection,getDocsFromServer}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            const snap=await getDocsFromServer(collection(window.db,'pedidos'));let highest=0;
+            snap.forEach(d=>{const p=d.data(),id=/^pedido-(\d+)$/.exec(d.id);for(const value of [p.num,p.numOrden,p.numFactura,id?.[1]]){const text=String(value??'').trim().toUpperCase(),m=/^(?:SK)?(\d{1,12})$/.exec(text),n=m?Number(m[1]):0;if(Number.isSafeInteger(n)&&n>0&&n<1000000)highest=Math.max(highest,n);}});
+            return highest;
         }
-
         async function sincronizarContadorPedidos(minimo, forzar) {
-            const numeroMinimo = parseInt(minimo, 10) || 0;
-            if (!numeroMinimo) return;
-            if (!forzar && !esNumeroPedidoCorrelativoValido(numeroMinimo)) return;
-            try {
-                const { doc, runTransaction } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const contadorRef = doc(window.db, 'contadores', 'pedidos');
-                await runTransaction(window.db, async function(txn) {
-                    const snap = await txn.get(contadorRef);
-                    const actual = snap.exists() ? (parseInt(snap.data().ultimo, 10) || 0) : 0;
-                    if (forzar || actual < numeroMinimo) {
-                        txn.set(contadorRef, { ultimo: numeroMinimo }, { merge: true });
-                    }
-                });
-            } catch(e) {
-                console.log('No se pudo sincronizar contador de pedidos:', e.message);
-            }
+            const n=Number(minimo);if(!Number.isSafeInteger(n)||n<=0||n>=1000000)return;
+            const {doc,runTransaction}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            const ref=doc(window.db,'contadores','pedidos');
+            await runTransaction(window.db,async tx=>{const snap=await tx.get(ref),actual=snap.exists()?Number(snap.data().ultimo||0):0;
+                if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('El contador requiere revisión.');
+                // El parámetro antiguo «forzar» nunca debe bajar un consecutivo reservado.
+                if(n>actual)tx.set(ref,{ultimo:n},{merge:true});
+            });
         }
-
         async function obtenerSiguienteNumeroPedido() {
-            try {
-                const { doc, runTransaction } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const contadorRef = doc(window.db, 'contadores', 'pedidos');
-                const maxLocalCorrelativo = maximoNumeroPedidoCorrelativoLocal();
-                return await runTransaction(window.db, async function(txn) {
-                    const snap = await txn.get(contadorRef);
-                    const actual = snap.exists() ? (parseInt(snap.data().ultimo, 10) || 0) : 0;
-                    const base = esNumeroPedidoCorrelativoValido(actual) ? Math.max(actual, maxLocalCorrelativo) : maxLocalCorrelativo;
-                    const siguiente = base + 1;
-                    txn.set(contadorRef, { ultimo: siguiente }, { merge: true });
-                    return siguiente;
-                });
-            } catch(e) {
-                console.warn('Contador Firebase no disponible, usando fallback local:', e.message);
-                return maximoNumeroPedidoCorrelativoLocal() + 1;
-            }
+            const global=await maximoNumeroPedidoFirebase();
+            const {doc,runTransaction}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            const ref=doc(window.db,'contadores','pedidos');
+            return runTransaction(window.db,async tx=>{const snap=await tx.get(ref),actual=snap.exists()?Number(snap.data().ultimo||0):0;
+                if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('El contador requiere revisión.');
+                const next=Math.max(actual,global,maximoNumeroPedidoCorrelativoLocal())+1;
+                if(next>=1000000)throw Error('La serie requiere ampliación.');
+                tx.set(ref,{ultimo:next},{merge:true});return next;
+            });
         }
 
         async function asegurarNumeroPedidoActual(numero) {
@@ -3455,7 +3406,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             if (!config.ordenCategoriasVisualPorGenero || typeof config.ordenCategoriasVisualPorGenero !== 'object') config.ordenCategoriasVisualPorGenero = {};
             if (!Array.isArray(config.ordenCategoriasVisualPorGenero[genero])) {
                 const disponibles = [];
-                (productosDB || []).forEach(p => { if (p.genero === genero || p.genero === 'Unisex' || !p.genero) { const c=obtenerSubcategoriaCatalogo(p); if(c&&!disponibles.includes(c))disponibles.push(c); } });
+                (productosDB || []).forEach(p => { if (coincideSeccionV248(p,genero,true)) { const c=obtenerSubcategoriaCatalogo(p); if(c&&!disponibles.includes(c))disponibles.push(c); } });
                 const legado = Array.isArray(config.ordenCategoriasVisual) ? config.ordenCategoriasVisual : [];
                 config.ordenCategoriasVisualPorGenero[genero] = legado.filter(c => disponibles.includes(c)).concat(disponibles.filter(c => !legado.includes(c)));
             }
@@ -3527,7 +3478,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             genero = genero || generoActual;
             const grupos = [];
             (productosDB || []).forEach(p => {
-                if (!(p.genero === genero || p.genero === 'Unisex' || !p.genero)) return;
+                if (!(coincideSeccionV248(p,genero,true))) return;
                 const nombre = obtenerSubcategoriaCatalogo(p);
                 if (nombre && !grupos.includes(nombre)) grupos.push(nombre);
             });
@@ -3752,7 +3703,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             const menuTallas = document.getElementById('menu-tallas');
             let tallasDisponibles = new Set();
             productosDB.forEach(p => {
-                if ((p.genero === generoActual || p.genero === 'Unisex') && productoCoincideCategoria(p, filtroActual)) {
+                if ((coincideSeccionV248(p,generoActual)) && productoCoincideCategoria(p, filtroActual)) {
                     if (p.tallasObj) p.tallasObj.forEach(t => { if (t.stock > 0 && esTallaValida(t.nombre)) tallasDisponibles.add(t.nombre.toString().trim()); });
                 }
             });
@@ -4010,7 +3961,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                 let esNuevaColeccion = esProductoNuevaColeccion(p);
                 let esPromo = (p.precioAnterior && p.precioAnterior > p.precio) || (p.etiquetaPersonalizada && !esNuevaColeccion);
                 // Los registros incompletos sin genero no deben aparecer repetidos en todos los catalogos.
-                let pasaGeneroCat = (p.genero === generoActual || p.genero === 'Unisex') && productoCoincideCategoria(p, filtroActual) && (!soloPromociones || esPromo) && (!soloNuevaColeccion || esNuevaColeccion);
+                let pasaGeneroCat = (coincideSeccionV248(p,generoActual)) && productoCoincideCategoria(p, filtroActual) && (!soloPromociones || esPromo) && (!soloNuevaColeccion || esNuevaColeccion);
                 if (!pasaGeneroCat) return false;
                 if (!productoDisponibleEnCatalogo(p)) return false;
                 if (tallaFiltroActual === 'Todas') return true;
@@ -5500,7 +5451,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         // MEMORIA LOCAL CLIENTES V232 · consulta privada SuperKids V234
 (function(){
  'use strict';
- const USERS=['F2SHGFQYSuMWlkbQKV8yrKAXgaH3','MtQpryHLGYab5v3UjhRZw88CAD63','IEB65uKdgldevmgRuenCj7pPwc12','yI067cx29zbmiBOd9wyKcwp0HpF2'];
+ const USERS=['F2SHGFQYSuMWlkbQKV8yrKAXgaH3','MtQpryHLGYab5v3UjhRZw88CAD63',Symbol.for('superkids.cuenta.retirada.angela'),'yI067cx29zbmiBOd9wyKcwp0HpF2','moE4Gfg34AUx7VCjTyzXt5uX9hF2'];
  const PERSONAL='superkidsClientePersonalV232',TEAM='superkidsClientesEquipoV232:';
  const fields={nom:'cart-nombre',cc:'cart-cc',dir:'cart-direccion',barrio:'cart-barrio',departamento:'cart-departamento',ciudad:'cart-ciudad',tel:'cart-telefono',correo:'cart-correo'};
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
@@ -5879,13 +5830,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                     numOrdenFormato = formatoNumeroPedido(numOrden);
                     // Asegurar que el documento existe antes de la transacción
                     console.log('✅ Número de orden asignado:', numOrdenFormato);
-                } catch(e) {
-                    // Fallback: usar contador local basado en historial
-                    const maxLocal = maximoNumeroPedidoCorrelativoLocal();
-                    numOrden = maxLocal + 1;
-                    numOrdenFormato = formatoNumeroPedido(numOrden);
-                    console.warn('Contador Firebase no disponible, usando fallback local:', numOrdenFormato, e.message);
-                }
+                } catch(e) { alert('No se pudo reservar el consecutivo global. Revisa la conexión y vuelve a intentar.'); return; }
 
                 let txtWA = `NUEVO PEDIDO\n-----------------------------\n🔢 Orden: ${numOrdenFormato}\n👤 Cliente: ${n}${cc ? '\n🪪 CC: ' + cc : ''}\n📍 Dirección: ${d}${barrio ? `\n🏘️ Barrio/Sector: ${barrio}` : ''}\n🏙️ Ciudad: ${ciudad}\n📞 Cel: ${tel}${correo ? '\n✉️ Correo: ' + correo : ''}`;
                 if (transp) txtWA += `\n🚚 Transportadora: ${transp}`;
@@ -6376,7 +6321,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
 
         function puedeConsultarReporteConteos() {
-            return !!(window.usuarioActual && [UID_YOHANA, UID_CAMILA].includes(window.usuarioActual.uid));
+            return !!(window.usuarioActual && [UID_YOHANA, UID_CAMILA, UID_SUPERKIDS].includes(window.usuarioActual.uid));
         }
 
         window.actualizarAccesoReporteConteo = function() {
@@ -6518,7 +6463,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
 
         window.exportarReporteConteoRapido = async function() {
-            if (!puedeConsultarReporteConteos()) return alert('Este reporte está disponible para Yohana y Camila.');
+            if (!puedeConsultarReporteConteos()) return alert('Este reporte está disponible para Yohana, Camila y Superkids.');
             const uidReporte = window.usuarioActual.uid;
             const nombreReporte = window.usuarioActual.nombre || (uidReporte === UID_CAMILA ? 'Camila' : 'Yohana');
             const ventana = window.open('', '_blank', 'width=1100,height=760');
@@ -6554,11 +6499,11 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
 
         function usuarioPuedeRealizarConteoRapido() {
-            return usuarioPuedeEditarStockRestringido() || window.usuarioActual?.uid === UID_CAMILA;
+            return usuarioPuedeEditarStockRestringido() || perfilOperativoV250(window.usuarioActual?.uid);
         }
 
         function usuarioPuedeGuardarStockDesdeConteo() {
-            return usuarioPuedeEditarStockRestringido() || (window.usuarioActual?.uid === UID_CAMILA && window._conteoRapidoActivo === true);
+            return usuarioPuedeEditarStockRestringido() || (perfilOperativoV250(window.usuarioActual?.uid) && window._conteoRapidoActivo === true);
         }
 
         window.abrirConteoRapido = async function() {
@@ -6699,7 +6644,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             document.getElementById('edit-stock-anterior-codigo-orianteriorl').value = producto.codigo || '';
             document.getElementById('edit-stock-anterior-codigo').value = producto.codigo || '';
             document.getElementById('edit-stock-anterior-nombre').value = producto.nombre || '';
-            const esConteoCamila = window.usuarioActual?.uid === UID_CAMILA;
+            const esConteoCamila = perfilOperativoV250(window.usuarioActual?.uid);
             document.getElementById('edit-stock-anterior-codigo').readOnly = esConteoCamila;
             document.getElementById('edit-stock-anterior-nombre').readOnly = esConteoCamila;
             const foto = document.getElementById('edit-stock-anterior-foto');
@@ -6740,7 +6685,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             if (!usuarioPuedeGuardarStockDesdeConteo()) return alert('No tienes permiso para guardar estos cambios.');
             const id = document.getElementById('edit-stock-anterior-id').value;
             const originalConteo = productosDB.find(p => p.id === id);
-            const esConteoCamila = window.usuarioActual?.uid === UID_CAMILA;
+            const esConteoCamila = perfilOperativoV250(window.usuarioActual?.uid);
             if (esConteoCamila && !originalConteo) return alert('No se encontró la prenda.');
             const codigoOrianteriorl = document.getElementById('edit-stock-anterior-codigo-orianteriorl').value.trim();
             const codigo = esConteoCamila ? originalConteo.codigo : document.getElementById('edit-stock-anterior-codigo').value.trim();
@@ -7158,9 +7103,10 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         function htmlSelectorAsesoraPedido(ped) {
             const actual = String(ped.asesora || 'Sin asesora');
             if (!(window.usuarioActual && window.usuarioActual.rol === 'admin')) return '<div style="text-align:right;margin-top:7px;font-size:.78em;font-weight:800;color:#7e22ce;">Asesora: ' + escapeHtml(actual) + '</div>';
-            const opciones = ['Yohana','Ángela','Bibiana','Camila','Sin asesora'].map(function(nombre) {
+            let opciones = ['Yohana','Bibiana','Camila','Superkids','Sin asesora'].map(function(nombre) {
                 return '<option value="' + escapeHtmlAttr(nombre) + '"' + (nombre === actual ? ' selected' : '') + '>' + escapeHtml(nombre) + '</option>';
             }).join('');
+            if(!['Yohana','Bibiana','Camila','Superkids','Sin asesora'].includes(actual))opciones='<option selected disabled>'+escapeHtml(actual)+' (histórico)</option>'+opciones;
             return '<div style="display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:7px;"><span style="font-size:.76em;font-weight:800;color:#7e22ce;">Asesora:</span><select onchange="cambiarAsesoraPedido(' + Number(ped.num) + ',this.value)" style="padding:6px 8px;border:1.5px solid #d8b4fe;border-radius:8px;background:white;color:#7e22ce;font-weight:900;">' + opciones + '</select></div>';
         }
 
@@ -7628,7 +7574,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             if (nuevoNumeroPedido) {
                 historialPedidos[idx].num = nuevoNumeroPedido;
                 historialPedidos[idx].numOrden = formatoNumeroPedido(nuevoNumeroPedido);
-                sincronizarContadorPedidos(nuevoNumeroPedido, true);
+                sincronizarContadorPedidos(nuevoNumeroPedido, true).catch(e=>console.warn('No se sincronizó el contador:',e.message));
             }
             if (!esAngelaDespachos) recalcularTotalPedidoConEnvio(historialPedidos[idx]);
             localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
@@ -7839,7 +7785,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             if(nuevoEstado==='sofia'&&estadoAnterior!=='sofia')return alert('Sólo Sofía registra pedidos en esta sección.');
             nuevoEstado = normalizarEstadoPedido(nuevoEstado);
             const esAngelaDespachos = window.usuarioActual && window.usuarioActual.uid === UID_ANGELA;
-            const esCamilaDespachos = window.usuarioActual && window.usuarioActual.uid === UID_CAMILA;
+            const esCamilaDespachos = window.usuarioActual && perfilOperativoV250(window.usuarioActual?.uid);
             const estadosPermitidosAngela = ['nuevo', 'enviado', 'entregado', 'pagado', 'cancelado'];
             if (esAngelaDespachos && nuevoEstado !== estadoAnterior && !estadosPermitidosAngela.includes(nuevoEstado)) {
                 renderizarPedidosPanel();
@@ -7853,12 +7799,12 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             }
             if (esCamilaDespachos && nuevoEstado !== estadoAnterior && !['enviado', 'entregado'].includes(nuevoEstado)) {
                 renderizarPedidosPanel();
-                alert('Camila solo puede pasar pedidos a Enviado o Entregado. No puede anularlos ni cambiar otros estados.');
+                alert('Este perfil solo puede pasar pedidos a Enviado o Entregado. No puede anularlos ni cambiar otros estados.');
                 return;
             }
             if (esCamilaDespachos && estadoAnterior === 'cancelado' && nuevoEstado !== 'cancelado') {
                 renderizarPedidosPanel();
-                alert('Un pedido anulado no puede cambiarse nuevamente desde el usuario de Camila.');
+                alert('Un pedido anulado no puede cambiarse nuevamente desde este perfil operativo.');
                 return;
             }
             if (nuevoEstado === 'cancelado' && estadoAnterior !== 'cancelado') {
@@ -8786,7 +8732,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 }, 0);
             }
             cont.innerHTML = "";
-            const esAngela = window.usuarioActual && window.usuarioActual.uid === 'yI067cx29zbmiBOd9wyKcwp0HpF2';
+            const esAngela = window.usuarioActual && perfilOperativoV250(window.usuarioActual?.uid);
             const esYohana = window.usuarioActual && window.usuarioActual.uid === UID_YOHANA;
             const puedeAnularFactura = window.usuarioActual && [UID_YOHANA, UID_BIBIANA].includes(window.usuarioActual.uid);
             const pedido59Pendiente = (historialPedidos || []).find(function(p) {
@@ -8816,7 +8762,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 recalcularTotalPedidoConEnvio(ped);
                 const estadoActual = normalizarEstadoPedido(ped.estado);
                 const esAngelaEstados = window.usuarioActual && window.usuarioActual.uid === UID_ANGELA;
-                const esCamilaEstados = window.usuarioActual && window.usuarioActual.uid === UID_CAMILA;
+                const esCamilaEstados = window.usuarioActual && perfilOperativoV250(window.usuarioActual?.uid);
                 const estadosVisibles = esAngelaEstados
                     ? ESTADOS_PEDIDO.filter(function(e) { return e.valor === estadoActual || ['enviado','entregado','cancelado'].includes(e.valor); })
                     : esCamilaEstados
@@ -10140,7 +10086,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                         +'<div style="margin-bottom:6px;display:flex;gap:4px;flex-wrap:wrap;">'+tallasHtml+'</div>'
                         +(e.obs ? '<div style="font-size:0.78em;color:#666;background:#f8f8f8;padding:6px 10px;border-radius:8px;margin-bottom:6px;">'+e.obs+'</div>' : '')
                         +'<button onclick="eliminarEntradaInventario(\'' + docSnap.id + '\')" style="background:#fde8e8;color:#e74c3c;border:1px solid #f5c6c6;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:0.78em;font-weight:700;">Eliminar</button>'
-                        +(window.usuarioActual && (window.usuarioActual.uid === 'yI067cx29zbmiBOd9wyKcwp0HpF2' || window.usuarioActual.uid === 'MtQpryHLGYab5v3UjhRZw88CAD63') ? '<button data-id="'+docSnap.id+'" data-ref="'+(e.ref||'')+'" data-desc="'+encodeURIComponent(e.desc||'')+'" data-valor="'+Number(e.valor||0)+'" data-tallas="'+encodeURIComponent(JSON.stringify(e.tallas||[]))+'" data-fotos="'+encodeURIComponent(JSON.stringify(fotosEntrada))+'" onclick="abrirEditarEntradaBtn(this)" style="background:#e8f5e9;color:#1a7a4a;border:1px solid #a8e6c1;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:0.78em;font-weight:700;margin-left:6px;">Editar</button>' : '') + '</div>';
+                        +(window.usuarioActual && (perfilOperativoV250(window.usuarioActual?.uid) || window.usuarioActual.uid === 'MtQpryHLGYab5v3UjhRZw88CAD63') ? '<button data-id="'+docSnap.id+'" data-ref="'+(e.ref||'')+'" data-desc="'+encodeURIComponent(e.desc||'')+'" data-valor="'+Number(e.valor||0)+'" data-tallas="'+encodeURIComponent(JSON.stringify(e.tallas||[]))+'" data-fotos="'+encodeURIComponent(JSON.stringify(fotosEntrada))+'" onclick="abrirEditarEntradaBtn(this)" style="background:#e8f5e9;color:#1a7a4a;border:1px solid #a8e6c1;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:0.78em;font-weight:700;margin-left:6px;">Editar</button>' : '') + '</div>';
                     cont.appendChild(card);
                 });
                 if (snap.size === 200) {
@@ -13585,6 +13531,839 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             };
         }
         })();
+        // INVENTARIO FISICO SUPERKIDS V250
+        (function(){
+        let generacionFisicoSuperkids=0;
+        function esSuperkidsInventarioFisico(){return window.usuarioActual?.uid===UID_SUPERKIDS;}
+        // ===== INVENTARIO DE FISICO_SUPERKIDS (LOCAL Y COMPARATIVO) =====
+        // Este conteo tiene almacenamiento local propio y sincronización en
+        // su documento privado. No modifica el stock oficial del catálogo.
+        const CLAVE_INVENTARIO_FISICO_SUPERKIDS = 'superkidsInventarioFisicoSuperkidsV1';
+        const CLAVE_RESPALDOS_FISICO_SUPERKIDS = 'superkidsInventarioFisicoSuperkidsRespaldosV1';
+        const CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL = 'superkidsInventarioFisicoSuperkidsFechaLocalV1';
+        const DOCUMENTO_FISICO_SUPERKIDS_NUBE = 'moE4Gfg34AUx7VCjTyzXt5uX9hF2';
+        const TALLAS_FISICO_SUPERKIDS = ['0M','1M','3M','6M','9M','12M','15M','18M','24M','2T','3T','4T','5T','6T','7T','8T','9T','10T','11T','12T','13T','14T','15T','16T'];
+        let inventarioFisicoSuperkids = {};
+        let temporizadorSincronizacionFisicoSuperkids = null;
+        let cancelarEscuchaFisicoSuperkidsNube = null;
+        let guardandoFisicoSuperkidsNube = false;
+
+        function normalizarTallaFisicoSuperkids(talla) {
+            let valor = String(talla == null ? '' : talla).trim().toUpperCase().replace(/\s+/g, '');
+            if (/^\d+$/.test(valor)) valor += 'T';
+            return valor;
+        }
+
+        function indiceTallaFisicoSuperkids(talla) {
+            const i = TALLAS_FISICO_SUPERKIDS.indexOf(normalizarTallaFisicoSuperkids(talla));
+            return i < 0 ? 999 : i;
+        }
+
+        function cargarDatosInventarioFisicoSuperkids() {
+            try { inventarioFisicoSuperkids = JSON.parse(localStorage.getItem(CLAVE_INVENTARIO_FISICO_SUPERKIDS) || '{}') || {}; }
+            catch(e) { inventarioFisicoSuperkids = {}; }
+            return inventarioFisicoSuperkids;
+        }
+
+        function guardarDatosInventarioFisicoSuperkids(sinSincronizar) {
+            localStorage.setItem(CLAVE_INVENTARIO_FISICO_SUPERKIDS, JSON.stringify(inventarioFisicoSuperkids));
+            if (!sinSincronizar) {
+                localStorage.setItem(CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL, new Date().toISOString());
+                programarSincronizacionInventarioFisicoSuperkids();
+            }
+        }
+
+        function prepararInventarioFisicoSuperkidsParaNube(origen) {
+            // Firebase rechaza mapas con una clave vacía. Algunos Excel antiguos
+            // dejaron registros como tallas[""]; no eliminamos cantidades:
+            // si existe alguna, queda conservada bajo PENDIENTE.
+            const copia = JSON.parse(JSON.stringify(origen || {}));
+            Object.keys(copia).forEach(function(ref) {
+                const registro = copia[ref];
+                if (!registro || typeof registro !== 'object') return;
+                const tallasOrianteriorles = registro.tallas && typeof registro.tallas === 'object' ? registro.tallas : {};
+                const tallasLimpias = {};
+                let cantidadPendiente = 0;
+                Object.keys(tallasOrianteriorles).forEach(function(talla) {
+                    const nombre = String(talla == null ? '' : talla).trim();
+                    const cantidad = Math.max(0, parseInt(tallasOrianteriorles[talla], 10) || 0);
+                    if (!nombre) cantidadPendiente += cantidad;
+                    else if (cantidad) tallasLimpias[nombre] = (parseInt(tallasLimpias[nombre], 10) || 0) + cantidad;
+                });
+                if (cantidadPendiente) {
+                    tallasLimpias.PENDIENTE = (parseInt(tallasLimpias.PENDIENTE, 10) || 0) + cantidadPendiente;
+                }
+                registro.tallas = tallasLimpias;
+            });
+            return copia;
+        }
+
+        function resumenDatosFisicoSuperkids(datos) {
+            const registros = Object.values(datos && typeof datos === 'object' ? datos : {});
+            return {
+                referencias: registros.filter(function(r){ return r && Object.values(r.tallas || {}).some(function(n){ return (parseInt(n,10)||0)>0; }); }).length,
+                unidades: registros.reduce(function(total,r){ return total + Object.values((r && r.tallas) || {}).reduce(function(s,n){ return s+(parseInt(n,10)||0); },0); },0)
+            };
+        }
+
+        function mejorRespaldoInventarioFisicoSuperkids() {
+            try {
+                const lista = JSON.parse(localStorage.getItem(CLAVE_RESPALDOS_FISICO_SUPERKIDS) || '[]') || [];
+                return lista.map(function(r){ return Object.assign({},r,{ resumen:resumenDatosFisicoSuperkids(r.datos) }); })
+                    .filter(function(r){ return r.resumen.unidades>0; })
+                    .sort(function(a,b){ return b.resumen.unidades-a.resumen.unidades || new Date(b.fecha||0)-new Date(a.fecha||0); })[0] || null;
+            } catch(e) { return null; }
+        }
+
+        window.recuperarRespaldoInventarioFisicoSuperkids = async function() {
+            const respaldo = mejorRespaldoInventarioFisicoSuperkids();
+            if (!respaldo) return alert('No encontramos un respaldo local con unidades en este dispositivo. No agregues prendas todavía; revisaremos el otro dispositivo o el Excel exportado.');
+            const mensaje = 'Encontramos un respaldo de '+respaldo.resumen.referencias+' referencias y '+respaldo.resumen.unidades+' unidades.\n\nFecha: '+new Date(respaldo.fecha).toLocaleString('es-CO')+'\nMotivo: '+(respaldo.motivo||'Respaldo automático')+'\n\n¿Deseas restaurarlo y sincronizarlo?';
+            if (!confirm(mensaje)) return;
+            inventarioFisicoSuperkids = prepararInventarioFisicoSuperkidsParaNube(respaldo.datos);
+            respaldarInventarioFisicoSuperkids('Copia restaurada antes de sincronizar');
+            localStorage.setItem(CLAVE_INVENTARIO_FISICO_SUPERKIDS, JSON.stringify(inventarioFisicoSuperkids));
+            localStorage.setItem(CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL, new Date().toISOString());
+            renderizarInventarioFisicoSuperkids();
+            await sincronizarInventarioFisicoSuperkidsNube(true);
+            alert('✅ Respaldo recuperado. Verifica las referencias y unidades antes de continuar el conteo.');
+        };
+
+        function actualizarEstadoSincronizacionFisicoSuperkids(texto, color) {
+            const estado = document.getElementById('fisico-superkids-sync-estado');
+            if (estado) { estado.textContent = texto || ''; estado.style.color = color || '#667085'; }
+        }
+
+        function programarSincronizacionInventarioFisicoSuperkids() {
+            if (!esSuperkidsInventarioFisico()) return;
+            clearTimeout(temporizadorSincronizacionFisicoSuperkids);
+            actualizarEstadoSincronizacionFisicoSuperkids(navigator.onLine ? 'Cambios pendientes de sincronizar…' : 'Sin internet · guardado en este equipo', navigator.onLine ? '#9a6700' : '#b42318');
+            temporizadorSincronizacionFisicoSuperkids = setTimeout(function(){ sincronizarInventarioFisicoSuperkidsNube(true); }, 700);
+        }
+
+        window.sincronizarInventarioFisicoSuperkidsNube = async function(forzarSubida) {
+            if (!esSuperkidsInventarioFisico() || guardandoFisicoSuperkidsNube) return;
+            const sesionFisico = generacionFisicoSuperkids;
+            if (!navigator.onLine) { actualizarEstadoSincronizacionFisicoSuperkids('Sin internet · se sincronizará cuando vuelva la conexión', '#b42318'); return; }
+            guardandoFisicoSuperkidsNube = true;
+            actualizarEstadoSincronizacionFisicoSuperkids('⏳ Sincronizando con la nube…', '#2563eb');
+            try {
+                const f = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+                if (!esSuperkidsInventarioFisico()) return;
+                const refNube = f.doc(db, 'inventarios_fisicos', DOCUMENTO_FISICO_SUPERKIDS_NUBE);
+                const snap = await f.getDoc(refNube);
+                if (!esSuperkidsInventarioFisico() || sesionFisico !== generacionFisicoSuperkids) return;
+                const fechaLocalTexto = localStorage.getItem(CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL) || '';
+                const fechaLocal = new Date(fechaLocalTexto || 0).getTime() || 0;
+                const datosNube = snap.exists() ? (snap.data() || {}) : {};
+                const fechaNube = new Date(datosNube.actualizadoEn || 0).getTime() || 0;
+                const resumenLocal = resumenDatosFisicoSuperkids(inventarioFisicoSuperkids);
+                const resumenNube = resumenDatosFisicoSuperkids(datosNube.datos);
+                const respaldoDisponible = mejorRespaldoInventarioFisicoSuperkids();
+                // Nunca permitir que un conjunto vacío sustituya información real.
+                if (resumenLocal.unidades === 0 && resumenNube.unidades > 0) {
+                    inventarioFisicoSuperkids = prepararInventarioFisicoSuperkidsParaNube(datosNube.datos);
+                    localStorage.setItem(CLAVE_INVENTARIO_FISICO_SUPERKIDS, JSON.stringify(inventarioFisicoSuperkids));
+                    localStorage.setItem(CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL, datosNube.actualizadoEn || new Date().toISOString());
+                    renderizarInventarioFisicoSuperkids();
+                    actualizarEstadoSincronizacionFisicoSuperkids('☁️ Inventario recuperado desde la nube', '#168653');
+                    return;
+                }
+                if (resumenLocal.unidades === 0 && resumenNube.unidades === 0 && respaldoDisponible) {
+                    actualizarEstadoSincronizacionFisicoSuperkids('⚠️ Hay un respaldo disponible. Pulsa Recuperar respaldo; el inventario vacío no se subió.', '#b42318');
+                    return;
+                }
+                if (!forzarSubida && snap.exists() && fechaNube > fechaLocal) {
+                    if (resumenNube.unidades === 0 && resumenLocal.unidades > 0) {
+                        actualizarEstadoSincronizacionFisicoSuperkids('⚠️ Se bloqueó una actualización vacía de la nube. Tu conteo local está protegido.', '#b42318');
+                        return;
+                    }
+                    if (Object.keys(inventarioFisicoSuperkids || {}).length) respaldarInventarioFisicoSuperkids('Antes de recibir sincronización de la nube');
+                    inventarioFisicoSuperkids = datosNube.datos && typeof datosNube.datos === 'object' ? datosNube.datos : {};
+                    localStorage.setItem(CLAVE_INVENTARIO_FISICO_SUPERKIDS, JSON.stringify(inventarioFisicoSuperkids));
+                    localStorage.setItem(CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL, datosNube.actualizadoEn || new Date().toISOString());
+                    renderizarInventarioFisicoSuperkids();
+                    actualizarEstadoSincronizacionFisicoSuperkids('☁️ Sincronizado desde otro dispositivo', '#168653');
+                } else {
+                    const ahora = new Date().toISOString();
+                    const datosSegurosNube = prepararInventarioFisicoSuperkidsParaNube(inventarioFisicoSuperkids);
+                    await f.setDoc(refNube, { datos:datosSegurosNube, actualizadoEn:ahora, actualizadoPor:(window.usuarioActual && window.usuarioActual.nombre)||'Superkids', version:2, propietarioUid:UID_SUPERKIDS });
+                    if (!esSuperkidsInventarioFisico() || sesionFisico !== generacionFisicoSuperkids) return;
+                    // Guardar también la forma corregida en este equipo para que
+                    // el error no reaparezca en la próxima sincronización.
+                    inventarioFisicoSuperkids = datosSegurosNube;
+                    localStorage.setItem(CLAVE_INVENTARIO_FISICO_SUPERKIDS, JSON.stringify(inventarioFisicoSuperkids));
+                    localStorage.setItem(CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL, ahora);
+                    renderizarInventarioFisicoSuperkids();
+                    actualizarEstadoSincronizacionFisicoSuperkids('☁️ Guardado y sincronizado', '#168653');
+                }
+            } catch(error) {
+                console.error('Sincronización inventario fisico-superkids:', error);
+                actualizarEstadoSincronizacionFisicoSuperkids('⚠️ Guardado localmente; no se pudo sincronizar: '+(error.message || error), '#b42318');
+            } finally { guardandoFisicoSuperkidsNube = false; }
+        };
+
+        async function escucharInventarioFisicoSuperkidsNube() {
+            if (!esSuperkidsInventarioFisico() || cancelarEscuchaFisicoSuperkidsNube) return;
+            const sesionEscucha = generacionFisicoSuperkids;
+            try {
+                const f = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+                const refNube = f.doc(db, 'inventarios_fisicos', DOCUMENTO_FISICO_SUPERKIDS_NUBE);
+                if (!esSuperkidsInventarioFisico() || sesionEscucha !== generacionFisicoSuperkids) return;
+                cancelarEscuchaFisicoSuperkidsNube = f.onSnapshot(refNube, function(snap) {
+                    if (!esSuperkidsInventarioFisico() || sesionEscucha !== generacionFisicoSuperkids || !snap.exists() || guardandoFisicoSuperkidsNube) return;
+                    const nube = snap.data() || {};
+                    const fechaNube = new Date(nube.actualizadoEn || 0).getTime() || 0;
+                    const fechaLocal = new Date(localStorage.getItem(CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL) || 0).getTime() || 0;
+                    if (fechaNube <= fechaLocal) return;
+                    if (Object.keys(inventarioFisicoSuperkids || {}).length) respaldarInventarioFisicoSuperkids('Antes de actualización recibida del celular/PC');
+                    inventarioFisicoSuperkids = nube.datos && typeof nube.datos === 'object' ? nube.datos : {};
+                    localStorage.setItem(CLAVE_INVENTARIO_FISICO_SUPERKIDS, JSON.stringify(inventarioFisicoSuperkids));
+                    localStorage.setItem(CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL, nube.actualizadoEn || new Date().toISOString());
+                    renderizarInventarioFisicoSuperkids();
+                    actualizarEstadoSincronizacionFisicoSuperkids('☁️ Actualizado desde otro dispositivo', '#168653');
+                }, function(error){ actualizarEstadoSincronizacionFisicoSuperkids('⚠️ No se pudo escuchar la nube: '+error.message, '#b42318'); });
+            } catch(error) { actualizarEstadoSincronizacionFisicoSuperkids('⚠️ Sin conexión con la nube', '#b42318'); }
+        }
+
+        window.addEventListener('online', function(){ if (esSuperkidsInventarioFisico()) sincronizarInventarioFisicoSuperkidsNube(false); });
+
+        function productosParaFisicoSuperkids() {
+            return (Array.isArray(window.productosDB) && window.productosDB.length ? window.productosDB : (productosDB || []));
+        }
+
+        function buscarProductoFisicoSuperkids(codigo) {
+            const ref = _ipNormalizar(codigo);
+            return productosParaFisicoSuperkids().find(p => _ipNormalizar(p.codigo || p.ref) === ref) || null;
+        }
+
+        let consultaStockFisicoSuperkidsEnCurso = null;
+        let referenciaConsultaStockFisicoSuperkids = '';
+
+        async function buscarProductoFisicoSuperkidsEnStockOficial(codigo) {
+            const ref = _ipNormalizar(codigo);
+            if (!ref) return null;
+            const local = buscarProductoFisicoSuperkids(ref);
+            if (local) return local;
+            if (consultaStockFisicoSuperkidsEnCurso && referenciaConsultaStockFisicoSuperkids === ref) return consultaStockFisicoSuperkidsEnCurso;
+            referenciaConsultaStockFisicoSuperkids = ref;
+            consultaStockFisicoSuperkidsEnCurso = (async function() {
+                try {
+                    const snap = await getDocs(collection(db, 'productos'));
+                    const completos = snap.docs.map(d => { const datos=d.data(); return Object.assign({},datos,{id:datos.id||d.id,_firebaseId:d.id}); });
+                    if (completos.length) {
+                        productosDB = completos;
+                        window.productosDB = completos;
+                        localStorage.setItem('productosV36', JSON.stringify(completos));
+                        const encontradoFirebase = buscarProductoFisicoSuperkids(ref);
+                        if (encontradoFirebase) return encontradoFirebase;
+                    }
+                } catch(e) { console.warn('Consulta de stock en Firebase:', e.message); }
+                try {
+                    const respuesta = await fetch('https://superkids-pagos-api.superkids-babys.workers.dev/catalogo-publico?t='+Date.now(), { cache:'no-store' });
+                    if (!respuesta.ok) throw new Error('Respuesta '+respuesta.status);
+                    const datos = await respuesta.json();
+                    const catalogo = Array.isArray(datos.productos) ? datos.productos : [];
+                    if (catalogo.length) {
+                        const mapa = new Map(productosParaFisicoSuperkids().map(p => [String(p.id || p.codigo || p.ref), p]));
+                        catalogo.forEach(p => mapa.set(String(p.id || p.codigo || p.ref), p));
+                        productosDB = Array.from(mapa.values());
+                        window.productosDB = productosDB;
+                        localStorage.setItem('productosV36', JSON.stringify(productosDB));
+                    }
+                    const encontradoPublico = buscarProductoFisicoSuperkids(ref);
+                    if (encontradoPublico) return encontradoPublico;
+                } catch(e) {
+                    console.warn('Consulta del catálogo público:', e.message);
+                }
+                try {
+                    const respuestaHtml = await fetch('/index.html?t='+Date.now(), { cache:'no-store' });
+                    if (!respuestaHtml.ok) throw new Error('Respuesta '+respuestaHtml.status);
+                    const html = await respuestaHtml.text();
+                    const coincidencia = html.match(/window\.productosQ\s*=\s*(\[[\s\S]*?\]);\s*window\.pedidosQ/);
+                    const quemados = coincidencia ? JSON.parse(coincidencia[1]) : [];
+                    if (quemados.length) {
+                        const mapa = new Map(productosParaFisicoSuperkids().map(p => [String(p.id || p.codigo || p.ref), p]));
+                        quemados.forEach(p => mapa.set(String(p.id || p.codigo || p.ref), p));
+                        productosDB = Array.from(mapa.values());
+                        window.productosDB = productosDB;
+                        localStorage.setItem('productosV36', JSON.stringify(productosDB));
+                    }
+                    return buscarProductoFisicoSuperkids(ref);
+                } catch(e) {
+                    console.warn('Consulta del catálogo publicado:', e.message);
+                    return null;
+                }
+            })();
+            try { return await consultaStockFisicoSuperkidsEnCurso; }
+            finally { consultaStockFisicoSuperkidsEnCurso = null; referenciaConsultaStockFisicoSuperkids = ''; }
+        }
+
+        window.abrirInventarioFisicoSuperkids = function() {
+            if (!esSuperkidsInventarioFisico()) return alert('Este inventario es exclusivo de Superkids.');
+            cargarDatosInventarioFisicoSuperkids();
+            let modal = document.getElementById('modal-inventario-fisico-superkids');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'modal-inventario-fisico-superkids';
+                modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:100020;background:rgba(20,12,5,.68);padding:14px;box-sizing:border-box;overflow:auto;font-family:Nunito,sans-serif;';
+                modal.innerHTML = '<div style="max-width:1280px;margin:2vh auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 70px #0006;">'
+                    + '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;"><div><h2 style="margin:0;color:#c2410c;">📦 Inventario físico</h2><p style="margin:5px 0;color:#667085;font-size:.84em;">Conteo de Superkids, separado del de Yohana. Se guarda en su propio inventario y no cambia el stock del catálogo.</p></div><button onclick="cerrarInventarioFisicoSuperkids()" style="border:0;background:#f2f4f7;border-radius:50%;width:36px;height:36px;font-size:1.1em;font-weight:900;cursor:pointer;">✕</button></div>'
+                    + '<div style="margin-top:14px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:13px;padding:13px;"><div style="display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(130px,.5fr) minmax(100px,.35fr) auto;gap:9px;align-items:end;">'
+                    + '<label style="font-size:.78em;font-weight:900;color:#9a3412;">Escanear referencia<input id="fisico-superkids-codigo" autocomplete="off" inputmode="numeric" placeholder="Escanea o escribe el código" oninput="buscarReferenciaFisicoSuperkids()" onkeydown="manejarScannerFisicoSuperkids(event)" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px;border:2px solid #fb923c;border-radius:9px;font-size:1.05em;font-weight:900;"></label>'
+                    + '<label style="font-size:.78em;font-weight:900;color:#9a3412;">Talla<select id="fisico-superkids-talla" style="display:block;width:100%;margin-top:5px;padding:12px;border:1.5px solid #fdba74;border-radius:9px;background:white;font-weight:900;"></select></label>'
+                    + '<label style="font-size:.78em;font-weight:900;color:#9a3412;">Cantidad<input id="fisico-superkids-cantidad" type="number" min="1" value="1" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px;border:1.5px solid #fdba74;border-radius:9px;font-weight:900;"></label>'
+                    + '<button onclick="agregarAlInventarioFisicoSuperkids()" style="border:0;background:#ea580c;color:white;border-radius:9px;padding:13px 16px;font-weight:950;cursor:pointer;white-space:nowrap;">+ Agregar conteo</button></div>'
+                    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"><button id="btn-camara-fisico-superkids" onclick="iniciarLectorCamaraFisicoSuperkids()" style="border:1.5px solid #fb923c;background:white;color:#c2410c;border-radius:9px;padding:9px 13px;font-weight:950;cursor:pointer;">📷 Escanear con cámara del celular</button><button id="btn-detener-camara-fisico-superkids" onclick="detenerLectorCamaraFisicoSuperkids()" style="display:none;border:0;background:#475467;color:white;border-radius:9px;padding:9px 13px;font-weight:900;cursor:pointer;">Detener cámara</button></div>'
+                    + '<div id="fisico-superkids-camara-box" style="display:none;margin-top:10px;background:#111;border-radius:12px;padding:8px;text-align:center;"><video id="fisico-superkids-video" autoplay playsinline muted style="width:100%;max-height:320px;object-fit:cover;border-radius:8px;"></video><div id="fisico-superkids-camara-estado" style="color:white;font-size:.82em;font-weight:900;padding:7px;">Apunta al código de barras</div></div>'
+                    + '<div id="fisico-superkids-producto" style="margin-top:10px;min-height:42px;color:#667085;font-size:.84em;font-weight:800;">Conecta el lector y escanea una referencia.</div></div>'
+                    + '<div id="fisico-superkids-resumen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:13px 0;"></div>'
+                    + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:#fffaf5;border:1.5px solid #fed7aa;border-radius:11px;"><input id="fisico-superkids-buscar-lista" type="search" placeholder="Buscar por referencia o nombre de la prenda..." oninput="filtrarListaInventarioFisicoSuperkids()" onkeydown="if(event.key===\'Enter\')abrirPrimeraCoincidenciaFisicoSuperkids(event)" style="flex:1;min-width:240px;padding:10px 12px;border:1.5px solid #fb923c;border-radius:9px;font-family:Nunito,sans-serif;font-weight:800;"><button type="button" onclick="limpiarBusquedaInventarioFisicoSuperkids()" style="border:1px solid #fdba74;background:white;color:#9a3412;border-radius:9px;padding:9px 12px;font-weight:900;cursor:pointer;">Limpiar</button><span id="fisico-superkids-busqueda-estado" style="font-size:.78em;color:#667085;font-weight:800;"></span></div>'
+                    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:7px;"><button onclick="mostrarComparacionFisicoSuperkids()" style="border:0;background:#7e22ce;color:white;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">🔎 Comparar con stock</button><button onclick="exportarInventarioFisicoSuperkidsExcel()" style="border:0;background:#168653;color:white;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">📊 Exportar Excel</button><button id="btn-importar-fisico-superkids" onclick="seleccionarExcelInventarioFisicoSuperkids()" style="border:0;background:#2563eb;color:white;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">📥 Importar Excel</button><input id="archivo-importar-fisico-superkids" type="file" accept=".xlsx,.xls" onchange="importarExcelInventarioFisicoSuperkids(event)" style="display:none;"><button onclick="sincronizarInventarioFisicoSuperkidsNube(false)" style="border:0;background:#0369a1;color:white;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">☁️ Sincronizar celular/PC</button><button onclick="recuperarRespaldoInventarioFisicoSuperkids()" style="border:1.5px solid #16a34a;background:#f0fdf4;color:#166534;border-radius:9px;padding:10px 14px;font-weight:950;cursor:pointer;">♻️ Recuperar respaldo</button><button onclick="reiniciarInventarioFisicoSuperkids()" style="border:1px solid #fda4af;background:white;color:#be123c;border-radius:9px;padding:10px 14px;font-weight:900;cursor:pointer;">Vaciar conteo</button></div><div id="fisico-superkids-sync-estado" style="min-height:18px;margin-bottom:8px;font-size:.76em;color:#667085;font-weight:900;">Comprobando sincronización…</div>'
+                    + '<div style="overflow:auto;border:1.5px solid #fed7aa;border-radius:11px;max-height:440px;"><table style="border-collapse:collapse;min-width:1900px;width:100%;font-size:.76em;"><thead id="fisico-superkids-thead" style="position:sticky;top:0;background:#ffedd5;color:#9a3412;z-index:2;"></thead><tbody id="fisico-superkids-tbody"></tbody></table></div>'
+                    + '<div id="fisico-superkids-comparacion" style="display:none;margin-top:16px;"></div></div>';
+                document.body.appendChild(modal);
+                document.getElementById('fisico-superkids-talla').innerHTML = TALLAS_FISICO_SUPERKIDS.map(t => '<option value="'+t+'">'+t+'</option>').join('');
+            }
+            modal.style.display = 'block';
+            document.getElementById('fisico-superkids-codigo').value = '';
+            document.getElementById('fisico-superkids-producto').textContent = 'Conecta el lector y escanea una referencia.';
+            renderizarInventarioFisicoSuperkids();
+            sincronizarInventarioFisicoSuperkidsNube(false).then(escucharInventarioFisicoSuperkidsNube);
+            setTimeout(() => document.getElementById('fisico-superkids-codigo').focus(), 50);
+        };
+
+        window.cerrarInventarioFisicoSuperkids = function() {
+            detenerLectorCamaraFisicoSuperkids();
+            const modal = document.getElementById('modal-inventario-fisico-superkids');
+            if (modal) modal.style.display = 'none';
+        };
+
+        let streamCamaraFisicoSuperkids = null;
+        let detectorCamaraFisicoSuperkids = null;
+        let lectorZxingFisicoSuperkids = null;
+        let cicloCamaraFisicoSuperkids = 0;
+
+        function cargarZxingFisicoSuperkids() {
+            if (window.ZXing) return Promise.resolve();
+            return new Promise(function(resolve,reject) {
+                const anterior=document.getElementById('script-zxing-fisico-superkids');
+                if(anterior){anterior.addEventListener('load',resolve,{once:true});anterior.addEventListener('error',reject,{once:true});return;}
+                const script=document.createElement('script'); script.id='script-zxing-fisico-superkids';
+                script.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+                script.onload=resolve; script.onerror=function(){reject(new Error('No se pudo cargar el lector de códigos.'));};
+                document.head.appendChild(script);
+            });
+        }
+
+        function aplicarCodigoCamaraFisicoSuperkids(codigo) {
+            const caja=document.getElementById('fisico-superkids-codigo'); if(!caja)return;
+            caja.value=String(codigo||'').trim(); buscarReferenciaFisicoSuperkids(); detenerLectorCamaraFisicoSuperkids();
+            const estado=document.getElementById('fisico-superkids-camara-estado'); if(estado)estado.textContent='Código leído: '+caja.value;
+            const selector=document.getElementById('fisico-superkids-talla'); if(selector)selector.focus();
+        }
+
+        window.iniciarLectorCamaraFisicoSuperkids = async function() {
+            const box=document.getElementById('fisico-superkids-camara-box'), estado=document.getElementById('fisico-superkids-camara-estado');
+            if(box)box.style.display='block'; if(estado)estado.textContent='Solicitando cámara trasera…';
+            document.getElementById('btn-camara-fisico-superkids').disabled=true;
+            document.getElementById('btn-detener-camara-fisico-superkids').style.display='inline-block';
+            try {
+                if ('BarcodeDetector' in window) {
+                    const formatos=await BarcodeDetector.getSupportedFormats();
+                    const preferidos=['code_128','code_39','ean_13','ean_8','upc_a','upc_e','itf'].filter(f=>formatos.includes(f));
+                    detectorCamaraFisicoSuperkids=new BarcodeDetector(preferidos.length?{formats:preferidos}:undefined);
+                    streamCamaraFisicoSuperkids=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+                    const video=document.getElementById('fisico-superkids-video'); video.srcObject=streamCamaraFisicoSuperkids; await video.play();
+                    if(estado)estado.textContent='Apunta la cámara al código de barras';
+                    const revisar=async function(){
+                        if(!streamCamaraFisicoSuperkids||!detectorCamaraFisicoSuperkids)return;
+                        try{const codigos=await detectorCamaraFisicoSuperkids.detect(video);if(codigos&&codigos[0]&&codigos[0].rawValue){aplicarCodigoCamaraFisicoSuperkids(codigos[0].rawValue);return;}}catch(e){}
+                        cicloCamaraFisicoSuperkids=requestAnimationFrame(revisar);
+                    }; revisar();
+                } else {
+                    if(estado)estado.textContent='Preparando lector compatible…';
+                    await cargarZxingFisicoSuperkids();
+                    lectorZxingFisicoSuperkids=new ZXing.BrowserMultiFormatReader();
+                    if(estado)estado.textContent='Apunta la cámara al código de barras';
+                    await lectorZxingFisicoSuperkids.decodeFromVideoDevice(undefined,'fisico-superkids-video',function(resultado,error){if(resultado&&resultado.getText)aplicarCodigoCamaraFisicoSuperkids(resultado.getText());});
+                }
+            } catch(error) {
+                detenerLectorCamaraFisicoSuperkids();
+                if(box)box.style.display='block';
+                if(estado){estado.style.color='#fecaca';estado.textContent='No se pudo usar la cámara: '+(error.message||error)+'. Abre la páanterior publicada en GitHub y permite el acceso a la cámara.';}
+            }
+        };
+
+        window.detenerLectorCamaraFisicoSuperkids = function() {
+            if(cicloCamaraFisicoSuperkids)cancelAnimationFrame(cicloCamaraFisicoSuperkids); cicloCamaraFisicoSuperkids=0;
+            if(streamCamaraFisicoSuperkids){streamCamaraFisicoSuperkids.getTracks().forEach(t=>t.stop());streamCamaraFisicoSuperkids=null;}
+            if(lectorZxingFisicoSuperkids){try{lectorZxingFisicoSuperkids.reset();}catch(e){}lectorZxingFisicoSuperkids=null;}
+            detectorCamaraFisicoSuperkids=null;
+            const video=document.getElementById('fisico-superkids-video'); if(video)video.srcObject=null;
+            const btn=document.getElementById('btn-camara-fisico-superkids'); if(btn)btn.disabled=false;
+            const detener=document.getElementById('btn-detener-camara-fisico-superkids'); if(detener)detener.style.display='none';
+            const box=document.getElementById('fisico-superkids-camara-box'); if(box)box.style.display='none';
+        };
+
+        function mostrarProductoEncontradoFisicoSuperkids(producto, salida) {
+            const tallas = (producto.tallasObj || []).map(t => normalizarTallaFisicoSuperkids(t.nombre || t.talla)).filter(Boolean).sort((a,b) => indiceTallaFisicoSuperkids(a)-indiceTallaFisicoSuperkids(b));
+            if (tallas.length) document.getElementById('fisico-superkids-talla').value = tallas[0];
+            seleccionarTallaCodigoFisicoSuperkids();
+            salida.innerHTML = '<b style="color:#9a3412;">'+escapeHtml(producto.nombre || 'Sin nombre')+'</b> · Ref. '+escapeHtml(producto.codigo || producto.ref || '')+'<br><span style="color:#667085;">Tallas en stock: '+escapeHtml(tallas.join(', ') || 'sin tallas')+'</span>';
+        }
+
+        window.buscarReferenciaFisicoSuperkids = function() {
+            const caja = document.getElementById('fisico-superkids-codigo');
+            const salida = document.getElementById('fisico-superkids-producto');
+            if (!caja || !salida) return;
+            caja.value = caja.value.replace(/[\r\n\t]/g, '').trim();
+            const lectura = leerCodigoInternoTalla(caja.value);
+            if (lectura.error) { salida.textContent='Código por talla incompleto. Termina de escanear.'; return; }
+            const refBuscada = lectura.ref;
+            seleccionarTallaCodigoFisicoSuperkids();
+            const producto = buscarProductoFisicoSuperkids(refBuscada);
+            if (!caja.value) { salida.textContent = 'Conecta el lector y escanea una referencia.'; return; }
+            if (producto) { mostrarProductoEncontradoFisicoSuperkids(producto, salida); return; }
+            salida.innerHTML = '<span style="color:#2563eb;">Buscando la referencia '+escapeHtml(refBuscada)+' en el stock oficial actualizado…</span>';
+            buscarProductoFisicoSuperkidsEnStockOficial(refBuscada).then(function(encontrado) {
+                const cajaActual = document.getElementById('fisico-superkids-codigo');
+                const salidaActual = document.getElementById('fisico-superkids-producto');
+                if (!cajaActual || !salidaActual || leerCodigoInternoTalla(cajaActual.value).ref !== refBuscada) return;
+                if (encontrado) { mostrarProductoEncontradoFisicoSuperkids(encontrado, salidaActual); return; }
+                salidaActual.innerHTML = '<span style="color:#b42318;">No encontramos esa referencia en el stock oficial actualizado.</span> Puedes conservarla como referencia externa seleccionando una talla y agregándola.';
+            });
+        };
+
+        window.manejarScannerFisicoSuperkids = function(event) {
+            if (event.key !== 'Enter' && event.key !== 'Tab') return;
+            event.preventDefault();
+            buscarReferenciaFisicoSuperkids();
+            const selector = document.getElementById('fisico-superkids-talla');
+            if (selector) selector.focus();
+        };
+
+        window.agregarAlInventarioFisicoSuperkids = function() {
+            const lectura = leerCodigoInternoTalla((document.getElementById('fisico-superkids-codigo') || {}).value);
+            if (lectura.error) return alert('Código por talla incompleto o inválido. Escanea nuevamente.');
+            const codigo = lectura.ref;
+            const talla = lectura.talla || normalizarTallaFisicoSuperkids((document.getElementById('fisico-superkids-talla') || {}).value);
+            const cantidad = Math.max(1, parseInt((document.getElementById('fisico-superkids-cantidad') || {}).value, 10) || 1);
+            if (!codigo) return alert('Escanea o escribe una referencia.');
+            const producto = buscarProductoFisicoSuperkids(codigo);
+            if (!inventarioFisicoSuperkids[codigo]) inventarioFisicoSuperkids[codigo] = { ref:codigo, nombre:producto ? (producto.nombre || '') : 'Referencia no encontrada en stock', tallas:{}, actualizadoEn:'' };
+            inventarioFisicoSuperkids[codigo].nombre = producto ? (producto.nombre || inventarioFisicoSuperkids[codigo].nombre) : inventarioFisicoSuperkids[codigo].nombre;
+            inventarioFisicoSuperkids[codigo].tallas[talla] = Math.max(0, parseInt(inventarioFisicoSuperkids[codigo].tallas[talla], 10) || 0) + cantidad;
+            inventarioFisicoSuperkids[codigo].actualizadoEn = new Date().toISOString();
+            guardarDatosInventarioFisicoSuperkids();
+            renderizarInventarioFisicoSuperkids();
+            const salida = document.getElementById('fisico-superkids-producto');
+            if (salida) salida.innerHTML = '<span style="color:#187548;">✓ Agregado: '+escapeHtml(codigo)+' · '+escapeHtml(talla)+' · +'+cantidad+'</span>';
+            document.getElementById('fisico-superkids-codigo').value = '';
+            document.getElementById('fisico-superkids-cantidad').value = '1';
+            document.getElementById('fisico-superkids-codigo').focus();
+        };
+
+        window.ajustarCantidadFisicoSuperkids = function(refCodificada, talla, cambio) {
+            const ref = decodeURIComponent(refCodificada);
+            const registro = inventarioFisicoSuperkids[ref]; if (!registro) return;
+            const nueva = Math.max(0, (parseInt(registro.tallas[talla], 10) || 0) + cambio);
+            if (nueva) registro.tallas[talla] = nueva; else delete registro.tallas[talla];
+            if (!Object.keys(registro.tallas).length) delete inventarioFisicoSuperkids[ref];
+            guardarDatosInventarioFisicoSuperkids(); renderizarInventarioFisicoSuperkids();
+        };
+
+        window.editarReferenciaFisicoSuperkids = function(refCodificada) {
+            const ref=decodeURIComponent(refCodificada), registro=inventarioFisicoSuperkids[ref]; if(!registro)return;
+            let modal=document.getElementById('modal-editar-referencia-fisico-superkids');
+            if(!modal){
+                modal=document.createElement('div');modal.id='modal-editar-referencia-fisico-superkids';modal.style.cssText='display:none;position:fixed;inset:0;z-index:100025;background:rgba(0,0,0,.58);padding:16px;overflow:auto;box-sizing:border-box;font-family:Nunito,sans-serif;';
+                modal.innerHTML='<div style="max-width:690px;margin:5vh auto;background:white;border-radius:16px;padding:20px;"><div style="display:flex;justify-content:space-between;gap:10px;"><div><h3 id="editar-fisico-superkids-titulo" style="margin:0;color:#c2410c;">Editar referencia</h3><p id="editar-fisico-superkids-nombre" style="margin:4px 0;color:#667085;font-size:.84em;"></p></div><button onclick="cerrarEditarReferenciaFisicoSuperkids()" style="border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-weight:900;">✕</button></div><input type="hidden" id="editar-fisico-superkids-ref"><div id="editar-fisico-superkids-tallas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:15px;"></div><div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap;"><button onclick="guardarEdicionReferenciaFisicoSuperkids()" style="flex:1;min-width:170px;border:0;background:#168653;color:white;border-radius:9px;padding:11px;font-weight:950;">Guardar cambios</button><button id="btn-imprimir-etiquetas-fisico-superkids" onclick="imprimirEtiquetasReferenciaFisicoSuperkids()" style="flex:1;min-width:170px;border:0;background:#2563eb;color:white;border-radius:9px;padding:11px;font-weight:950;">🖨️ Imprimir etiquetas</button><button onclick="cerrarEditarReferenciaFisicoSuperkids()" style="flex:1;min-width:140px;border:1px solid #cbd5e1;background:white;color:#475467;border-radius:9px;padding:11px;font-weight:900;">Cancelar</button></div><p style="margin:8px 0 0;color:#667085;font-size:.72em;text-align:center;">Formato DYMO 89 × 28 mm · una etiqueta por unidad</p></div>';
+                document.body.appendChild(modal);
+            }
+            document.getElementById('editar-fisico-superkids-ref').value=ref;
+            document.getElementById('editar-fisico-superkids-titulo').textContent='Editar referencia '+ref;
+            document.getElementById('editar-fisico-superkids-nombre').textContent=registro.nombre||'';
+            document.getElementById('editar-fisico-superkids-tallas').innerHTML=TALLAS_FISICO_SUPERKIDS.map(t=>'<label style="font-size:.76em;font-weight:900;color:#9a3412;">'+t+'<input class="editar-fisico-superkids-cantidad" data-talla="'+t+'" type="number" min="0" value="'+(parseInt((registro.tallas||{})[t],10)||0)+'" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #fdba74;border-radius:8px;text-align:center;font-weight:900;"></label>').join('');
+            modal.style.display='block';
+        };
+
+        window.cerrarEditarReferenciaFisicoSuperkids=function(){const m=document.getElementById('modal-editar-referencia-fisico-superkids');if(m)m.style.display='none';};
+
+        window.guardarEdicionReferenciaFisicoSuperkids=function(){
+            const ref=document.getElementById('editar-fisico-superkids-ref').value,registro=inventarioFisicoSuperkids[ref];if(!registro)return;
+            const tallas={};document.querySelectorAll('#editar-fisico-superkids-tallas .editar-fisico-superkids-cantidad').forEach(inp=>{const n=Math.max(0,parseInt(inp.value,10)||0);if(n)tallas[inp.dataset.talla]=n;});
+            registro.tallas=tallas;registro.actualizadoEn=new Date().toISOString();
+            if(!Object.keys(tallas).length)delete inventarioFisicoSuperkids[ref];
+            guardarDatosInventarioFisicoSuperkids();cerrarEditarReferenciaFisicoSuperkids();renderizarInventarioFisicoSuperkids();
+        };
+
+        function cargarCodigoBarrasFisicoSuperkids() {
+            if (window.JsBarcode) return Promise.resolve(window.JsBarcode);
+            return new Promise(function(resolve, reject) {
+                const anterior = document.getElementById('script-jsbarcode-fisico-superkids');
+                if (anterior) {
+                    anterior.addEventListener('load', function(){ resolve(window.JsBarcode); }, {once:true});
+                    anterior.addEventListener('error', function(){ reject(new Error('No se pudo cargar el generador de códigos.')); }, {once:true});
+                    return;
+                }
+                const script = document.createElement('script');
+                script.id = 'script-jsbarcode-fisico-superkids';
+                script.src = 'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js';
+                script.onload = function(){ resolve(window.JsBarcode); };
+                script.onerror = function(){ reject(new Error('No se pudo cargar el generador de códigos. Revisa la conexión.')); };
+                document.head.appendChild(script);
+            });
+        }
+
+        function codigoInternoTalla(ref, talla) {
+            const r = _ipNormalizar(ref), t = normalizarTallaFisicoSuperkids(talla);
+            if (!r || !t) throw new Error('La etiqueta necesita referencia y talla.');
+            return 'SK1:'+encodeURIComponent(r)+':'+encodeURIComponent(t)+':';
+        }
+        function leerCodigoInternoTalla(valor) {
+            const raw = String(valor || '').replace(/[\r\n\t]/g,'').trim();
+            if (!raw.startsWith('SK1:')) return {ref:_ipNormalizar(raw),talla:null};
+            const partes = raw.split(':');
+            if (partes.length !== 4 || partes[3] !== '') return {ref:'',talla:null,error:true};
+            try { const ref=_ipNormalizar(decodeURIComponent(partes[1])),talla=normalizarTallaFisicoSuperkids(decodeURIComponent(partes[2]));if(!ref||!talla)throw new Error('Código incompleto');return {ref,talla}; }
+            catch(e){return {ref:'',talla:null,error:true}}
+        }
+        function seleccionarTallaCodigoFisicoSuperkids() {
+            const lectura=leerCodigoInternoTalla((document.getElementById('fisico-superkids-codigo')||{}).value),selector=document.getElementById('fisico-superkids-talla');
+            if(lectura.talla&&selector)selector.value=lectura.talla;
+        }
+
+        function svgCodigoBarrasFisicoSuperkids(valor) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            window.JsBarcode(svg, String(valor), { format:'CODE128', width:2, height:42, displayValue:false, margin:0, background:'#ffffff', lineColor:'#000000' });
+            return new XMLSerializer().serializeToString(svg);
+        }
+
+        function puedeImprimirEtiquetasEntrada() {
+            const u = window.usuarioActual;
+            if (!u) return false;
+            const uid = u.uid;
+            const nombre = String(u.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+            return uid === UID_YOHANA || uid === UID_ANGELA || u.rol === 'admin' || nombre === 'yohana' || nombre === 'angela';
+        }
+
+        function actualizarPermisoEtiquetasEntrada() {
+            const permitido = puedeImprimirEtiquetasEntrada();
+            const boton = document.getElementById('btn-imprimir-etiquetas-entrada');
+            const ayuda = document.getElementById('ayuda-etiquetas-entrada');
+            if (boton) boton.style.display = permitido ? 'block' : 'none';
+            if (ayuda) ayuda.style.display = permitido ? 'block' : 'none';
+        }
+
+        window.imprimirEtiquetasEntradaInventarioFisicoSuperkids = async function() {
+            if (!puedeImprimirEtiquetasEntrada()) return alert('Esta opción está disponible únicamente para Superkids y Ángela.');
+            const ref = _ipNormalizar((document.getElementById('inv-ref') || {}).value);
+            if (!ref) return alert('Escribe primero la referencia de la prenda.');
+            const tallas = obtenerTallasInventarioFormulario();
+            const etiquetas = [];
+            tallas.forEach(function(item) {
+                const cantidad = Math.max(0, parseInt(item.cantidad, 10) || 0);
+                for (let i = 0; i < cantidad; i++) etiquetas.push({ ref:ref, talla:normalizarTallaFisicoSuperkids(item.talla) });
+            });
+            if (!etiquetas.length) return alert('Escribe al menos una talla con cantidad para preparar las etiquetas.');
+            if (etiquetas.length > 500) return alert('El máximo por impresión es de 500 etiquetas. Divide el trabajo en varios grupos.');
+            const tipo = buscarProductoCatalogoPorReferencia(ref) ? 'reposición' : 'nueva colección';
+            if (!confirm('Se prepararán '+etiquetas.length+' etiquetas para la referencia '+ref+' ('+tipo+').\n\nSaldrá una etiqueta por cada unidad y talla. ¿Continuar?')) return;
+            const ventana = window.open('', '_blank', 'width=960,height=720');
+            if (!ventana) return alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para superkidsbabys.com.');
+            ventana.document.write('<!doctype html><title>Preparando etiquetas...</title><body style="font-family:Arial;text-align:center;padding:40px;">Preparando '+etiquetas.length+' etiquetas DYMO…</body>');
+            ventana.document.close();
+            const boton = document.getElementById('btn-imprimir-etiquetas-entrada');
+            if (boton) { boton.disabled=true; boton.textContent='⏳ Preparando...'; }
+            try {
+                await cargarCodigoBarrasFisicoSuperkids();
+                const paanteriors = etiquetas.map(function(etiqueta) {
+                    return '<section class="etiqueta"><div class="codigo">'+svgCodigoBarrasFisicoSuperkids(codigoInternoTalla(etiqueta.ref,etiqueta.talla))+'</div><div class="referencia">'+escapeHtml(etiqueta.ref)+'</div><div class="talla">'+escapeHtml(etiqueta.talla)+'</div></section>';
+                }).join('');
+                ventana.document.open();
+                ventana.document.write('<!doctype html><html><head><meta charset="UTF-8"><title>Etiquetas '+escapeHtml(ref)+'</title><style>@page{size:89mm 28mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white;font-family:Arial,sans-serif}.etiqueta{width:89mm;height:28mm;margin:0;padding:1.5mm 5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;page-break-after:always;break-after:page}.etiqueta:last-child{page-break-after:auto;break-after:auto}.codigo{width:76mm;height:10.5mm;display:flex;align-items:center;justify-content:center}.codigo svg{width:100%;height:100%;display:block}.referencia{font-size:13pt;font-weight:800;line-height:1.05;margin-top:.4mm;letter-spacing:.6mm}.talla{font-size:18pt;font-weight:900;line-height:1.05;margin-top:.8mm}</style></head><body>'+paanteriors+'<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},250)});window.addEventListener("afterprint",function(){window.close()});<\/script></body></html>');
+                ventana.document.close();
+            } catch(error) {
+                try { ventana.close(); } catch(e) {}
+                console.error('Error preparando etiquetas de entrada:', error);
+                alert('No se pudieron preparar las etiquetas: '+(error.message || error));
+            } finally {
+                if (boton) { boton.disabled=false; boton.textContent='🖨️ Imprimir etiquetas'; }
+            }
+        };
+
+        window.imprimirEtiquetasReferenciaFisicoSuperkids = async function() {
+            const ref = _ipNormalizar((document.getElementById('editar-fisico-superkids-ref') || {}).value);
+            if (!ref) return alert('No encontré la referencia para imprimir.');
+            const etiquetas = [];
+            document.querySelectorAll('#editar-fisico-superkids-tallas .editar-fisico-superkids-cantidad').forEach(function(input) {
+                const cantidad = Math.max(0, parseInt(input.value, 10) || 0);
+                for (let i = 0; i < cantidad; i++) etiquetas.push({ ref:ref, talla:normalizarTallaFisicoSuperkids(input.dataset.talla) });
+            });
+            if (!etiquetas.length) return alert('Indica al menos una unidad para imprimir etiquetas.');
+            if (etiquetas.length > 500) return alert('El máximo por impresión es de 500 etiquetas. Divide el trabajo en varios grupos.');
+            if (!confirm('Se prepararán '+etiquetas.length+' etiquetas para la referencia '+ref+'.\n\nCada etiqueta llevará el código de barras, la referencia y la talla. ¿Continuar?')) return;
+
+            const ventana = window.open('', '_blank', 'width=960,height=720');
+            if (!ventana) return alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para superkidsbabys.com.');
+            ventana.document.write('<!doctype html><title>Preparando etiquetas...</title><body style="font-family:Arial;text-align:center;padding:40px;">Preparando '+etiquetas.length+' etiquetas DYMO…</body>');
+            ventana.document.close();
+            const boton = document.getElementById('btn-imprimir-etiquetas-fisico-superkids');
+            if (boton) { boton.disabled=true; boton.textContent='⏳ Preparando...'; }
+            try {
+                await cargarCodigoBarrasFisicoSuperkids();
+                const paanteriors = etiquetas.map(function(etiqueta) {
+                    return '<section class="etiqueta"><div class="codigo">'+svgCodigoBarrasFisicoSuperkids(codigoInternoTalla(etiqueta.ref,etiqueta.talla))+'</div><div class="referencia">'+escapeHtml(etiqueta.ref)+'</div><div class="talla">'+escapeHtml(etiqueta.talla)+'</div></section>';
+                }).join('');
+                ventana.document.open();
+                ventana.document.write('<!doctype html><html><head><meta charset="UTF-8"><title>Etiquetas '+escapeHtml(ref)+'</title><style>@page{size:89mm 28mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white;font-family:Arial,sans-serif}.etiqueta{width:89mm;height:28mm;margin:0;padding:1.5mm 5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;page-break-after:always;break-after:page}.etiqueta:last-child{page-break-after:auto;break-after:auto}.codigo{width:76mm;height:10.5mm;display:flex;align-items:center;justify-content:center}.codigo svg{width:100%;height:100%;display:block}.referencia{font-size:13pt;font-weight:800;line-height:1.05;margin-top:.4mm;letter-spacing:.6mm}.talla{font-size:18pt;font-weight:900;line-height:1.05;margin-top:.8mm}</style></head><body>'+paanteriors+'<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},250)});window.addEventListener("afterprint",function(){window.close()});<\/script></body></html>');
+                ventana.document.close();
+            } catch(error) {
+                try { ventana.close(); } catch(e) {}
+                console.error('Error preparando etiquetas:', error);
+                alert('No se pudieron preparar las etiquetas: '+(error.message || error));
+            } finally {
+                if (boton) { boton.disabled=false; boton.textContent='🖨️ Imprimir etiquetas'; }
+            }
+        };
+
+        window.eliminarReferenciaFisicoSuperkids=function(refCodificada){
+            const ref=decodeURIComponent(refCodificada);if(!inventarioFisicoSuperkids[ref])return;
+            if(!confirm('¿Eliminar la referencia '+ref+' del inventario físico? El stock oficial no cambiará.'))return;
+            delete inventarioFisicoSuperkids[ref];guardarDatosInventarioFisicoSuperkids();renderizarInventarioFisicoSuperkids();
+        };
+
+        function renderizarInventarioFisicoSuperkids() {
+            const thead = document.getElementById('fisico-superkids-thead'), tbody = document.getElementById('fisico-superkids-tbody');
+            if (!thead || !tbody) return;
+            thead.innerHTML = '<tr><th style="padding:9px;text-align:left;position:sticky;left:0;background:#ffedd5;">Referencia</th><th style="text-align:left;min-width:190px;">Prenda</th>'+TALLAS_FISICO_SUPERKIDS.map(t => '<th style="min-width:54px;">'+t+'</th>').join('')+'<th>Total</th><th style="min-width:145px;">Acciones</th></tr>';
+            const registros = Object.values(inventarioFisicoSuperkids).sort((a,b) => String(a.ref).localeCompare(String(b.ref),'es',{numeric:true}));
+            tbody.innerHTML = registros.map(r => {
+                const total = Object.values(r.tallas || {}).reduce((s,n) => s + (parseInt(n,10)||0), 0);
+                const refUrl = encodeURIComponent(r.ref);
+                return '<tr data-fisico-superkids-ref="'+escapeHtml(r.ref)+'" data-fisico-superkids-nombre="'+escapeHtml(r.nombre || '')+'" data-fisico-superkids-ref-url="'+refUrl+'" style="border-bottom:1px solid #f1e3d8;"><td style="padding:8px;font-weight:950;color:#9a3412;position:sticky;left:0;background:white;">'+escapeHtml(r.ref)+'</td><td>'+escapeHtml(r.nombre || '')+'</td>'+TALLAS_FISICO_SUPERKIDS.map(t => { const n=parseInt((r.tallas||{})[t],10)||0; return '<td style="text-align:center;">'+(n ? '<button title="Restar una" onclick="ajustarCantidadFisicoSuperkids(\''+refUrl+'\',\''+t+'\',-1)" style="border:0;background:#fff7ed;color:#c2410c;border-radius:7px;padding:5px 7px;font-weight:950;cursor:pointer;">'+n+'</button>' : '—')+'</td>'; }).join('')+'<td style="text-align:center;font-weight:950;">'+total+'</td><td style="text-align:center;white-space:nowrap;"><button onclick="editarReferenciaFisicoSuperkids(\''+refUrl+'\')" style="border:0;background:#7e22ce;color:white;border-radius:7px;padding:6px 8px;font-weight:900;cursor:pointer;">Editar</button> <button onclick="eliminarReferenciaFisicoSuperkids(\''+refUrl+'\')" style="border:0;background:#e11d48;color:white;border-radius:7px;padding:6px 8px;font-weight:900;cursor:pointer;">Eliminar</button></td></tr>';
+            }).join('') || '<tr><td colspan="29" style="padding:26px;text-align:center;color:#98a2b3;font-weight:900;">Todavía no has escaneado prendas para el inventario físico.</td></tr>';
+            const totalRefs = registros.length;
+            const totalUnidades = registros.reduce((s,r) => s + Object.values(r.tallas||{}).reduce((a,n)=>a+(parseInt(n,10)||0),0),0);
+            const totalTallas = registros.reduce((s,r) => s + Object.keys(r.tallas||{}).filter(t => (parseInt(r.tallas[t],10)||0)>0).length,0);
+            const resumen = document.getElementById('fisico-superkids-resumen');
+            if (resumen) resumen.innerHTML = [['Referencias',totalRefs,'#c2410c'],['Unidades contadas',totalUnidades,'#168653'],['Combinaciones de talla',totalTallas,'#7e22ce']].map(x => '<div style="border:1.5px solid #fed7aa;border-radius:10px;padding:10px;background:#fffaf5;"><div style="font-size:.72em;color:#667085;font-weight:800;">'+x[0]+'</div><div style="font-size:1.4em;font-weight:950;color:'+x[2]+';">'+x[1]+'</div></div>').join('');
+            filtrarListaInventarioFisicoSuperkids();
+            const comparacion = document.getElementById('fisico-superkids-comparacion'); if (comparacion && comparacion.style.display !== 'none') mostrarComparacionFisicoSuperkids();
+        }
+
+        window.filtrarListaInventarioFisicoSuperkids = function() {
+            const input = document.getElementById('fisico-superkids-buscar-lista');
+            const texto = String(input ? input.value : '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const filas = Array.from(document.querySelectorAll('#fisico-superkids-tbody tr[data-fisico-superkids-ref]'));
+            let visibles = 0;
+            filas.forEach(function(fila) {
+                const contenido = ((fila.dataset.fisicoSuperkidsRef || '')+' '+(fila.dataset.fisicoSuperkidsNombre || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const coincide = !texto || contenido.includes(texto);
+                fila.style.display = coincide ? '' : 'none';
+                if (coincide) visibles++;
+            });
+            const estado = document.getElementById('fisico-superkids-busqueda-estado');
+            if (estado) estado.textContent = texto ? (visibles ? 'Mostrando '+visibles+' de '+filas.length : 'No encontramos coincidencias') : '';
+        };
+
+        window.limpiarBusquedaInventarioFisicoSuperkids = function() {
+            const input = document.getElementById('fisico-superkids-buscar-lista');
+            if (input) { input.value=''; input.focus(); }
+            filtrarListaInventarioFisicoSuperkids();
+        };
+
+        window.abrirPrimeraCoincidenciaFisicoSuperkids = function(event) {
+            if (event) event.preventDefault();
+            const fila = Array.from(document.querySelectorAll('#fisico-superkids-tbody tr[data-fisico-superkids-ref]')).find(function(item){ return item.style.display !== 'none'; });
+            if (fila && fila.dataset.fisicoSuperkidsRefUrl) editarReferenciaFisicoSuperkids(fila.dataset.fisicoSuperkidsRefUrl);
+        };
+
+        function filasComparacionFisicoSuperkids() {
+            const mapa = new Map();
+            function fila(ref,nombre,talla) { const clave=ref+'|'+talla; if(!mapa.has(clave)) mapa.set(clave,{ref,nombre:nombre||'',talla,stock:0,contado:0}); return mapa.get(clave); }
+            productosParaFisicoSuperkids().forEach(p => { const ref=_ipNormalizar(p.codigo||p.ref); if(!ref)return; (p.tallasObj||[]).forEach(t => { const f=fila(ref,p.nombre,normalizarTallaFisicoSuperkids(t.nombre||t.talla)); f.stock += Math.max(0,parseInt(t.stock,10)||0); }); });
+            Object.values(inventarioFisicoSuperkids).forEach(r => Object.keys(r.tallas||{}).forEach(t => { const f=fila(r.ref,r.nombre,normalizarTallaFisicoSuperkids(t)); f.contado += Math.max(0,parseInt(r.tallas[t],10)||0); }));
+            return Array.from(mapa.values()).map(f => { f.diferencia=f.contado-f.stock; f.estado=f.diferencia===0?'Cuadra':(f.stock===0?'Solo en fisico-superkids':(f.contado===0?'No encontrada en fisico-superkids':(f.diferencia>0?'Sobra en fisico-superkids':'Falta en fisico-superkids'))); return f; }).sort((a,b)=>a.ref.localeCompare(b.ref,'es',{numeric:true})||indiceTallaFisicoSuperkids(a.talla)-indiceTallaFisicoSuperkids(b.talla));
+        }
+
+        window.mostrarComparacionFisicoSuperkids = function() {
+            const panel = document.getElementById('fisico-superkids-comparacion'); if (!panel) return;
+            const filas = filasComparacionFisicoSuperkids();
+            const diferencias = filas.filter(f => f.diferencia !== 0);
+            const faltan = diferencias.filter(f => f.diferencia < 0).reduce((s,f)=>s+Math.abs(f.diferencia),0);
+            const sobran = diferencias.filter(f => f.diferencia > 0).reduce((s,f)=>s+f.diferencia,0);
+            panel.style.display = 'block';
+            panel.innerHTML = '<h3 style="color:#6b21a8;margin:0 0 8px;">Comparación con el stock oficial</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><span style="background:#fff1f2;color:#b42318;padding:7px 10px;border-radius:14px;font-weight:900;">Faltan '+faltan+'</span><span style="background:#fffaeb;color:#9a6700;padding:7px 10px;border-radius:14px;font-weight:900;">Sobran '+sobran+'</span><span style="background:#f3e8ff;color:#6b21a8;padding:7px 10px;border-radius:14px;font-weight:900;">Diferencias '+diferencias.length+'</span></div><div style="overflow:auto;border:1.5px solid #e5d5f4;border-radius:10px;max-height:360px;"><table style="width:100%;border-collapse:collapse;font-size:.79em;min-width:760px;"><thead style="position:sticky;top:0;background:#f3e8ff;color:#6b21a8;"><tr><th style="padding:9px;text-align:left;">Referencia</th><th style="text-align:left;">Prenda</th><th>Talla</th><th>Stock</th><th>FisicoSuperkids</th><th>Diferencia</th><th style="text-align:left;">Resultado</th></tr></thead><tbody>'+diferencias.map(f => '<tr style="border-bottom:1px solid #eee;"><td style="padding:8px;font-weight:900;">'+escapeHtml(f.ref)+'</td><td>'+escapeHtml(f.nombre)+'</td><td style="text-align:center;">'+escapeHtml(f.talla)+'</td><td style="text-align:center;">'+f.stock+'</td><td style="text-align:center;">'+f.contado+'</td><td style="text-align:center;font-weight:950;color:'+(f.diferencia<0?'#b42318':'#9a6700')+';">'+(f.diferencia>0?'+':'')+f.diferencia+'</td><td>'+escapeHtml(f.estado)+'</td></tr>').join('')+'</tbody></table></div>';
+        };
+
+        window.exportarInventarioFisicoSuperkidsExcel = function() {
+            const registros = Object.values(inventarioFisicoSuperkids).sort((a,b)=>String(a.ref).localeCompare(String(b.ref),'es',{numeric:true}));
+            if (!registros.length) return alert('Primero escanea algunas prendas.');
+            const filasComparacion = filasComparacionFisicoSuperkids().filter(f => f.diferencia !== 0);
+            const esc = v => escapeHtml(v == null ? '' : v);
+            const encabezadoTallas = TALLAS_FISICO_SUPERKIDS.map(t=>'<th>'+t+'</th>').join('');
+            const cuerpo = registros.map(r => '<tr><td class="texto">'+esc(r.ref)+'</td><td class="texto">'+esc(r.nombre)+'</td>'+TALLAS_FISICO_SUPERKIDS.map(t=>'<td class="num">'+(parseInt((r.tallas||{})[t],10)||0)+'</td>').join('')+'<td class="total">'+Object.values(r.tallas||{}).reduce((s,n)=>s+(parseInt(n,10)||0),0)+'</td></tr>').join('');
+            const comparacion = filasComparacion.map(f=>'<tr><td class="texto">'+esc(f.ref)+'</td><td class="texto">'+esc(f.nombre)+'</td><td>'+esc(f.talla)+'</td><td class="num">'+f.stock+'</td><td class="num">'+f.contado+'</td><td class="num">'+f.diferencia+'</td><td class="texto">'+esc(f.estado)+'</td></tr>').join('');
+            const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>body{font-family:Arial;color:#25324a}table{border-collapse:collapse;margin-bottom:28px}h1{color:#c2410c}h2{color:#6b21a8}th{background:#c2410c;color:white;border:1px solid #fed7aa;padding:8px;font-weight:bold}td{border:1px solid #eadfd6;padding:7px}.num{text-align:center;mso-number-format:"0"}.texto{mso-number-format:"\\@"}.total{background:#fff7ed;font-weight:bold;text-align:center}.comparacion th{background:#6b21a8}</style></head><body><h1>Inventario físico — SuperKids &amp; Babys</h1><p>Generado el '+esc(new Date().toLocaleString('es-CO'))+' · Conteo independiente del stock oficial</p><table><tr><th>Referencia</th><th>Prenda</th>'+encabezadoTallas+'<th>Total</th></tr>'+cuerpo+'</table><h2>Diferencias frente al stock oficial</h2><table class="comparacion"><tr><th>Referencia</th><th>Prenda</th><th>Talla</th><th>Stock oficial</th><th>Conteo físico</th><th>Diferencia</th><th>Resultado</th></tr>'+comparacion+'</table></body></html>';
+            const blob = new Blob(['\ufeff',html],{type:'application/vnd.ms-excel;charset=utf-8'}), a=document.createElement('a');
+            a.href=URL.createObjectURL(blob); a.download='Inventario_Fisico_Superkids_'+new Date().toISOString().slice(0,10)+'.xls'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+        };
+
+        function cargarLibreriaExcelFisicoSuperkids() {
+            if (window.XLSX) return Promise.resolve(window.XLSX);
+            return new Promise(function(resolve, reject) {
+                const existente = document.getElementById('script-xlsx-fisico-superkids');
+                if (existente) {
+                    existente.addEventListener('load', function(){ resolve(window.XLSX); }, { once:true });
+                    existente.addEventListener('error', function(){ reject(new Error('No se pudo cargar el lector de Excel.')); }, { once:true });
+                    return;
+                }
+                const script = document.createElement('script');
+                script.id = 'script-xlsx-fisico-superkids';
+                script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+                script.onload = function(){ resolve(window.XLSX); };
+                script.onerror = function(){ reject(new Error('No se pudo cargar el lector de Excel. Revisa la conexión.')); };
+                document.head.appendChild(script);
+            });
+        }
+
+        function textoCabeceraFisicoSuperkids(valor) {
+            return String(valor == null ? '' : valor).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+        }
+
+        function respaldarInventarioFisicoSuperkids(motivo) {
+            try {
+                const lista = JSON.parse(localStorage.getItem(CLAVE_RESPALDOS_FISICO_SUPERKIDS) || '[]');
+                lista.unshift({ fecha:new Date().toISOString(), motivo:motivo || 'Respaldo automático', datos:JSON.parse(JSON.stringify(inventarioFisicoSuperkids || {})) });
+                localStorage.setItem(CLAVE_RESPALDOS_FISICO_SUPERKIDS, JSON.stringify(lista.slice(0, 5)));
+            } catch(e) { console.warn('No se pudo crear el respaldo de fisico-superkids:', e); }
+        }
+
+        window.seleccionarExcelInventarioFisicoSuperkids = function() {
+            if (!esSuperkidsInventarioFisico()) return alert('Esta función es exclusiva de Superkids.');
+            const input = document.getElementById('archivo-importar-fisico-superkids');
+            if (input) { input.value = ''; input.click(); }
+        };
+
+        window.importarExcelInventarioFisicoSuperkids = async function(event) {
+            const archivo = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!archivo) return;
+            if (!esSuperkidsInventarioFisico()) return alert('Esta función es exclusiva de Superkids.');
+            const boton = document.getElementById('btn-importar-fisico-superkids');
+            if (boton) { boton.disabled = true; boton.textContent = '⏳ Leyendo Excel...'; }
+            try {
+                const XLSX = await cargarLibreriaExcelFisicoSuperkids();
+                const libro = XLSX.read(await archivo.arrayBuffer(), { type:'array', cellDates:true });
+                if (!esSuperkidsInventarioFisico()) return;
+                const hoja = libro.Sheets[libro.SheetNames[0]];
+                if (!hoja) throw new Error('El archivo no contiene hojas.');
+                const filas = XLSX.utils.sheet_to_json(hoja, { header:1, defval:'', raw:false });
+                const indiceCabecera = filas.findIndex(function(fila) {
+                    const primera = textoCabeceraFisicoSuperkids(fila[0]);
+                    const segunda = textoCabeceraFisicoSuperkids(fila[1]);
+                    return primera === 'referencia' && (segunda === 'nombre' || segunda === 'prenda' || segunda.includes('nombre'));
+                });
+                if (indiceCabecera < 0) throw new Error('No encontré las columnas Referencia y Nombre/Prenda.');
+                const cabeceras = filas[indiceCabecera].map(textoCabeceraFisicoSuperkids);
+                const columnasTalla = [];
+                cabeceras.forEach(function(titulo, indice) {
+                    const talla = normalizarTallaFisicoSuperkids(titulo);
+                    if (TALLAS_FISICO_SUPERKIDS.includes(talla)) columnasTalla.push({ indice:indice, talla:talla });
+                });
+                if (!columnasTalla.length) throw new Error('No encontré columnas de tallas compatibles.');
+
+                const importado = {};
+                for (let i = indiceCabecera + 1; i < filas.length; i++) {
+                    const fila = filas[i] || [];
+                    const ref = _ipNormalizar(fila[0]);
+                    if (!ref) continue;
+                    const tallas = {};
+                    columnasTalla.forEach(function(columna) {
+                        const cantidad = Math.max(0, parseInt(String(fila[columna.indice] || '0').replace(/[^0-9-]/g, ''), 10) || 0);
+                        if (cantidad) tallas[columna.talla] = cantidad;
+                    });
+                    if (!Object.keys(tallas).length) continue;
+                    const producto = buscarProductoFisicoSuperkids(ref);
+                    importado[ref] = {
+                        ref: ref,
+                        nombre: String(fila[1] || (producto && producto.nombre) || 'Referencia no encontrada en stock').trim(),
+                        tallas: tallas,
+                        actualizadoEn: new Date().toISOString()
+                    };
+                }
+
+                const referencias = Object.keys(importado).length;
+                const unidades = Object.values(importado).reduce(function(suma, registro) {
+                    return suma + Object.values(registro.tallas || {}).reduce(function(s, n){ return s + (parseInt(n,10) || 0); }, 0);
+                }, 0);
+                if (!referencias) throw new Error('El Excel no contiene cantidades mayores que cero.');
+                const actuales = Object.keys(inventarioFisicoSuperkids || {}).length;
+                const unidadesActuales = Object.values(inventarioFisicoSuperkids || {}).reduce(function(suma, registro) {
+                    return suma + Object.values(registro.tallas || {}).reduce(function(s, n){ return s + (parseInt(n,10) || 0); }, 0);
+                }, 0);
+                const mensaje = 'Encontré '+referencias+' referencias y '+unidades+' unidades en el Excel.\n\nSe SUMARÁN al conteo actual de '+actuales+' referencias y '+unidadesActuales+' unidades, talla por talla. También se guardará un respaldo antes de combinar. ¿Deseas continuar?';
+                if (!confirm(mensaje)) return;
+                respaldarInventarioFisicoSuperkids('Antes de importar '+archivo.name);
+                const combinado = JSON.parse(JSON.stringify(inventarioFisicoSuperkids || {}));
+                Object.keys(importado).forEach(function(ref) {
+                    const nuevo = importado[ref];
+                    if (!combinado[ref]) {
+                        combinado[ref] = JSON.parse(JSON.stringify(nuevo));
+                        return;
+                    }
+                    if ((!combinado[ref].nombre || combinado[ref].nombre === 'Referencia no encontrada en stock') && nuevo.nombre) combinado[ref].nombre = nuevo.nombre;
+                    combinado[ref].tallas = combinado[ref].tallas || {};
+                    Object.keys(nuevo.tallas || {}).forEach(function(talla) {
+                        combinado[ref].tallas[talla] = (parseInt(combinado[ref].tallas[talla],10) || 0) + (parseInt(nuevo.tallas[talla],10) || 0);
+                    });
+                    combinado[ref].actualizadoEn = new Date().toISOString();
+                });
+                inventarioFisicoSuperkids = combinado;
+                guardarDatosInventarioFisicoSuperkids();
+                renderizarInventarioFisicoSuperkids();
+                const panel = document.getElementById('fisico-superkids-comparacion'); if (panel) panel.style.display = 'none';
+                const referenciasFinales = Object.keys(inventarioFisicoSuperkids).length;
+                const unidadesFinales = Object.values(inventarioFisicoSuperkids).reduce(function(suma, registro) { return suma + Object.values(registro.tallas || {}).reduce(function(s,n){ return s + (parseInt(n,10) || 0); }, 0); }, 0);
+                alert('Importación completada. El conteo combinado quedó con '+referenciasFinales+' referencias y '+unidadesFinales+' unidades.');
+            } catch(error) {
+                console.error('Error importando inventario físico:', error);
+                alert('No se pudo importar el Excel: '+(error.message || error));
+            } finally {
+                if (boton) { boton.disabled = false; boton.textContent = '📥 Importar Excel'; }
+                if (event && event.target) event.target.value = '';
+            }
+        };
+
+        window.reiniciarInventarioFisicoSuperkids = function() {
+            if (!confirm('¿Vaciar todo el conteo físico? Esta acción no afecta el stock oficial.')) return;
+            inventarioFisicoSuperkids = {}; guardarDatosInventarioFisicoSuperkids(); renderizarInventarioFisicoSuperkids();
+            const panel=document.getElementById('fisico-superkids-comparacion'); if(panel) panel.style.display='none';
+        };
+
+
+        function limpiarSesionFisicoSuperkids() {
+            generacionFisicoSuperkids++;
+            clearTimeout(temporizadorSincronizacionFisicoSuperkids);
+            if(cancelarEscuchaFisicoSuperkidsNube) cancelarEscuchaFisicoSuperkidsNube();
+            cancelarEscuchaFisicoSuperkidsNube=null;
+            detenerLectorCamaraFisicoSuperkids();
+            inventarioFisicoSuperkids={};
+            for(const id of ['modal-inventario-fisico-superkids','modal-editar-referencia-fisico-superkids']){
+                const el=document.getElementById(id);if(el)el.remove();
+            }
+        }
+        window.addEventListener('superkids-session-change',limpiarSesionFisicoSuperkids);
+        for(const nombre of ["recuperarRespaldoInventarioFisicoSuperkids","sincronizarInventarioFisicoSuperkidsNube","abrirInventarioFisicoSuperkids","iniciarLectorCamaraFisicoSuperkids","buscarReferenciaFisicoSuperkids","manejarScannerFisicoSuperkids","agregarAlInventarioFisicoSuperkids","ajustarCantidadFisicoSuperkids","editarReferenciaFisicoSuperkids","guardarEdicionReferenciaFisicoSuperkids","imprimirEtiquetasEntradaInventarioFisicoSuperkids","imprimirEtiquetasReferenciaFisicoSuperkids","eliminarReferenciaFisicoSuperkids","filtrarListaInventarioFisicoSuperkids","limpiarBusquedaInventarioFisicoSuperkids","abrirPrimeraCoincidenciaFisicoSuperkids","mostrarComparacionFisicoSuperkids","exportarInventarioFisicoSuperkidsExcel","seleccionarExcelInventarioFisicoSuperkids","importarExcelInventarioFisicoSuperkids","reiniciarInventarioFisicoSuperkids"]){
+            const original=window[nombre];
+            window[nombre]=function(...args){
+                if(!esSuperkidsInventarioFisico())return;
+                return original.apply(this,args);
+            };
+        }
+        })();
+
         function cambiarTab(tab) {
             accesoRespuestasV52();
             if(tab==='respuestas-sofia'){if(!esYohanaInventario())return;cargarRespuestasSofiaV52();}
@@ -14241,7 +15020,7 @@ document.addEventListener('DOMContentLoaded', function() {
 (function(){
   let current='',refreshing=false,sessionEpoch=0,currentConversation=null,currentProfileName='',composeTextArea=null,inboxControls=null,inboxFilter='all';const endpoint='https://superkids-pagos-api.superkids-babys.workers.dev/equipo/whatsapp';
   const inboxMediaCache=new Map(); let inboxMessages=[],historyHasMore=false,historyCursor=null,loadingOlder=false;
-  const UID_YOHANA_BANDEJA='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',UID_BIBIANA_BANDEJA='MtQpryHLGYab5v3UjhRZw88CAD63',UID_ANGELA_BANDEJA='IEB65uKdgldevmgRuenCj7pPwc12',UID_CAMILA_BANDEJA='yI067cx29zbmiBOd9wyKcwp0HpF2';
+  const UID_YOHANA_BANDEJA='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',UID_BIBIANA_BANDEJA='MtQpryHLGYab5v3UjhRZw88CAD63',UID_ANGELA_BANDEJA=Symbol.for('superkids.cuenta.retirada.angela'),UID_CAMILA_BANDEJA='yI067cx29zbmiBOd9wyKcwp0HpF2',UID_SUPERKIDS_BANDEJA='moE4Gfg34AUx7VCjTyzXt5uX9hF2';
   let resetMediaDraftV237=()=>{},audioPendingV244=()=>false;
   function stopMediaV237(){document.querySelectorAll('#wa-inbox-messages audio,#wa-inbox-messages video').forEach(n=>n.pause());resetMediaDraftV237();}
   function audioPlayerV237(message){
@@ -14264,7 +15043,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function renderInboxControls(){
     if(!inboxControls)return;
     inboxControls.replaceChildren();
-    const uid=window.usuarioActual?.uid||'',puedeTomar=[UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA].includes(uid),esAsesora=[UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA].includes(uid);
+    const uid=window.usuarioActual?.uid||'',puedeTomar=[UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA, UID_SUPERKIDS_BANDEJA].includes(uid),esAsesora=[UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA, UID_SUPERKIDS_BANDEJA].includes(uid);
     const chatAjenoActivo=Boolean(currentConversation?.paused&&currentConversation?.owner_uid&&currentConversation.owner_uid!==uid);
     for(const [label,name] of [['🙋 Tomar conversación','take'],['🤖 Devolver al bot','release'],['🔴 Revisar comprobante','marcar-comprobante'],['✓ Revisión terminada','comprobante-revisado']]){
       if(name==='take'&&(!puedeTomar||(esAsesora&&chatAjenoActivo)))continue;
@@ -14273,7 +15052,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   async function api(action,extra={}){
     const actorUid=window.usuarioActual?.uid,epoch=sessionEpoch;
-    if(![UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA].includes(actorUid))throw Error('Integrante no autorizada');
+    if(![UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA, UID_SUPERKIDS_BANDEJA].includes(actorUid))throw Error('Integrante no autorizada');
     const token=await window.obtenerTokenSesion?.();
     if(actorUid!==window.usuarioActual?.uid||epoch!==sessionEpoch)throw Error('La sesión cambió');if(!token){clearPrivate();throw Error('Inicia sesión con tu usuario del equipo.');}
     const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra}),cache:'no-store'});
@@ -14535,7 +15314,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const launcher=element('button','💬 WhatsApp del equipo');launcher.id='wa-inbox-launcher';launcher.style.cssText='position:fixed;left:16px;bottom:84px;z-index:9000;padding:12px;border-radius:12px;background:#128c7e;color:white;display:none';
     let lastUid='',requestedInbox=/^#whatsapp-equipo(?:=|$)/.test(location.hash),requestedConversation=/^#whatsapp-equipo=([a-f0-9]{64})$/.exec(location.hash)?.[1]||'';
     function syncSession(){
-      const uid=window.usuarioActual?.uid||'',allowed=[UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA].includes(uid);
+      const uid=window.usuarioActual?.uid||'',allowed=[UID_YOHANA_BANDEJA,UID_BIBIANA_BANDEJA,UID_ANGELA_BANDEJA,UID_CAMILA_BANDEJA, UID_SUPERKIDS_BANDEJA].includes(uid);
       if(uid!==lastUid||!allowed){stopMediaV237();if(uid!==lastUid)sessionEpoch++;root.style.display='none';history.replaceChildren();list.replaceChildren();current='';currentConversation=null;text.value='';commandText.value='';pending=null;confirmacionEnvioUid='';lastUid=uid;}
       renderInboxControls();
       launcher.style.setProperty('display',allowed?'block':'none','important');
@@ -15256,7 +16035,7 @@ document.addEventListener('DOMContentLoaded', function() {
    const [firestore,authentication]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')]);sdk=firestore;auth=authentication.getAuth();current();if(!window.db)throw Error('La conexión todavía no está lista.');
    const [products,saved,legacySnapshot]=await Promise.all([sdk.getDocsFromServer(sdk.collection(window.db,'productos')),sdk.getDocFromServer(sdk.doc(window.db,'config_tienda',DOC)),sdk.getDocFromServer(sdk.doc(window.db,'config_tienda','orden_productos'))]);current();
    const data=saved.exists()?saved.data():{},legacy=legacySnapshot.exists()?legacySnapshot.data():{},all=products.docs.map(d=>({...d.data(),docId:d.id,id:d.data().id||d.id}));
-   const members=all.filter(p=>p.genero===group||p.genero==='Unisex');const ids=members.map(p=>String(p.id));if(new Set(ids).size!==ids.length)throw Error('Hay identificadores repetidos. No se puede guardar un orden fiable.');
+   const members=all.filter(p=>coincideSeccionV248(p,group));const ids=members.map(p=>String(p.id));if(new Set(ids).size!==ids.length)throw Error('Hay identificadores repetidos. No se puede guardar un orden fiable.');
    const savedRank=new Map((data.groups?.[group]||[]).map((id,index)=>[id,index]));members.sort((a,b)=>{const x=savedRank.get(String(a.id))??Infinity,y=savedRank.get(String(b.id))??Infinity;return x!==y?(x<y?-1:1):legacyCompare(a,b,group,legacy);});
    const full=members.map(p=>String(p.id));if(visible.some(id=>!full.includes(id)))throw Error('Una prenda cambió de grupo o ya no existe. Actualiza el catálogo.');
    const visibleSet=new Set(visible);initial=full.filter(id=>visibleSet.has(id));
@@ -15379,6 +16158,97 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 
 </script>
+<script id="consecutivo-v246">
+(function(){
+ const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',API='https://superkids-pagos-api.superkids-babys.workers.dev/gestion/consecutivo-pedidos';let layer=null,epoch=0;
+ const allowed=()=>window.usuarioActual?.uid===OWNER,el=(t,text)=>{const n=document.createElement(t);if(text!==undefined)n.textContent=text;return n;},format=n=>'SK'+String(n).padStart(5,'0');
+ function mount(){const existing=document.getElementById('consecutivo-btn-v246');if(!allowed()){existing?.remove();return;}if(existing)return;const anchor=document.querySelector('[onclick*="abrirSumadorFacturasCliente"]');if(!anchor)return;const b=el('button','Revisar consecutivo');b.type='button';b.id='consecutivo-btn-v246';b.className='btn-filtro-ped';b.style.cssText='margin:4px;padding:8px 12px;border:1px solid #b8cbdc;border-radius:12px;background:#f4f8fc;color:#23516e;cursor:pointer';b.onclick=open;anchor.after(b);}
+ async function open(){if(!allowed()||layer)return;const version=epoch,overlay=el('div');layer=overlay;overlay.style.cssText='position:fixed;inset:0;background:#24314299;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:14px';const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-label','Revisar consecutivo');box.style.cssText='max-width:560px;width:100%;background:white;color:#253e51;border-radius:18px;padding:22px;font:15px Arial';overlay.append(box);document.body.append(overlay);
+ const status=el('p','Consultando contador y pedidos guardados…'),fix=el('button','Recuperar consecutivo'),close=el('button','Cerrar');fix.type=close.type='button';fix.disabled=true;fix.style.cssText=close.style.cssText='padding:10px 14px;margin:6px;border:1px solid #c1ceda;border-radius:10px;background:#f2f7fc;cursor:pointer';box.append(el('h2','Revisar consecutivo'),status,el('p','Este ajuste recupera el contador de los próximos pedidos. Los números de los pedidos ya emitidos se conservan.'),fix,close);let busy=false;
+ close.onclick=()=>{if(!busy){overlay.remove();layer=null;}};
+ function current(){if(!allowed()||epoch!==version)throw Error('La sesión cambió.');}
+ async function request(method){current();const token=await window.obtenerTokenSesion?.();current();if(!token)throw Error('Inicia sesión como Yohana.');const r=await fetch(API,{method,headers:{Authorization:'Bearer '+token,...(method==='POST'?{'Content-Type':'application/json'}:{})},...(method==='POST'?{body:'{}'}:{}),cache:'no-store'}),data=await r.json();current();if(!r.ok||!data.ok)throw Error(data.error||'No se pudo revisar el contador.');return data;}
+ function show(data){status.textContent='Contador guardado: '+format(data.contador)+' · Mayor pedido registrado: '+format(data.mayorRegistrado)+' · Próximo número: '+format(data.proximo)+'.';fix.disabled=!data.requiereRecuperacion;if(!data.requiereRecuperacion)status.textContent+=' El contador está preparado para continuar.';}
+ fix.onclick=async()=>{if(busy)return;busy=true;fix.disabled=close.disabled=true;try{show(await request('POST'));}catch(e){if(allowed()&&epoch===version)status.textContent=e.message;fix.disabled=false;}finally{busy=false;close.disabled=false;}};
+ try{show(await request('GET'));}catch(e){if(allowed()&&epoch===version)status.textContent=e.message;}
+ }
+ new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
+})();
+
+</script>
+<script id="duplicar-prendas-v248">
+(function(){
+ 'use strict';
+ const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',GROUPS=['Niñas','Niños','Junior Niñas','Junior Niños','Accesorios'],API='https://superkids-pagos-api.superkids-babys.workers.dev';
+ const refCode=v=>String(v??'').trim().toUpperCase();
+ const fingerprint=p=>JSON.stringify([p.nombre,p.codigo,p.genero,p.categoria,p.desc,p.precio,p.precioAnterior,p.imagenes,p.ventaSeparada,p.opcionesVenta,(p.tallasObj||[]).map(t=>[t.nombre,t.precio,t.imgIndex])]);
+ function independent(p,plan){
+  const code=refCode(plan.codigo);if(!/^[A-Z0-9_-]{1,40}$/.test(code))throw Error('Escribe una referencia nueva, sin espacios (letras, números, guion o guion bajo).');
+  if(!GROUPS.includes(plan.genero)||!String(plan.categoria||'').trim())throw Error('Elige sección y categoría de destino.');
+  if(!Array.isArray(plan.tallas)||!plan.tallas.length||plan.tallas.length>50)throw Error('Agrega al menos una talla para la copia.');
+  const rows=plan.tallas.map(t=>{const nombre=String(t.nombre||'').trim().toUpperCase(),stock=Number(t.stock);if(!nombre||nombre.length>30||!Number.isSafeInteger(stock)||stock<0||stock>100000)throw Error('Revisa las tallas y sus cantidades enteras, desde cero.');const r={nombre,stock};if(Number.isSafeInteger(t.imgIndex)&&t.imgIndex>0&&t.imgIndex<=(p.imagenes||[]).length)r.imgIndex=t.imgIndex;if(Number.isSafeInteger(t.precio)&&t.precio>0)r.precio=t.precio;return r;});
+  if(new Set(rows.map(t=>t.nombre)).size!==rows.length)throw Error('No repitas una talla en la copia.');
+  if(!Number.isSafeInteger(Number(p.precio))||Number(p.precio)<=0)throw Error('La prenda original necesita un precio válido.');
+  if(p.ventaSeparada||p.opcionesVentaActivas)throw Error('Para conjuntos con venta por partes usa stock compartido; sus referencias por pieza requieren revisión individual.');
+  const result={id:plan.newId,codigo:code,nombre:String(p.nombre||''),desc:String(p.desc||''),genero:plan.genero,categoria:plan.categoria.trim(),precio:Number(p.precio),imagenes:Array.isArray(p.imagenes)?p.imagenes.slice():[],tallasObj:rows,stockTotal:rows.reduce((n,t)=>n+t.stock,0),generosAdicionales:[],ventaSeparada:false,opcionesVenta:[],orden:100,duplicadoDe:plan.docId,creadoEn:new Date().toISOString(),actualizadoEn:new Date().toISOString()};
+  if(Number(p.precioAnterior)>0)result.precioAnterior=Number(p.precioAnterior);
+  for(const field of ['subcategoria','subCategoria','sub_cat','subcat'])if(Object.hasOwn(p,field))result[field]=result.categoria;
+  return result;
+ }
+ async function save(db,sdk,plan,all,allowed){
+  if(!allowed()||!GROUPS.includes(plan.genero)||!['shared','independent'].includes(plan.mode)||!/^copia-[a-f0-9-]{36}$/.test(plan.newId))throw Error('Sesión o copia inválida.');
+  const marker=sdk.doc(db,'config_tienda','duplicar_'+plan.newId),source=sdk.doc(db,'productos',plan.docId);
+  if(plan.mode==='independent'&&all.some(p=>String(p._docId||p.id)!==plan.newId&&(refCode(p.codigo)===refCode(plan.codigo)||(p.opcionesVenta||[]).some(o=>refCode(o.codigo||o.referencia)===refCode(plan.codigo)))))throw Error('Esa referencia ya existe. Usa una diferente para la copia independiente.');
+  return sdk.runTransaction(db,async tx=>{
+   const previous=await tx.get(marker);if(!allowed())throw Error('La sesión cambió.');if(previous.exists()){const data=previous.data();if(data.uid!==OWNER||data.origen!==plan.docId||data.modo!==plan.mode||data.genero!==plan.genero)throw Error('Operación incompatible.');const saved=await tx.get(sdk.doc(db,'productos',data.destino));if(!saved.exists())throw Error('La copia guardada ya no existe.');return {docId:data.destino,product:saved.data()};}
+   const snap=await tx.get(source);if(!allowed())throw Error('La sesión cambió.');if(!snap.exists())throw Error('La prenda original ya no existe.');const current=snap.data();if(fingerprint(current)!==plan.fingerprint)throw Error('La prenda cambió en otro dispositivo. Cierra y vuelve a abrir Duplicar.');
+   let product,docId=plan.docId,refLock;
+   if(plan.mode==='shared'){
+    if(current.genero===plan.genero||current.genero==='Unisex')throw Error('La prenda ya aparece en esa sección.');
+    product={...current,id:current.id||plan.docId,generosAdicionales:[...new Set([...(current.generosAdicionales||[]).filter(g=>GROUPS.includes(g)),plan.genero])],actualizadoEn:new Date().toISOString()};
+   }else{
+    product=independent(current,plan);docId=plan.newId;const target=sdk.doc(db,'productos',docId);refLock=sdk.doc(db,'config_tienda','ref_copia_'+refCode(plan.codigo));const [reserved,exists]=await Promise.all([tx.get(refLock),tx.get(target)]);if(reserved.exists()||exists.exists())throw Error('La referencia de la copia ya fue utilizada. Revisa el catálogo.');
+   }
+   if(!allowed())throw Error('La sesión cambió.');
+   if(plan.mode==='shared')tx.update(source,{generosAdicionales:product.generosAdicionales,actualizadoEn:product.actualizadoEn});
+   else{tx.set(sdk.doc(db,'productos',docId),product);tx.set(refLock,{uid:OWNER,producto:docId,codigo:product.codigo,fecha:new Date().toISOString()});}
+   tx.set(marker,{uid:OWNER,origen:plan.docId,destino:docId,modo:plan.mode,genero:plan.genero,fecha:new Date().toISOString()});return {docId,product};
+  });
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={independent,save,fingerprint,refCode};return;}
+ const allowed=()=>window.usuarioActual?.uid===OWNER,el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;},button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};let layer=null,epoch=0;
+ function mount(){if(!allowed()){document.querySelectorAll('[data-duplicar-v248]').forEach(n=>n.remove());return;}for(const card of document.querySelectorAll('#contenedor-productos .producto')){if(card.querySelector('[data-duplicar-v248]'))continue;const img=card.querySelector('[id^="img-pr-"]');if(!img)continue;const b=button('Duplicar a otra sección',()=>open(img.id.slice(7)));b.dataset.duplicarV248='';(card.querySelector('.info-producto')||card).append(b);}}
+ async function open(id){
+  if(!allowed()||layer)return;const version=epoch,overlay=el('div');overlay.id='duplicar-v248';layer=overlay;const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Duplicar prenda');overlay.append(box);document.body.append(overlay);
+  const status=el('p','Cargando prenda…');status.setAttribute('role','status');const form=el('div'),submit=button('Revisar copia',review),close=button('Cancelar',()=>{if(!busy){overlay.remove();layer=null;}});submit.disabled=true;box.append(el('h2','Duplicar prenda a otra sección'),status,form,submit,close);
+  let sdk,auth,initial,docId='',all=[],busy=false,mode,group,category,code,table,details,sharedNote,preview,reviewed=false,committed=null,plan=null,operation='copia-'+crypto.randomUUID();
+  const current=()=>{if(!allowed()||epoch!==version||auth&&auth.currentUser?.uid!==OWNER)throw Error('La sesión cambió. Inicia sesión como Yohana.');};
+  const label=(text,node)=>{const l=el('label',text);l.append(node);return l;};
+  function reset(){reviewed=false;preview?.replaceChildren();if(!committed)submit.textContent='Revisar copia';}
+  function addRow(t={}){const row=el('div');row.className='talla-duplicar-v248';const name=el('input'),qty=el('input');name.value=t.nombre||'';name.setAttribute('aria-label','Talla');qty.type='number';qty.min='0';qty.step='1';qty.value=String(t.stock??0);qty.setAttribute('aria-label','Cantidad');row._meta={imgIndex:t.imgIndex,precio:t.precio};row.append(name,qty,button('Quitar',()=>{row.remove();reset();}));row.oninput=reset;table.append(row);}
+  function rows(){return [...table.children].filter(n=>n.classList.contains('talla-duplicar-v248')).map(row=>({...row._meta,nombre:row.querySelector('input').value,stock:Number(row.querySelector('input[type=number]').value)}));}
+  function toggle(){details.hidden=mode.value!=='independent';sharedNote.hidden=mode.value==='independent';category.disabled=mode.value==='shared';if(mode.value==='shared')category.value=initial.categoria||'';reset();}
+  try{
+   const [fire,authentication]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')]);sdk=fire;auth=authentication.getAuth();current();if(!window.db)throw Error('Firebase todavía no está listo.');const snapshot=await sdk.getDocsFromServer(sdk.collection(window.db,'productos'));current();all=snapshot.docs.map(d=>({...d.data(),_docId:d.id}));const matches=all.filter(p=>p._docId===String(id)||String(p.id||'')===String(id));if(matches.length!==1)throw Error('No se encontró una prenda única. Actualiza el catálogo.');initial=matches[0];docId=initial._docId;
+   status.textContent=initial.nombre+' · Ref. '+initial.codigo+' · '+initial.genero;mode=el('select');mode.setAttribute('aria-label','Tipo de copia');for(const [value,text]of [['shared','Compartir stock'],['independent','Crear copia con stock propio']]){const o=el('option',text);o.value=value;mode.append(o);}group=el('select');group.setAttribute('aria-label','Sección de destino');for(const g of GROUPS.filter(g=>g!==initial.genero)){const o=el('option',g);o.value=g;group.append(o);}category=el('input');category.value=initial.categoria||'';category.setAttribute('aria-label','Categoría de destino');
+   sharedNote=el('p','Stock compartido: conserva la misma referencia, fotos, precios, categoría y tallas. Las ventas de cualquier sección descuentan de la misma prenda.');form.append(label('Cómo quieres duplicarla',mode),label('Sección de destino',group),label('Categoría',category),sharedNote);
+   details=el('div');code=el('input');code.setAttribute('aria-label','Nueva referencia');table=el('div');details.append(label('Nueva referencia para la copia independiente',code),el('p','Las cantidades de la copia empiezan en cero. Escribe solo el inventario propio de esta copia; el original se conserva.'),el('div','Talla · Cantidad'),table,button('Agregar talla',()=>{addRow();reset();}));(initial.tallasObj?.length?initial.tallasObj:[{nombre:''}]).forEach(t=>addRow({...t,stock:0}));form.append(details);preview=el('div');preview.className='resumen-duplicar-v248';form.append(preview);form.oninput=reset;mode.onchange=toggle;group.onchange=reset;toggle();submit.disabled=false;
+  }catch(e){status.textContent=e.message;}
+  async function review(){if(busy||!initial)return;try{current();if(committed){await publish();return;}if(!reviewed){plan={mode:mode.value,genero:group.value,categoria:category.value,codigo:code.value,tallas:rows(),docId,newId:operation,fingerprint:fingerprint(initial)};if(plan.mode==='independent'){const p=independent(initial,plan);preview.textContent='Se creará Ref. '+p.codigo+' en '+p.genero+' › '+p.categoria+' con '+p.stockTotal+' unidades propias. El original no cambia.';}else{if(initial.genero===plan.genero||initial.genero==='Unisex')throw Error('La prenda ya aparece en esa sección.');preview.textContent='La Ref. '+initial.codigo+' también aparecerá en '+plan.genero+'. Un solo inventario: '+(initial.tallasObj||[]).reduce((n,t)=>n+Number(t.stock||0),0)+' unidades actuales; no se agregan existencias.';}reviewed=true;submit.textContent='Confirmar y publicar';status.textContent='Revisa el resumen antes de confirmar.';return;}
+   busy=true;lock(true);status.textContent='Guardando…';const snapshot=await sdk.getDocsFromServer(sdk.collection(window.db,'productos'));current();const latest=snapshot.docs.map(d=>d.data());committed=await save(window.db,sdk,plan,latest,()=>allowed()&&epoch===version&&auth.currentUser?.uid===OWNER);current();await publish();
+  }catch(e){status.textContent=(committed?'Guardado en Firebase. ':'')+e.message;if(committed)submit.textContent='Reintentar publicación';}finally{busy=false;lock(false);}}
+  function lock(value){form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value||Boolean(committed));category.disabled=value||Boolean(committed)||mode.value==='shared';submit.disabled=close.disabled=value;}
+  async function publish(){busy=true;lock(true);try{current();status.textContent='Publicando catálogo…';const token=await window.obtenerTokenSesion?.();current();if(!token)throw Error('Inicia sesión para publicar.');const r=await fetch(API+'/auditoria',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({accion:'duplicar_producto',recurso:'producto',recursoId:committed.docId,resultado:'exitoso',detalle:{origen:docId,modo:plan.mode,seccion:plan.genero}})});const answer=await r.json();current();if(!r.ok||!answer.ok)throw Error(answer.error||'No se confirmó la publicación.');let found=false;
+   for(let i=0;i<4;i++){if(i)await new Promise(r=>setTimeout(r,600));const r=await fetch(API+'/catalogo-publico?duplicar='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const data=await r.json();current();const p=data.productos?.find(p=>String(p._firebaseId||p.id)===committed.docId||String(p.id)===String(committed.product.id));if(p&&(plan.mode==='shared'?(p.generosAdicionales||[]).includes(plan.genero):refCode(p.codigo)===refCode(plan.codigo))){found=true;break;}}
+   if(!found)throw Error('Falta confirmar la copia en el catálogo público. Reintenta la publicación.');const list=typeof productosDB!=='undefined'?productosDB:window.productosDB||[],index=list.findIndex(p=>String(p._firebaseId||p.id)===committed.docId||String(p.id)===String(committed.product.id));const p={...committed.product,_firebaseId:committed.docId};if(index<0)list.push(p);else list[index]=p;window.productosDB=list;try{localStorage.setItem('productosV36',JSON.stringify(list));}catch{}if(typeof renderizarCatalogo==='function')renderizarCatalogo();status.textContent='Prenda publicada en '+plan.genero+'.';submit.hidden=true;close.textContent='Cerrar';
+   }finally{busy=false;lock(false);}}
+ }
+ const style=el('style');style.textContent='[data-duplicar-v248]{display:block;width:100%;margin-top:6px;padding:7px;border:1px solid #d4c7d6;border-radius:8px;background:#faf6fc;color:#785782;font:11px Arial;cursor:pointer}#duplicar-v248{position:fixed;inset:0;z-index:2147483450;background:#30243899;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#duplicar-v248 section{background:#fffafd;color:#523849;padding:20px;border-radius:18px;max-width:620px;width:100%;max-height:93dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#duplicar-v248 h2{font-size:20px}#duplicar-v248 p{line-height:1.45}#duplicar-v248 label{display:block;margin:12px 0}#duplicar-v248 input,#duplicar-v248 select{box-sizing:border-box;width:100%;padding:10px;margin-top:5px;border:1px solid #d9c4d6;border-radius:8px;font-size:16px}#duplicar-v248 button{padding:9px 12px;margin:4px;border:1px solid #d9c4d6;border-radius:9px;background:white;color:#795078;cursor:pointer}#duplicar-v248 button:disabled{opacity:.5}.talla-duplicar-v248{display:grid;grid-template-columns:minmax(75px,1fr) minmax(65px,1fr) auto;gap:6px}.resumen-duplicar-v248:not(:empty){padding:12px;background:#edf8ef;border-radius:9px;line-height:1.45}';document.head.append(style);new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
+})();
+
+
+</script>
+<script id="inventario-superkids-acceso-v250">(function(){function sync(){document.querySelectorAll('.btn-tab-inventario-fisico-superkids').forEach(b=>b.style.display=window.usuarioActual?.uid==='moE4Gfg34AUx7VCjTyzXt5uX9hF2'?'inline-block':'none');}window.addEventListener('superkids-session-change',sync);sync();})();</script>
 </body></html>
 
 

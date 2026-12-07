@@ -38,7 +38,8 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
   const ROLES = {
     'F2SHGFQYSuMWlkbQKV8yrKAXgaH3': { nombre: 'Yohana',  rol: 'admin',   whatsapp: '573025451526' },
     'MtQpryHLGYab5v3UjhRZw88CAD63':  { nombre: 'Bibiana', rol: 'asesora', whatsapp: '15512627086', editarPrecio: true },
-    'IEB65uKdgldevmgRuenCj7pPwc12':  { nombre: 'Ángela',  rol: 'asesora', whatsapp: '573176459474' },
+    'yI067cx29zbmiBOd9wyKcwp0HpF2': { nombre: 'Camila', rol: 'asesora', whatsapp: '573124021441' },
+    'moE4Gfg34AUx7VCjTyzXt5uX9hF2': { nombre: 'Superkids', rol: 'asesora', whatsapp: '573025451526' },
   };
 
   let usuarioActual = null;
@@ -454,7 +455,8 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
   window.ASESORAS_WHATSAPP = Object.freeze({
     'Yohana': '573025451526',
     'Bibiana': '15512627086',
-    'Ángela': '573176459474',
+    'Camila': '573124021441',
+    'Superkids': '573025451526',
     'Sin asesora': '573025451526'
   });
   window.obtenerAsesoraSeleccionada = function() {
@@ -468,9 +470,9 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
   window.obtenerAsesoraContactoActual = function() {
     const params = new URLSearchParams(window.location.search);
     const desdeEnlace = params.get('asesora');
-    if (desdeEnlace && desdeEnlace !== 'Sin asesora' && Object.prototype.hasOwnProperty.call(window.ASESORAS_WHATSAPP, desdeEnlace)) return desdeEnlace;
     const desdeSesion = window.usuarioActual && window.usuarioActual.nombre;
     if (desdeSesion && Object.prototype.hasOwnProperty.call(window.ASESORAS_WHATSAPP, desdeSesion)) return desdeSesion;
+    if (desdeEnlace && desdeEnlace !== 'Sin asesora' && Object.prototype.hasOwnProperty.call(window.ASESORAS_WHATSAPP, desdeEnlace)) return desdeEnlace;
     const guardada = localStorage.getItem('superkidsAsesoraElegida') || '';
     if (guardada && guardada !== 'Sin asesora' && Object.prototype.hasOwnProperty.call(window.ASESORAS_WHATSAPP, guardada)) return guardada;
     return 'Sin asesora';
@@ -489,7 +491,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
     const params = new URLSearchParams(window.location.search);
     const desdeEnlace = params.get('asesora');
     const desdeSesion = window.usuarioActual && window.usuarioActual.nombre;
-    const candidata = desdeEnlace || desdeSesion || localStorage.getItem('superkidsAsesoraElegida') || '';
+    const candidata = [desdeSesion,desdeEnlace,localStorage.getItem('superkidsAsesoraElegida')].find(nombre=>Object.prototype.hasOwnProperty.call(window.ASESORAS_WHATSAPP,nombre)) || 'Sin asesora';
     if (Object.prototype.hasOwnProperty.call(window.ASESORAS_WHATSAPP, candidata)) selector.value = candidata;
     if (selector.dataset.asesoraConectada !== '1') {
       selector.dataset.asesoraConectada = '1';
@@ -1635,6 +1637,8 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
     <script defer src="colombia-divipola-2025.js"></script>
     <script defer src="colombia-divipola-form.js"></script>
 <style id="sk-v94-sin-ayuda">#wa-ayuda-flotante{display:none!important}</style>
+<script id="secciones-v248">function coincideSeccionV248(p,g,empty=false){return p.genero===g||p.genero==='Unisex'||empty&&!p.genero||Array.isArray(p.generosAdicionales)&&p.generosAdicionales.includes(g);}</script>
+<script id="perfil-operativo-v250">function perfilOperativoV250(uid){return ['yI067cx29zbmiBOd9wyKcwp0HpF2','moE4Gfg34AUx7VCjTyzXt5uX9hF2'].includes(uid);}</script>
 </head>
 <body style="background: #f7f7f8;">
 <!-- ====================================================
@@ -1904,7 +1908,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
                 <input type="email" id="cart-correo" name="email" autocomplete="email" placeholder="✉️ Correo electrónico" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 10px; outline: none; box-sizing: border-box;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                 <select id="cart-asesora" aria-label="Asesora que atendió al cliente" style="width:100%;padding:13px 16px;border:2px solid rgb(240,214,245);border-radius:12px;font-size:.95em;margin-bottom:10px;outline:none;box-sizing:border-box;background:white;color:#555;font-family:inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                     <option value="Sin asesora">👩‍💼 ¿Qué asesora te atendió?</option>
-                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Ángela">Ángela</option>
+                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Superkids">Superkids</option>
                 </select>
                 <textarea id="cart-observaciones" placeholder="📝 Observaciones (opcional)" rows="2" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 16px; outline: none; box-sizing: border-box; resize: none; font-family: inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'"></textarea>
 
@@ -2267,7 +2271,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             const u = window.usuarioActual;
             if (!u) return;
             const esAdmin = u.rol === 'admin' || u.uid === UID_YOHANA;
-            const esAngela = u.uid === 'IEB65uKdgldevmgRuenCj7pPwc12';
+            const esAngela = u.uid === Symbol.for('superkids.cuenta.retirada.angela');
             const wrap = document.getElementById('wrap-buscador-ref');
             if (wrap) wrap.style.display = (esAdmin || esAngela) ? 'flex' : 'none';
         }
@@ -2535,7 +2539,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             }, 0);
         }
 
-        const LIMITE_SERIE_ACTUAL_PEDIDOS = 1000;
+        const LIMITE_SERIE_ACTUAL_PEDIDOS = 1000000;
 
         function esNumeroPedidoCorrelativoValido(numero) {
             numero = parseInt(numero, 10) || 0;
@@ -2558,86 +2562,34 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             return (Date.now() - ts) <= 1000 * 60 * 60 * 24 * 7;
         }
 
-        async function corregirPedidosConsecutivoCorrupto(pedidos) {
-            const pendientes = (pedidos || []).filter(pedidoConConsecutivoCorruptoReciente).sort(function(a, b) {
-                return timestampPedido(a) - timestampPedido(b);
-            });
-            if (!pendientes.length) return;
-            window._pedidosCorrigiendoConsecutivo = window._pedidosCorrigiendoConsecutivo || new Set();
-            let siguiente = maximoNumeroPedidoCorrelativoLocal();
-            for (const pedido of pendientes) {
-                const clave = clavePedidoNotificacion(pedido) || String(pedido.id || pedido.numOrden || pedido.num || '');
-                if (clave && window._pedidosCorrigiendoConsecutivo.has(clave)) continue;
-                if (clave) window._pedidosCorrigiendoConsecutivo.add(clave);
-                siguiente += 1;
-                pedido.num = siguiente;
-                pedido.numOrden = formatoNumeroPedido(siguiente);
-                try {
-                    await persistirPedidoEnFirebase(pedido);
-                    await sincronizarContadorPedidos(siguiente, true);
-                    console.warn('Consecutivo corregido automaticamente a ' + pedido.numOrden);
-                } catch(e) {
-                    console.warn('No se pudo corregir consecutivo corrupto:', e.message);
-                } finally {
-                    if (clave) window._pedidosCorrigiendoConsecutivo.delete(clave);
-                }
-            }
-            localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
-        }
+        async function corregirPedidosConsecutivoCorrupto() { /* V246: los pedidos emitidos se conservan; cualquier corrección se revisa por separado. */ }
 
         async function maximoNumeroPedidoFirebase() {
-            let max = 0;
-            try {
-                const { collection, getDocs, limit, orderBy, query } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const porNum = query(collection(db, 'pedidos'), orderBy('num', 'desc'), limit(1));
-                const snapNum = await getDocs(porNum);
-                snapNum.forEach(function(d) { max = Math.max(max, numeroPedidoValor(d.data())); });
-
-                const porNumOrden = query(collection(db, 'pedidos'), orderBy('numOrden', 'desc'), limit(1));
-                const snapNumOrden = await getDocs(porNumOrden);
-                snapNumOrden.forEach(function(d) { max = Math.max(max, numeroPedidoValor(d.data())); });
-            } catch(e) {
-                console.log('No se pudo leer maximo global de pedidos:', e.message);
-            }
-            return max;
+            const {collection,getDocsFromServer}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            const snap=await getDocsFromServer(collection(window.db,'pedidos'));let highest=0;
+            snap.forEach(d=>{const p=d.data(),id=/^pedido-(\d+)$/.exec(d.id);for(const value of [p.num,p.numOrden,p.numFactura,id?.[1]]){const text=String(value??'').trim().toUpperCase(),m=/^(?:SK)?(\d{1,12})$/.exec(text),n=m?Number(m[1]):0;if(Number.isSafeInteger(n)&&n>0&&n<1000000)highest=Math.max(highest,n);}});
+            return highest;
         }
-
         async function sincronizarContadorPedidos(minimo, forzar) {
-            const numeroMinimo = parseInt(minimo, 10) || 0;
-            if (!numeroMinimo) return;
-            if (!forzar && !esNumeroPedidoCorrelativoValido(numeroMinimo)) return;
-            try {
-                const { doc, runTransaction } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const contadorRef = doc(window.db, 'contadores', 'pedidos');
-                await runTransaction(window.db, async function(txn) {
-                    const snap = await txn.get(contadorRef);
-                    const actual = snap.exists() ? (parseInt(snap.data().ultimo, 10) || 0) : 0;
-                    if (forzar || actual < numeroMinimo) {
-                        txn.set(contadorRef, { ultimo: numeroMinimo }, { merge: true });
-                    }
-                });
-            } catch(e) {
-                console.log('No se pudo sincronizar contador de pedidos:', e.message);
-            }
+            const n=Number(minimo);if(!Number.isSafeInteger(n)||n<=0||n>=1000000)return;
+            const {doc,runTransaction}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            const ref=doc(window.db,'contadores','pedidos');
+            await runTransaction(window.db,async tx=>{const snap=await tx.get(ref),actual=snap.exists()?Number(snap.data().ultimo||0):0;
+                if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('El contador requiere revisión.');
+                // El parámetro antiguo «forzar» nunca debe bajar un consecutivo reservado.
+                if(n>actual)tx.set(ref,{ultimo:n},{merge:true});
+            });
         }
-
         async function obtenerSiguienteNumeroPedido() {
-            try {
-                const { doc, runTransaction } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                const contadorRef = doc(window.db, 'contadores', 'pedidos');
-                const maxLocalCorrelativo = maximoNumeroPedidoCorrelativoLocal();
-                return await runTransaction(window.db, async function(txn) {
-                    const snap = await txn.get(contadorRef);
-                    const actual = snap.exists() ? (parseInt(snap.data().ultimo, 10) || 0) : 0;
-                    const base = esNumeroPedidoCorrelativoValido(actual) ? Math.max(actual, maxLocalCorrelativo) : maxLocalCorrelativo;
-                    const siguiente = base + 1;
-                    txn.set(contadorRef, { ultimo: siguiente }, { merge: true });
-                    return siguiente;
-                });
-            } catch(e) {
-                console.warn('Contador Firebase no disponible, usando fallback local:', e.message);
-                return maximoNumeroPedidoCorrelativoLocal() + 1;
-            }
+            const global=await maximoNumeroPedidoFirebase();
+            const {doc,runTransaction}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            const ref=doc(window.db,'contadores','pedidos');
+            return runTransaction(window.db,async tx=>{const snap=await tx.get(ref),actual=snap.exists()?Number(snap.data().ultimo||0):0;
+                if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('El contador requiere revisión.');
+                const next=Math.max(actual,global,maximoNumeroPedidoCorrelativoLocal())+1;
+                if(next>=1000000)throw Error('La serie requiere ampliación.');
+                tx.set(ref,{ultimo:next},{merge:true});return next;
+            });
         }
 
         async function asegurarNumeroPedidoActual(numero) {
@@ -3353,7 +3305,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             genero = genero || generoActual;
             const grupos = [];
             (productosDB || []).forEach(p => {
-                if (!(p.genero === genero || p.genero === 'Unisex' || !p.genero)) return;
+                if (!(coincideSeccionV248(p,genero,true))) return;
                 const nombre = obtenerSubcategoriaCatalogo(p);
                 if (nombre && !grupos.includes(nombre)) grupos.push(nombre);
             });
@@ -3579,7 +3531,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             const menuTallas = document.getElementById('menu-tallas');
             let tallasDisponibles = new Set();
             productosDB.forEach(p => {
-                if ((p.genero === generoActual || p.genero === 'Unisex') && productoCoincideCategoria(p, filtroActual)) {
+                if ((coincideSeccionV248(p,generoActual)) && productoCoincideCategoria(p, filtroActual)) {
                     if (p.tallasObj) p.tallasObj.forEach(t => { if (t.stock > 0 && esTallaValida(t.nombre)) tallasDisponibles.add(t.nombre.toString().trim()); });
                 }
             });
@@ -3864,7 +3816,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
                 let esNuevaColeccion = esProductoNuevaColeccion(p);
                 let esPromo = (p.precioAnterior && p.precioAnterior > p.precio) || (p.etiquetaPersonalizada && !esNuevaColeccion);
                 // Los registros incompletos sin genero no deben aparecer repetidos en todos los catalogos.
-                let pasaGeneroCat = (p.genero === generoActual || p.genero === 'Unisex') && productoCoincideCategoria(p, filtroActual) && (!soloPromociones || esPromo) && (!soloNuevaColeccion || esNuevaColeccion);
+                let pasaGeneroCat = (coincideSeccionV248(p,generoActual)) && productoCoincideCategoria(p, filtroActual) && (!soloPromociones || esPromo) && (!soloNuevaColeccion || esNuevaColeccion);
                 if (!pasaGeneroCat) return false;
                 // El catálogo normal nunca muestra prendas totalmente agotadas,
                 // incluso durante la edición. Siguen guardadas y el buscador por
@@ -5535,7 +5487,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
         // MEMORIA LOCAL CLIENTES V232 · consulta privada SuperKids V234
 (function(){
  'use strict';
- const USERS=['F2SHGFQYSuMWlkbQKV8yrKAXgaH3','MtQpryHLGYab5v3UjhRZw88CAD63','IEB65uKdgldevmgRuenCj7pPwc12','yI067cx29zbmiBOd9wyKcwp0HpF2'];
+ const USERS=['F2SHGFQYSuMWlkbQKV8yrKAXgaH3','MtQpryHLGYab5v3UjhRZw88CAD63',Symbol.for('superkids.cuenta.retirada.angela'),'yI067cx29zbmiBOd9wyKcwp0HpF2','moE4Gfg34AUx7VCjTyzXt5uX9hF2'];
  const PERSONAL='superkidsClientePersonalV232',TEAM='superkidsClientesEquipoV232:';
  const fields={nom:'cart-nombre',cc:'cart-cc',dir:'cart-direccion',barrio:'cart-barrio',departamento:'cart-departamento',ciudad:'cart-ciudad',tel:'cart-telefono',correo:'cart-correo'};
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
@@ -6213,13 +6165,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
                     numOrdenFormato = formatoNumeroPedido(numOrden);
                     // Asegurar que el documento existe antes de la transacción
                     console.log('✅ Número de orden asignado:', numOrdenFormato);
-                } catch(e) {
-                    // Fallback: usar contador local basado en historial
-                    const maxLocal = maximoNumeroPedidoCorrelativoLocal();
-                    numOrden = maxLocal + 1;
-                    numOrdenFormato = formatoNumeroPedido(numOrden);
-                    console.warn('Contador Firebase no disponible, usando fallback local:', numOrdenFormato, e.message);
-                }
+                } catch(e) { alert('No se pudo reservar el consecutivo global. Revisa la conexión y vuelve a intentar.'); return; }
 
                 let txtWA = `NUEVO PEDIDO\n-----------------------------\n🔢 Orden: ${numOrdenFormato}\n👤 Cliente: ${n}${cc ? '\n🪪 CC: ' + cc : ''}\n📍 Dirección: ${d}${barrio ? `\n🏘️ Barrio/Sector: ${barrio}` : ''}\n🗺️ Departamento: ${departamento}\n🏙️ Ciudad: ${ciudad}\n📞 Cel: ${tel}${correo ? '\n✉️ Correo: ' + correo : ''}`;
                 if (transp) txtWA += `\n🚚 Transportadora: ${transp}`;
@@ -6612,7 +6558,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             if (nuevoNumeroPedido) {
                 historialPedidos[idx].num = nuevoNumeroPedido;
                 historialPedidos[idx].numOrden = formatoNumeroPedido(nuevoNumeroPedido);
-                sincronizarContadorPedidos(nuevoNumeroPedido, true);
+                sincronizarContadorPedidos(nuevoNumeroPedido, true).catch(e=>console.warn('No se sincronizó el contador:',e.message));
             }
             localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
             renderizarPedidosPanel();
@@ -6691,7 +6637,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
 
         const ANULAR_PEDIDO_API = PAGOS_API_ORIGIN + '/anular-pedido';
         async function anularPedidoEnServidor(pedido) {
-            if (!usuarioActual || !['F2SHGFQYSuMWlkbQKV8yrKAXgaH3', 'IEB65uKdgldevmgRuenCj7pPwc12'].includes(usuarioActual.uid)) {
+            if (!usuarioActual || !['F2SHGFQYSuMWlkbQKV8yrKAXgaH3', Symbol.for('superkids.cuenta.retirada.angela')].includes(usuarioActual.uid)) {
                 throw new Error('Tu usuario no puede anular pedidos.');
             }
             const token = await window.obtenerTokenSesion();
@@ -6981,9 +6927,9 @@ table{width:100%;border-collapse:collapse}
         function renderizarPedidosPanel() {
             const cont = document.getElementById('contenedor-historial-pedidos'); if (!cont) return;
             cont.innerHTML = "";
-            const esAngela = usuarioActual && usuarioActual.uid === 'yI067cx29zbmiBOd9wyKcwp0HpF2';
+            const esAngela = usuarioActual && perfilOperativoV250(usuarioActual?.uid);
             const esYohana = usuarioActual && usuarioActual.uid === 'F2SHGFQYSuMWlkbQKV8yrKAXgaH3';
-            const puedeVerAnuladas = usuarioActual && (usuarioActual.uid === 'yI067cx29zbmiBOd9wyKcwp0HpF2' || usuarioActual.uid === 'F2SHGFQYSuMWlkbQKV8yrKAXgaH3' || usuarioActual.uid === 'MtQpryHLGYab5v3UjhRZw88CAD63');
+            const puedeVerAnuladas = usuarioActual && (perfilOperativoV250(usuarioActual?.uid) || usuarioActual.uid === 'F2SHGFQYSuMWlkbQKV8yrKAXgaH3' || usuarioActual.uid === 'MtQpryHLGYab5v3UjhRZw88CAD63');
 
             // Mostrar/ocultar botón facturas anuladas según permisos
             const btnAnuladas = document.getElementById('fp-anuladas');
@@ -7479,7 +7425,7 @@ table{width:100%;border-collapse:collapse}
                         +'<div style="margin-bottom:6px;">'+tallasHtml+'</div>'
                         +(e.obs ? '<div style="font-size:0.78em;color:#888;background:#f8f8f8;padding:6px 10px;border-radius:8px;margin-bottom:6px;">📝 '+e.obs+'</div>' : '')
                         +'<button onclick="eliminarEntradaInventario(\'' + docSnap.id + '\')" style="background:#fde8e8;color:#e74c3c;border:1px solid #f5c6c6;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:0.78em;font-weight:700;">🗑️ Eliminar</button>'
-                        +(window.usuarioActual && window.usuarioActual.uid === 'yI067cx29zbmiBOd9wyKcwp0HpF2' ? '<button data-id="'+docSnap.id+'" data-ref="'+(e.ref||'')+'" data-desc="'+encodeURIComponent(e.desc||'')+'" data-tallas="'+encodeURIComponent(JSON.stringify(e.tallas||[]))+'" onclick="abrirEditarEntradaBtn(this)" style="background:#e8f5e9;color:#1a7a4a;border:1px solid #a8e6c1;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:0.78em;font-weight:700;margin-left:6px;">✏️ Editar</button>' : '');
+                        +(window.usuarioActual && perfilOperativoV250(window.usuarioActual?.uid) ? '<button data-id="'+docSnap.id+'" data-ref="'+(e.ref||'')+'" data-desc="'+encodeURIComponent(e.desc||'')+'" data-tallas="'+encodeURIComponent(JSON.stringify(e.tallas||[]))+'" onclick="abrirEditarEntradaBtn(this)" style="background:#e8f5e9;color:#1a7a4a;border:1px solid #a8e6c1;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:0.78em;font-weight:700;margin-left:6px;">✏️ Editar</button>' : '');
                     cont.appendChild(card);
                 });
             } catch(e) {
@@ -8080,7 +8026,7 @@ table{width:100%;border-collapse:collapse}
             soloPromociones = false; soloNuevaColeccion = false; modoCollage = false;
             if (!producto) {
                 const categoria = params.get('categoria');
-                if (categoria && productosDB.some(p => (p.genero === generoActual || p.genero === 'Unisex') && productoCoincideCategoria(p, categoria))) filtroActual = categoria;
+                if (categoria && productosDB.some(p => (coincideSeccionV248(p,generoActual)) && productoCoincideCategoria(p, categoria))) filtroActual = categoria;
                 const talla = params.get('talla');
                 if (talla && talla.length <= 20 && esTallaValida(talla)) tallaFiltroActual = talla;
                 soloPromociones = params.get('promos') === '1';
@@ -9407,7 +9353,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
    const [firestore,authentication]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')]);sdk=firestore;auth=authentication.getAuth();current();if(!window.db)throw Error('La conexión todavía no está lista.');
    const [products,saved,legacySnapshot]=await Promise.all([sdk.getDocsFromServer(sdk.collection(window.db,'productos')),sdk.getDocFromServer(sdk.doc(window.db,'config_tienda',DOC)),sdk.getDocFromServer(sdk.doc(window.db,'config_tienda','orden_productos'))]);current();
    const data=saved.exists()?saved.data():{},legacy=legacySnapshot.exists()?legacySnapshot.data():{},all=products.docs.map(d=>({...d.data(),docId:d.id,id:d.data().id||d.id}));
-   const members=all.filter(p=>p.genero===group||p.genero==='Unisex');const ids=members.map(p=>String(p.id));if(new Set(ids).size!==ids.length)throw Error('Hay identificadores repetidos. No se puede guardar un orden fiable.');
+   const members=all.filter(p=>coincideSeccionV248(p,group));const ids=members.map(p=>String(p.id));if(new Set(ids).size!==ids.length)throw Error('Hay identificadores repetidos. No se puede guardar un orden fiable.');
    const savedRank=new Map((data.groups?.[group]||[]).map((id,index)=>[id,index]));members.sort((a,b)=>{const x=savedRank.get(String(a.id))??Infinity,y=savedRank.get(String(b.id))??Infinity;return x!==y?(x<y?-1:1):legacyCompare(a,b,group,legacy);});
    const full=members.map(p=>String(p.id));if(visible.some(id=>!full.includes(id)))throw Error('Una prenda cambió de grupo o ya no existe. Actualiza el catálogo.');
    const visibleSet=new Set(visible);initial=full.filter(id=>visibleSet.has(id));
@@ -9528,6 +9474,96 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
  const style=el('style');style.textContent='[data-bibiana-editar-v245]{display:block;width:100%;margin-top:7px;padding:8px;border:1px solid #d6b4cc;background:#fff7fc;color:#974577;border-radius:10px;cursor:pointer;font:12px Arial}#bibiana-editor-v245{position:fixed;inset:0;background:#251b2da6;z-index:2147483400;padding:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}#bibiana-editor-v245 section{background:#fffafd;color:#503548;padding:20px;border-radius:18px;max-width:760px;width:100%;max-height:94dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#bibiana-editor-v245 h2{font-size:20px;margin-top:0}#bibiana-editor-v245 button{border:1px solid #dabcd1;border-radius:9px;padding:8px 12px;margin:4px;background:white;color:#77355e;cursor:pointer}#bibiana-editor-v245 button:disabled{opacity:.45;cursor:default}#bibiana-editor-v245 label{display:block;margin:12px 0}#bibiana-editor-v245 input[type=number]{display:block;padding:10px;width:90%;margin-top:6px;border:1px solid #d6b4cc;border-radius:8px}#bibiana-editor-v245 input[type=file]{max-width:100%;font-size:12px;margin:6px 0}#bibiana-editor-v245 small{display:block;margin:10px 0;color:#746475}.bibiana-gallery-v245{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bibiana-gallery-v245 article{background:white;border:1px solid #ebcddd;border-radius:10px;padding:8px;min-width:0}.bibiana-gallery-v245 img{display:block;width:100%;height:140px;object-fit:contain;margin:7px 0}.bibiana-gallery-v245 strong{font-size:12px}@media(max-width:500px){.bibiana-gallery-v245{grid-template-columns:repeat(2,minmax(0,1fr))}.bibiana-gallery-v245 img{height:110px}}';document.head.append(style);
  new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
 })();
+
+</script>
+<script id="consecutivo-v246">
+(function(){
+ const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',API='https://superkids-pagos-api.superkids-babys.workers.dev/gestion/consecutivo-pedidos';let layer=null,epoch=0;
+ const allowed=()=>window.usuarioActual?.uid===OWNER,el=(t,text)=>{const n=document.createElement(t);if(text!==undefined)n.textContent=text;return n;},format=n=>'SK'+String(n).padStart(5,'0');
+ function mount(){const existing=document.getElementById('consecutivo-btn-v246');if(!allowed()){existing?.remove();return;}if(existing)return;const anchor=document.querySelector('[onclick*="abrirSumadorFacturasCliente"]');if(!anchor)return;const b=el('button','Revisar consecutivo');b.type='button';b.id='consecutivo-btn-v246';b.className='btn-filtro-ped';b.style.cssText='margin:4px;padding:8px 12px;border:1px solid #b8cbdc;border-radius:12px;background:#f4f8fc;color:#23516e;cursor:pointer';b.onclick=open;anchor.after(b);}
+ async function open(){if(!allowed()||layer)return;const version=epoch,overlay=el('div');layer=overlay;overlay.style.cssText='position:fixed;inset:0;background:#24314299;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:14px';const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-label','Revisar consecutivo');box.style.cssText='max-width:560px;width:100%;background:white;color:#253e51;border-radius:18px;padding:22px;font:15px Arial';overlay.append(box);document.body.append(overlay);
+ const status=el('p','Consultando contador y pedidos guardados…'),fix=el('button','Recuperar consecutivo'),close=el('button','Cerrar');fix.type=close.type='button';fix.disabled=true;fix.style.cssText=close.style.cssText='padding:10px 14px;margin:6px;border:1px solid #c1ceda;border-radius:10px;background:#f2f7fc;cursor:pointer';box.append(el('h2','Revisar consecutivo'),status,el('p','Este ajuste recupera el contador de los próximos pedidos. Los números de los pedidos ya emitidos se conservan.'),fix,close);let busy=false;
+ close.onclick=()=>{if(!busy){overlay.remove();layer=null;}};
+ function current(){if(!allowed()||epoch!==version)throw Error('La sesión cambió.');}
+ async function request(method){current();const token=await window.obtenerTokenSesion?.();current();if(!token)throw Error('Inicia sesión como Yohana.');const r=await fetch(API,{method,headers:{Authorization:'Bearer '+token,...(method==='POST'?{'Content-Type':'application/json'}:{})},...(method==='POST'?{body:'{}'}:{}),cache:'no-store'}),data=await r.json();current();if(!r.ok||!data.ok)throw Error(data.error||'No se pudo revisar el contador.');return data;}
+ function show(data){status.textContent='Contador guardado: '+format(data.contador)+' · Mayor pedido registrado: '+format(data.mayorRegistrado)+' · Próximo número: '+format(data.proximo)+'.';fix.disabled=!data.requiereRecuperacion;if(!data.requiereRecuperacion)status.textContent+=' El contador está preparado para continuar.';}
+ fix.onclick=async()=>{if(busy)return;busy=true;fix.disabled=close.disabled=true;try{show(await request('POST'));}catch(e){if(allowed()&&epoch===version)status.textContent=e.message;fix.disabled=false;}finally{busy=false;close.disabled=false;}};
+ try{show(await request('GET'));}catch(e){if(allowed()&&epoch===version)status.textContent=e.message;}
+ }
+ new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
+})();
+
+</script>
+<script id="duplicar-prendas-v248">
+(function(){
+ 'use strict';
+ const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',GROUPS=['Niñas','Niños','Junior Niñas','Junior Niños','Accesorios'],API='https://superkids-pagos-api.superkids-babys.workers.dev';
+ const refCode=v=>String(v??'').trim().toUpperCase();
+ const fingerprint=p=>JSON.stringify([p.nombre,p.codigo,p.genero,p.categoria,p.desc,p.precio,p.precioAnterior,p.imagenes,p.ventaSeparada,p.opcionesVenta,(p.tallasObj||[]).map(t=>[t.nombre,t.precio,t.imgIndex])]);
+ function independent(p,plan){
+  const code=refCode(plan.codigo);if(!/^[A-Z0-9_-]{1,40}$/.test(code))throw Error('Escribe una referencia nueva, sin espacios (letras, números, guion o guion bajo).');
+  if(!GROUPS.includes(plan.genero)||!String(plan.categoria||'').trim())throw Error('Elige sección y categoría de destino.');
+  if(!Array.isArray(plan.tallas)||!plan.tallas.length||plan.tallas.length>50)throw Error('Agrega al menos una talla para la copia.');
+  const rows=plan.tallas.map(t=>{const nombre=String(t.nombre||'').trim().toUpperCase(),stock=Number(t.stock);if(!nombre||nombre.length>30||!Number.isSafeInteger(stock)||stock<0||stock>100000)throw Error('Revisa las tallas y sus cantidades enteras, desde cero.');const r={nombre,stock};if(Number.isSafeInteger(t.imgIndex)&&t.imgIndex>0&&t.imgIndex<=(p.imagenes||[]).length)r.imgIndex=t.imgIndex;if(Number.isSafeInteger(t.precio)&&t.precio>0)r.precio=t.precio;return r;});
+  if(new Set(rows.map(t=>t.nombre)).size!==rows.length)throw Error('No repitas una talla en la copia.');
+  if(!Number.isSafeInteger(Number(p.precio))||Number(p.precio)<=0)throw Error('La prenda original necesita un precio válido.');
+  if(p.ventaSeparada||p.opcionesVentaActivas)throw Error('Para conjuntos con venta por partes usa stock compartido; sus referencias por pieza requieren revisión individual.');
+  const result={id:plan.newId,codigo:code,nombre:String(p.nombre||''),desc:String(p.desc||''),genero:plan.genero,categoria:plan.categoria.trim(),precio:Number(p.precio),imagenes:Array.isArray(p.imagenes)?p.imagenes.slice():[],tallasObj:rows,stockTotal:rows.reduce((n,t)=>n+t.stock,0),generosAdicionales:[],ventaSeparada:false,opcionesVenta:[],orden:100,duplicadoDe:plan.docId,creadoEn:new Date().toISOString(),actualizadoEn:new Date().toISOString()};
+  if(Number(p.precioAnterior)>0)result.precioAnterior=Number(p.precioAnterior);
+  for(const field of ['subcategoria','subCategoria','sub_cat','subcat'])if(Object.hasOwn(p,field))result[field]=result.categoria;
+  return result;
+ }
+ async function save(db,sdk,plan,all,allowed){
+  if(!allowed()||!GROUPS.includes(plan.genero)||!['shared','independent'].includes(plan.mode)||!/^copia-[a-f0-9-]{36}$/.test(plan.newId))throw Error('Sesión o copia inválida.');
+  const marker=sdk.doc(db,'config_tienda','duplicar_'+plan.newId),source=sdk.doc(db,'productos',plan.docId);
+  if(plan.mode==='independent'&&all.some(p=>String(p._docId||p.id)!==plan.newId&&(refCode(p.codigo)===refCode(plan.codigo)||(p.opcionesVenta||[]).some(o=>refCode(o.codigo||o.referencia)===refCode(plan.codigo)))))throw Error('Esa referencia ya existe. Usa una diferente para la copia independiente.');
+  return sdk.runTransaction(db,async tx=>{
+   const previous=await tx.get(marker);if(!allowed())throw Error('La sesión cambió.');if(previous.exists()){const data=previous.data();if(data.uid!==OWNER||data.origen!==plan.docId||data.modo!==plan.mode||data.genero!==plan.genero)throw Error('Operación incompatible.');const saved=await tx.get(sdk.doc(db,'productos',data.destino));if(!saved.exists())throw Error('La copia guardada ya no existe.');return {docId:data.destino,product:saved.data()};}
+   const snap=await tx.get(source);if(!allowed())throw Error('La sesión cambió.');if(!snap.exists())throw Error('La prenda original ya no existe.');const current=snap.data();if(fingerprint(current)!==plan.fingerprint)throw Error('La prenda cambió en otro dispositivo. Cierra y vuelve a abrir Duplicar.');
+   let product,docId=plan.docId,refLock;
+   if(plan.mode==='shared'){
+    if(current.genero===plan.genero||current.genero==='Unisex')throw Error('La prenda ya aparece en esa sección.');
+    product={...current,id:current.id||plan.docId,generosAdicionales:[...new Set([...(current.generosAdicionales||[]).filter(g=>GROUPS.includes(g)),plan.genero])],actualizadoEn:new Date().toISOString()};
+   }else{
+    product=independent(current,plan);docId=plan.newId;const target=sdk.doc(db,'productos',docId);refLock=sdk.doc(db,'config_tienda','ref_copia_'+refCode(plan.codigo));const [reserved,exists]=await Promise.all([tx.get(refLock),tx.get(target)]);if(reserved.exists()||exists.exists())throw Error('La referencia de la copia ya fue utilizada. Revisa el catálogo.');
+   }
+   if(!allowed())throw Error('La sesión cambió.');
+   if(plan.mode==='shared')tx.update(source,{generosAdicionales:product.generosAdicionales,actualizadoEn:product.actualizadoEn});
+   else{tx.set(sdk.doc(db,'productos',docId),product);tx.set(refLock,{uid:OWNER,producto:docId,codigo:product.codigo,fecha:new Date().toISOString()});}
+   tx.set(marker,{uid:OWNER,origen:plan.docId,destino:docId,modo:plan.mode,genero:plan.genero,fecha:new Date().toISOString()});return {docId,product};
+  });
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={independent,save,fingerprint,refCode};return;}
+ const allowed=()=>window.usuarioActual?.uid===OWNER,el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;},button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};let layer=null,epoch=0;
+ function mount(){if(!allowed()){document.querySelectorAll('[data-duplicar-v248]').forEach(n=>n.remove());return;}for(const card of document.querySelectorAll('#contenedor-productos .producto')){if(card.querySelector('[data-duplicar-v248]'))continue;const img=card.querySelector('[id^="img-pr-"]');if(!img)continue;const b=button('Duplicar a otra sección',()=>open(img.id.slice(7)));b.dataset.duplicarV248='';(card.querySelector('.info-producto')||card).append(b);}}
+ async function open(id){
+  if(!allowed()||layer)return;const version=epoch,overlay=el('div');overlay.id='duplicar-v248';layer=overlay;const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Duplicar prenda');overlay.append(box);document.body.append(overlay);
+  const status=el('p','Cargando prenda…');status.setAttribute('role','status');const form=el('div'),submit=button('Revisar copia',review),close=button('Cancelar',()=>{if(!busy){overlay.remove();layer=null;}});submit.disabled=true;box.append(el('h2','Duplicar prenda a otra sección'),status,form,submit,close);
+  let sdk,auth,initial,docId='',all=[],busy=false,mode,group,category,code,table,details,sharedNote,preview,reviewed=false,committed=null,plan=null,operation='copia-'+crypto.randomUUID();
+  const current=()=>{if(!allowed()||epoch!==version||auth&&auth.currentUser?.uid!==OWNER)throw Error('La sesión cambió. Inicia sesión como Yohana.');};
+  const label=(text,node)=>{const l=el('label',text);l.append(node);return l;};
+  function reset(){reviewed=false;preview?.replaceChildren();if(!committed)submit.textContent='Revisar copia';}
+  function addRow(t={}){const row=el('div');row.className='talla-duplicar-v248';const name=el('input'),qty=el('input');name.value=t.nombre||'';name.setAttribute('aria-label','Talla');qty.type='number';qty.min='0';qty.step='1';qty.value=String(t.stock??0);qty.setAttribute('aria-label','Cantidad');row._meta={imgIndex:t.imgIndex,precio:t.precio};row.append(name,qty,button('Quitar',()=>{row.remove();reset();}));row.oninput=reset;table.append(row);}
+  function rows(){return [...table.children].filter(n=>n.classList.contains('talla-duplicar-v248')).map(row=>({...row._meta,nombre:row.querySelector('input').value,stock:Number(row.querySelector('input[type=number]').value)}));}
+  function toggle(){details.hidden=mode.value!=='independent';sharedNote.hidden=mode.value==='independent';category.disabled=mode.value==='shared';if(mode.value==='shared')category.value=initial.categoria||'';reset();}
+  try{
+   const [fire,authentication]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')]);sdk=fire;auth=authentication.getAuth();current();if(!window.db)throw Error('Firebase todavía no está listo.');const snapshot=await sdk.getDocsFromServer(sdk.collection(window.db,'productos'));current();all=snapshot.docs.map(d=>({...d.data(),_docId:d.id}));const matches=all.filter(p=>p._docId===String(id)||String(p.id||'')===String(id));if(matches.length!==1)throw Error('No se encontró una prenda única. Actualiza el catálogo.');initial=matches[0];docId=initial._docId;
+   status.textContent=initial.nombre+' · Ref. '+initial.codigo+' · '+initial.genero;mode=el('select');mode.setAttribute('aria-label','Tipo de copia');for(const [value,text]of [['shared','Compartir stock'],['independent','Crear copia con stock propio']]){const o=el('option',text);o.value=value;mode.append(o);}group=el('select');group.setAttribute('aria-label','Sección de destino');for(const g of GROUPS.filter(g=>g!==initial.genero)){const o=el('option',g);o.value=g;group.append(o);}category=el('input');category.value=initial.categoria||'';category.setAttribute('aria-label','Categoría de destino');
+   sharedNote=el('p','Stock compartido: conserva la misma referencia, fotos, precios, categoría y tallas. Las ventas de cualquier sección descuentan de la misma prenda.');form.append(label('Cómo quieres duplicarla',mode),label('Sección de destino',group),label('Categoría',category),sharedNote);
+   details=el('div');code=el('input');code.setAttribute('aria-label','Nueva referencia');table=el('div');details.append(label('Nueva referencia para la copia independiente',code),el('p','Las cantidades de la copia empiezan en cero. Escribe solo el inventario propio de esta copia; el original se conserva.'),el('div','Talla · Cantidad'),table,button('Agregar talla',()=>{addRow();reset();}));(initial.tallasObj?.length?initial.tallasObj:[{nombre:''}]).forEach(t=>addRow({...t,stock:0}));form.append(details);preview=el('div');preview.className='resumen-duplicar-v248';form.append(preview);form.oninput=reset;mode.onchange=toggle;group.onchange=reset;toggle();submit.disabled=false;
+  }catch(e){status.textContent=e.message;}
+  async function review(){if(busy||!initial)return;try{current();if(committed){await publish();return;}if(!reviewed){plan={mode:mode.value,genero:group.value,categoria:category.value,codigo:code.value,tallas:rows(),docId,newId:operation,fingerprint:fingerprint(initial)};if(plan.mode==='independent'){const p=independent(initial,plan);preview.textContent='Se creará Ref. '+p.codigo+' en '+p.genero+' › '+p.categoria+' con '+p.stockTotal+' unidades propias. El original no cambia.';}else{if(initial.genero===plan.genero||initial.genero==='Unisex')throw Error('La prenda ya aparece en esa sección.');preview.textContent='La Ref. '+initial.codigo+' también aparecerá en '+plan.genero+'. Un solo inventario: '+(initial.tallasObj||[]).reduce((n,t)=>n+Number(t.stock||0),0)+' unidades actuales; no se agregan existencias.';}reviewed=true;submit.textContent='Confirmar y publicar';status.textContent='Revisa el resumen antes de confirmar.';return;}
+   busy=true;lock(true);status.textContent='Guardando…';const snapshot=await sdk.getDocsFromServer(sdk.collection(window.db,'productos'));current();const latest=snapshot.docs.map(d=>d.data());committed=await save(window.db,sdk,plan,latest,()=>allowed()&&epoch===version&&auth.currentUser?.uid===OWNER);current();await publish();
+  }catch(e){status.textContent=(committed?'Guardado en Firebase. ':'')+e.message;if(committed)submit.textContent='Reintentar publicación';}finally{busy=false;lock(false);}}
+  function lock(value){form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value||Boolean(committed));category.disabled=value||Boolean(committed)||mode.value==='shared';submit.disabled=close.disabled=value;}
+  async function publish(){busy=true;lock(true);try{current();status.textContent='Publicando catálogo…';const token=await window.obtenerTokenSesion?.();current();if(!token)throw Error('Inicia sesión para publicar.');const r=await fetch(API+'/auditoria',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({accion:'duplicar_producto',recurso:'producto',recursoId:committed.docId,resultado:'exitoso',detalle:{origen:docId,modo:plan.mode,seccion:plan.genero}})});const answer=await r.json();current();if(!r.ok||!answer.ok)throw Error(answer.error||'No se confirmó la publicación.');let found=false;
+   for(let i=0;i<4;i++){if(i)await new Promise(r=>setTimeout(r,600));const r=await fetch(API+'/catalogo-publico?duplicar='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const data=await r.json();current();const p=data.productos?.find(p=>String(p._firebaseId||p.id)===committed.docId||String(p.id)===String(committed.product.id));if(p&&(plan.mode==='shared'?(p.generosAdicionales||[]).includes(plan.genero):refCode(p.codigo)===refCode(plan.codigo))){found=true;break;}}
+   if(!found)throw Error('Falta confirmar la copia en el catálogo público. Reintenta la publicación.');const list=typeof productosDB!=='undefined'?productosDB:window.productosDB||[],index=list.findIndex(p=>String(p._firebaseId||p.id)===committed.docId||String(p.id)===String(committed.product.id));const p={...committed.product,_firebaseId:committed.docId};if(index<0)list.push(p);else list[index]=p;window.productosDB=list;try{localStorage.setItem('productosV36',JSON.stringify(list));}catch{}if(typeof renderizarCatalogo==='function')renderizarCatalogo();status.textContent='Prenda publicada en '+plan.genero+'.';submit.hidden=true;close.textContent='Cerrar';
+   }finally{busy=false;lock(false);}}
+ }
+ const style=el('style');style.textContent='[data-duplicar-v248]{display:block;width:100%;margin-top:6px;padding:7px;border:1px solid #d4c7d6;border-radius:8px;background:#faf6fc;color:#785782;font:11px Arial;cursor:pointer}#duplicar-v248{position:fixed;inset:0;z-index:2147483450;background:#30243899;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#duplicar-v248 section{background:#fffafd;color:#523849;padding:20px;border-radius:18px;max-width:620px;width:100%;max-height:93dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#duplicar-v248 h2{font-size:20px}#duplicar-v248 p{line-height:1.45}#duplicar-v248 label{display:block;margin:12px 0}#duplicar-v248 input,#duplicar-v248 select{box-sizing:border-box;width:100%;padding:10px;margin-top:5px;border:1px solid #d9c4d6;border-radius:8px;font-size:16px}#duplicar-v248 button{padding:9px 12px;margin:4px;border:1px solid #d9c4d6;border-radius:9px;background:white;color:#795078;cursor:pointer}#duplicar-v248 button:disabled{opacity:.5}.talla-duplicar-v248{display:grid;grid-template-columns:minmax(75px,1fr) minmax(65px,1fr) auto;gap:6px}.resumen-duplicar-v248:not(:empty){padding:12px;background:#edf8ef;border-radius:9px;line-height:1.45}';document.head.append(style);new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
+})();
+
 
 </script>
 </body></html>
