@@ -8008,17 +8008,12 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         window.eliminarComprobantePedido = eliminarComprobantePedido;
 
         async function sincronizarGuiaPedidoFirebase(pedido) {
-            const { collection, query, where, getDocs, doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-            const cambios = {
-                guia: String(pedido.guia || '').trim().slice(0, 100),
-                guiaImagenUrl: String(pedido.guiaImagenUrl || '').trim().slice(0, 500),
-                actualizadoEn: new Date().toISOString()
-            };
-            // El seguimiento privado siempre consulta este documento canónico.
-            await setDoc(doc(db, 'pedidos', 'pedido-' + Number(pedido.num)), cambios, { merge: true });
-            // También conserva sincronizados posibles documentos antiguos del mismo pedido.
-            const snap = await getDocs(query(collection(db, 'pedidos'), where('num', '==', Number(pedido.num))));
-            await Promise.all(snap.docs.map(function(d){ return setDoc(d.ref, cambios, { merge: true }); }));
+            const f=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+            const changes={guia:String(pedido.guia||'').trim().slice(0,100),guiaImagenUrl:String(pedido.guiaImagenUrl||'').trim().slice(0,500),actualizadoEn:new Date().toISOString()};
+            let ref=null;
+            if(pedido._firebaseId){const snap=await f.getDocFromServer(f.doc(db,'pedidos',pedido._firebaseId));if(snap.exists()&&Number(snap.data().num)===Number(pedido.num))ref=snap.ref;}
+            if(!ref){const snap=await f.getDocsFromServer(f.query(f.collection(db,'pedidos'),f.where('num','==',Number(pedido.num))));if(snap.docs.length!==1)throw Error('No se encontró un único pedido para guardar la guía. Actualiza la lista.');ref=snap.docs[0].ref;}
+            await f.updateDoc(ref,changes);
         }
 
         async function guardarNumeroGuiaPedido(numPed, valor) {
@@ -16249,6 +16244,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
 </script>
 <script id="inventario-superkids-acceso-v250">(function(){function sync(){document.querySelectorAll('.btn-tab-inventario-fisico-superkids').forEach(b=>b.style.display=window.usuarioActual?.uid==='moE4Gfg34AUx7VCjTyzXt5uX9hF2'?'inline-block':'none');}window.addEventListener('superkids-session-change',sync);sync();})();</script>
+<script id="secuencia-v253">
+(function(){
+ const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',API='https://superkids-pagos-api.superkids-babys.workers.dev/gestion/corregir-secuencia';let layer=null,epoch=0;
+ const allowed=()=>window.usuarioActual?.uid===OWNER,el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;},format=n=>'SK'+String(n).padStart(5,'0'),btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
+ function mount(){const existing=document.getElementById('secuencia-btn-v253');if(!allowed()){existing?.remove();return;}if(existing)return;const anchor=document.querySelector('#consecutivo-btn-v246')||document.querySelector('[onclick*="abrirSumadorFacturasCliente"]');if(!anchor)return;const b=btn('Corregir secuencia',open);b.id='secuencia-btn-v253';b.style.cssText='margin:4px;padding:8px 12px;border:1px solid #c9b2d9;border-radius:12px;background:#fcf5ff;color:#6c408a;cursor:pointer';anchor.after(b);}
+ async function open(){if(!allowed()||layer)return;const generation=epoch,overlay=el('div');layer=overlay;overlay.id='secuencia-v253-panel';const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-label','Corregir secuencia de pedidos');overlay.append(box);document.body.append(overlay);
+ const status=el('p','Leyendo los pedidos y el contador…');status.setAttribute('role','status');const list=el('div'),preview=el('div'),reload=btn('Actualizar revisión',load),selectAll=btn('Seleccionar sugeridos',()=>{if(busy)return;list.querySelectorAll('input[type=checkbox]:not(:disabled)').forEach(c=>c.checked=true);invalidate();}),review=btn('Revisar nuevos números',prepare),apply=btn('Confirmar corrección',commit),close=btn('Cerrar',()=>{if(!busy){overlay.remove();layer=null;}});apply.hidden=true;review.disabled=selectAll.disabled=true;
+ box.append(el('h2','Corregir los pedidos que reiniciaron la secuencia'),status,el('p','Primero selecciona los pedidos afectados y revisa sus nuevos números. Al confirmar se guardan los números anteriores; se conservan los documentos, pagos, enlaces y existencias.'),reload,selectAll,list,review,preview,apply,close);
+ let busy=false,rows=[],plan=null,operation=null,applied=false;
+ function current(){if(!allowed()||epoch!==generation)throw Error('La sesión cambió.');}
+ function lock(value){busy=value;for(const b of [reload,selectAll,review,close])b.disabled=value;list.querySelectorAll('input').forEach(c=>c.disabled=value||!!c.dataset.problem);apply.disabled=value;}
+ function invalidate(){plan=null;operation=null;preview.replaceChildren();apply.hidden=true;}
+ function ids(){return [...list.querySelectorAll('input:checked')].map(c=>c.value);}
+ async function request(payload){current();const token=await window.obtenerTokenSesion?.();current();if(!token)throw Error('Inicia sesión como Yohana.');const response=await fetch(API,{method:payload?'POST':'GET',headers:{Authorization:'Bearer '+token,...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{}),cache:'no-store'}),data=await response.json();current();if(!response.ok||!data.ok)throw Error(data.error||'No se pudo revisar la secuencia. Comprueba que el Worker de pagos esté actualizado.');return data;}
+ async function load(){if(busy)return;lock(true);invalidate();try{const data=await request();rows=data.candidatos||[];list.replaceChildren();status.textContent='Mayor pedido: '+format(data.mayor)+' · Contador: '+format(data.contador)+' · Próximo sin renumerar: '+format(data.proximo)+'. '+rows.length+' pedido(s) con número menor que uno anterior.';
+  for(const row of rows){const label=el('label'),c=el('input');c.type='checkbox';c.value=row.id;c.disabled=!!row.problema;if(row.problema)c.dataset.problem='1';c.onchange=invalidate;label.append(c,document.createTextNode(' '+format(row.numero)+' · '+row.nombre+' · '+row.fecha+(row.problema?' · '+row.problema:'')));list.append(label);}if(!rows.length)list.append(el('p','No se detectaron reinicios con una fecha verificable. No se modificó ningún pedido.'));if(data.sinFecha)list.append(el('small',data.sinFecha+' registro(s) sin fecha verificable quedaron fuera de la selección automática.'));
+ }catch(e){status.textContent=e.message;}finally{lock(false);review.disabled=selectAll.disabled=!rows.length;}}
+ async function prepare(){if(busy)return;const selected=ids();if(!selected.length){status.textContent='Selecciona los pedidos que deseas corregir.';return;}lock(true);invalidate();try{plan=await request({action:'preview',ids:selected});operation=crypto.randomUUID();preview.replaceChildren(el('h3','Comprueba cada cambio'));
+  for(const row of plan.cambios)preview.append(el('p',format(row.antes)+' → '+format(row.despues)+' · '+row.nombre+' · '+row.fecha));preview.append(el('p','Después de corregir, el siguiente pedido será '+format(plan.proximo)+'.'));apply.hidden=false;status.textContent='Revisa los cambios. Todavía no se ha guardado ninguno.';
+ }catch(e){plan=null;status.textContent=e.message;}finally{lock(false);}}
+ async function commit(){if(busy||!plan||!operation||applied)return;lock(true);try{const data=await request({action:'apply',ids:plan.cambios.map(c=>c.id),huella:plan.huella,operacion:operation});applied=true;status.textContent='Corrección guardada: '+data.cambios.length+' pedido(s). Próximo número: '+format(data.proximo)+'. Los números anteriores quedaron respaldados.';apply.hidden=review.hidden=selectAll.hidden=reload.hidden=true;list.replaceChildren();if(typeof renderizarPedidosPanel==='function')setTimeout(()=>{if(allowed()&&epoch===generation)renderizarPedidosPanel();},500);
+ }catch(e){status.textContent=e.message+' Si hubo un corte de conexión, puedes reintentar esta confirmación: no se duplica la corrección.';}finally{lock(false);}}
+ await load();
+ }
+ const style=el('style');style.textContent='#secuencia-v253-panel{position:fixed;inset:0;z-index:2147483550;background:#30243899;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#secuencia-v253-panel section{background:#fff;color:#3f3450;padding:20px;border-radius:18px;width:100%;max-width:900px;max-height:92dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#secuencia-v253-panel h2{font-size:20px}#secuencia-v253-panel p{line-height:1.45}#secuencia-v253-panel label{display:block;padding:10px 6px;border-bottom:1px solid #eee;line-height:1.5;cursor:pointer}#secuencia-v253-panel input{width:18px;height:18px;vertical-align:middle}#secuencia-v253-panel button{border:1px solid #c9b2d9;border-radius:9px;padding:10px 14px;margin:5px;background:#fcf5ff;color:#6c408a;cursor:pointer}#secuencia-v253-panel button:disabled{opacity:.5}';document.head.append(style);new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
+})();
+
+</script>
 </body></html>
 
 
