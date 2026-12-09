@@ -4413,17 +4413,29 @@
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/0f71ae31-c632-40c9-9c0b-162fc4061d79/full.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://superkidsbabys.com/producto/conjunto-navidad/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/39bc71a9-9daf-4929-bbfa-80a924e9153c/full.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://superkidsbabys.com/producto/conjunto-navidad-2/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/021a566a-2621-4acf-bb62-5bf0da9cf00c/full.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://superkidsbabys.com/categoria/mamelucos-enterizos-25-000/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/categoria/conjuntos-pantalon/</loc>
+    <loc>https://superkidsbabys.com/categoria/coleccion-navidad/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/categoria/coleccion-navidad/</loc>
+    <loc>https://superkidsbabys.com/categoria/conjuntos-pantalon/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
