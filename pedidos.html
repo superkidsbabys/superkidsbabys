@@ -7099,10 +7099,10 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         function htmlSelectorAsesoraPedido(ped) {
             const actual = String(ped.asesora || 'Sin asesora');
             if (!(window.usuarioActual && window.usuarioActual.rol === 'admin')) return '<div style="text-align:right;margin-top:7px;font-size:.78em;font-weight:800;color:#7e22ce;">Asesora: ' + escapeHtml(actual) + '</div>';
-            let opciones = ['Yohana','Bibiana','Camila','Superkids','Sin asesora'].map(function(nombre) {
+            let opciones = Object.keys(window.ASESORAS_WHATSAPP).map(function(nombre) {
                 return '<option value="' + escapeHtmlAttr(nombre) + '"' + (nombre === actual ? ' selected' : '') + '>' + escapeHtml(nombre) + '</option>';
             }).join('');
-            if(!['Yohana','Bibiana','Camila','Superkids','Sin asesora'].includes(actual))opciones='<option selected disabled>'+escapeHtml(actual)+' (histórico)</option>'+opciones;
+            if(!Object.keys(window.ASESORAS_WHATSAPP).includes(actual))opciones='<option selected disabled>'+escapeHtml(actual)+' (histórico)</option>'+opciones;
             return '<div style="display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:7px;"><span style="font-size:.76em;font-weight:800;color:#7e22ce;">Asesora:</span><select onchange="cambiarAsesoraPedido(' + Number(ped.num) + ',this.value)" style="padding:6px 8px;border:1.5px solid #d8b4fe;border-radius:8px;background:white;color:#7e22ce;font-weight:900;">' + opciones + '</select></div>';
         }
 
