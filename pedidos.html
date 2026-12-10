@@ -1757,6 +1757,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                         </div>
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;">
                             <button onclick="guardarEntradaInventario()" style="background:linear-gradient(135deg,#27ae60,#2ecc71);color:white;border:none;padding:12px;border-radius:10px;cursor:pointer;font-weight:800;font-size:1em;width:100%;font-family:Nunito,sans-serif;">✅ Registrar Entrada</button>
+                            <button id="inv-publicar-v268" type="button" onclick="abrirPublicacionEntradaV268()" style="display:none;background:#c1287e;color:white;border:0;padding:12px;border-radius:10px;font-weight:800;cursor:pointer;">✨ Registrar y publicar</button>
                             <button id="btn-imprimir-etiquetas-entrada" type="button" onclick="imprimirEtiquetasEntradaInventario()" style="display:block;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:white;border:none;padding:12px;border-radius:10px;cursor:pointer;font-weight:800;font-size:1em;width:100%;font-family:Nunito,sans-serif;">🖨️ Imprimir etiquetas por talla</button>
                         </div>
                         <div id="ayuda-etiquetas-entrada" style="display:none;text-align:center;margin-top:6px;font-size:.73em;color:#526f61;font-weight:700;">Impresión opcional. Usa la referencia, las tallas y cantidades escritas arriba.</div>
@@ -9843,7 +9844,11 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             });
         }
 
-        async function guardarEntradaInventario() {
+        async function guardarEntradaInventario(destinoCatalogo) {
+            if (window._guardandoEntradaV268) return;
+            window._guardandoEntradaV268 = true;
+            let entradaGuardadaV268 = false;
+            try {
             const fecha = document.getElementById('inv-fecha').value;
             const refInput = document.getElementById('inv-ref');
             if (refInput && !String(refInput.value || '').trim()) await sugerirReferenciaInventario(true);
@@ -9870,6 +9875,12 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 return;
             }
 
+            const publicarV268 = !!destinoCatalogo;
+            if (publicarV268) {
+                if (!esYohanaInventario()) return alert('La publicación desde inventario está disponible para Yohana.');
+                if (!seccionesEntradaV268().includes(destinoCatalogo.seccion) || !categoriasEntradaV268(destinoCatalogo.seccion).includes(destinoCatalogo.categoria)) return alert('Selecciona la sección y categoría donde se publicará la prenda.');
+                if (!fotoFiles.length || !(Number(valor) > 0)) return alert('Para publicar agrega una foto y un precio mayor que cero.');
+            }
             const entrada = {
                 fecha, ref, desc,
                 valor: parseInt(valor) || 0,
@@ -9883,6 +9894,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
 
             try {
                 const productoExistente = buscarProductoCatalogoPorReferencia(ref);
+                if (publicarV268 && productoExistente) throw new Error('Esta referencia ya está en el catálogo. Usa Registrar Entrada para sumar una reposición, sin duplicarla.');
                 const yaExisteEnEntradas = await referenciaInventarioExiste(ref);
                 if (yaExisteEnEntradas && !productoExistente) {
                     msg.style.color = '#e74c3c';
@@ -9921,14 +9933,34 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                     renderStockActual();
                     renderizarFiltroTallas();
                     renderizarCatalogo();
+                } else if (publicarV268) {
+                    const nuevoProducto = productoDesdeEntradaV268(entrada, destinoCatalogo);
+                    const productoRef = doc(db, 'productos', nuevoProducto.id);
+                    const entradaRef = doc(collection(db, 'inventario_mercancia'));
+                    entrada.tipo = 'ingreso_publicado';
+                    entrada.productoId = nuevoProducto.id;
+                    entrada.seccion = nuevoProducto.genero;
+                    entrada.categoria = nuevoProducto.categoria;
+                    await runTransaction(db, async function(transaction) {
+                        const existente = await transaction.get(productoRef);
+                        if (existente.exists()) throw new Error('La referencia ya fue publicada. Actualiza la página antes de registrar otra entrada.');
+                        transaction.set(productoRef, nuevoProducto);
+                        transaction.set(entradaRef, entrada);
+                    });
+                    entradaGuardadaV268 = true;
+                    productosDB.unshift(nuevoProducto);
+                    window.productosDB = productosDB;
+                    localStorage.setItem('productosV36', JSON.stringify(productosDB));
+                    renderStockActual(); renderizarFiltroTallas(); renderizarCatalogo();
                 } else {
                     await addDoc(collection(db, 'inventario_mercancia'), entrada);
                 }
+                entradaGuardadaV268 = true;
                 if (!productoExistente) registrarReferenciaInventarioUsada(ref);
                 msg.style.color = '#27ae60';
                 msg.textContent = productoExistente
                     ? 'Reposición registrada y cantidades sumadas al catálogo correctamente'
-                    : 'Entrada registrada correctamente';
+                    : (publicarV268 ? 'Entrada registrada y prenda publicada en ' + destinoCatalogo.seccion + ' · ' + destinoCatalogo.categoria : 'Entrada registrada correctamente');
                 msg.style.display = 'block';
                 document.getElementById('inv-fecha').value = '';
                 referenciaInventarioManual = false;
@@ -9946,9 +9978,10 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 setTimeout(() => { msg.style.display = 'none'; }, 3000);
             } catch(e) {
                 msg.style.color = '#e74c3c';
-                msg.textContent = 'Error al guardar: ' + e.message;
+                msg.textContent = entradaGuardadaV268 ? 'La entrada se guardó. No la registres de nuevo; recarga para actualizar la pantalla. Detalle: ' + e.message : 'Error al guardar: ' + e.message;
                 msg.style.display = 'block';
             }
+            } finally { window._guardandoEntradaV268 = false; }
         }
 
         async function analizarFotosAntiguasInventario() {
@@ -16351,6 +16384,56 @@ document.addEventListener('DOMContentLoaded', function() {
  }
  restrict();addEventListener('superkids-session-change',()=>setTimeout(restrict,100));setInterval(restrict,900);
 })();
+
+</script>
+<script id="inventario-publicar-v268">
+// V268 — publicación opcional, usando las fotos y cantidades de una entrada nueva.
+function seccionesEntradaV268() { return ['Niñas','Niños','Junior Niñas','Junior Niños','Accesorios','Unisex']; }
+function categoriasEntradaV268(seccion) {
+    const categorias = new Set();
+    (typeof config !== 'undefined' && Array.isArray(config.categorias) ? config.categorias : []).forEach(c => { if(c) categorias.add(String(c)); });
+    (window.productosDB || []).filter(p => p.genero === seccion).forEach(p => { if(p.categoria) categorias.add(String(p.categoria)); });
+    const selector = document.getElementById('nueva-categoria-select');
+    if (selector) Array.from(selector.options).forEach(o => { if(o.value) categorias.add(o.value); });
+    return Array.from(categorias).sort((a,b) => a.localeCompare(b,'es'));
+}
+function productoDesdeEntradaV268(entrada, destino) {
+    const fotos = (entrada.fotoUrls || []).filter(Boolean).slice(0,3);
+    if (!fotos.length || !(Number(entrada.valor)>0)) throw new Error('Falta la foto o el precio para publicar.');
+    const tallas = (entrada.tallas || []).map(t => ({nombre:String(t.talla || t.nombre || '').trim(), stock:Number(t.cantidad)}));
+    if (!tallas.length || tallas.some(t => !t.nombre || !Number.isSafeInteger(t.stock) || t.stock<=0)) throw new Error('Revisa las tallas y cantidades de la entrada.');
+    return {id:'inv-v268-'+encodeURIComponent(entrada.ref),codigo:entrada.ref,nombre:entrada.desc,desc:'',genero:destino.seccion,categoria:destino.categoria,
+        precio:Number(entrada.valor),precioAnterior:null,imagenes:fotos,tallasObj:tallas,stockTotal:tallas.reduce((n,t)=>n+t.stock,0),orden:100,_ts:entrada.timestamp,
+        actualizadoEn:new Date().toISOString(),etiquetaPersonalizada:'¡Nueva Colección!',ventaSeparada:false,opcionesVenta:[]};
+}
+function actualizarAccesoPublicacionV268() {
+    const boton = document.getElementById('inv-publicar-v268');
+    if (boton) boton.style.display = typeof esYohanaInventario === 'function' && esYohanaInventario() ? 'block' : 'none';
+    if (!(typeof esYohanaInventario === 'function' && esYohanaInventario())) document.getElementById('inv-destino-v268')?.remove();
+}
+function abrirPublicacionEntradaV268() {
+    if (!esYohanaInventario() || window._guardandoEntradaV268) return;
+    const files = document.getElementById('inv-foto')?.files;
+    if (!files?.length) return alert('Agrega la foto de la prenda antes de publicarla.');
+    if (!(Number(document.getElementById('inv-valor')?.value)>0)) return alert('Agrega el precio de venta antes de publicar.');
+    document.getElementById('inv-destino-v268')?.remove();
+    const modal = document.createElement('dialog');modal.id='inv-destino-v268';
+    modal.style.cssText='width:min(440px,90vw);max-height:85vh;border:1px solid #efbad6;border-radius:16px;padding:22px;font-family:Nunito,sans-serif;';
+    modal.innerHTML='<h3 style="margin-top:0">Publicar en el catálogo</h3><p>Se usarán la foto, referencia, descripción, precio y cantidades de esta entrada.</p><label for="inv-seccion-v268">Sección</label><select id="inv-seccion-v268" style="display:block;width:100%;padding:10px;margin:6px 0 14px"></select><label for="inv-categoria-v268">Categoría</label><select id="inv-categoria-v268" style="display:block;width:100%;padding:10px;margin:6px 0 18px"></select><p id="inv-confirmacion-v268" style="color:#777"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="inv-cancelar-v268">Cancelar</button><button type="button" id="inv-confirmar-v268">Registrar y publicar</button></div>';
+    const seccion=modal.querySelector('#inv-seccion-v268'),categoria=modal.querySelector('#inv-categoria-v268');
+    function opciones(select,values,placeholder) { select.replaceChildren(new Option(placeholder,''),...values.map(v=>new Option(v,v))); }
+    opciones(seccion,seccionesEntradaV268(),'Selecciona una sección');opciones(categoria,[],'Selecciona una categoría');
+    seccion.onchange=()=>opciones(categoria,categoriasEntradaV268(seccion.value),'Selecciona una categoría');
+    modal.querySelector('#inv-cancelar-v268').onclick=()=>modal.remove();
+    modal.querySelector('#inv-confirmar-v268').onclick=async function() {
+        if (!seccion.value || !categoria.value) return alert('Selecciona sección y categoría.');
+        const destino={seccion:seccion.value,categoria:categoria.value};modal.remove();
+        await guardarEntradaInventario(destino);
+    };
+    document.body.appendChild(modal);modal.showModal();
+}
+addEventListener('superkids-session-change',actualizarAccesoPublicacionV268);
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded',actualizarAccesoPublicacionV268);else actualizarAccesoPublicacionV268();
 
 </script>
 </body></html>
