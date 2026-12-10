@@ -129,7 +129,12 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
       setTimeout(function(){ if (typeof mostrarBuscadorRef === 'function') mostrarBuscadorRef(); if (window.preseleccionarAsesora) window.preseleccionarAsesora(); }, 500);
       document.getElementById('login-overlay') && (document.getElementById('login-overlay').style.display = 'none');
 
-      if (usuarioActual?.rol==='pedidos'){location.replace('/pedidos.html');return;}
+      // V267: el catálogo y Gestión tienen accesos independientes.
+      // Restaurar la sesión de Sury no abre Gestión ni crea un botón en la tienda.
+      if (usuarioActual?.rol==='pedidos') {
+        if (window._setModoEdicion) window._setModoEdicion(false);
+        return;
+      }
       if (usuarioActual) {
         // Actualizar WhatsApp según usuaria
         let waNum = usuarioActual.whatsapp;
@@ -7867,6 +7872,7 @@ table{width:100%;border-collapse:collapse}
         // ─────────────────────────────────────────────────────────────
 
         function toggleAdmin() {
+
             if (!window.usuarioActual) {
                 window.mostrarLoginPanel();
                 return;
