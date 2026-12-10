@@ -36,6 +36,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
 
   // ── ROLES ─────────────────────────────────────────────────
   const ROLES = {
+    'wIZTiNyrxoUKPcOS4z56W3XXQlx2': { nombre: 'Sury', rol: 'pedidos', whatsapp: '573025451526' },
     'F2SHGFQYSuMWlkbQKV8yrKAXgaH3': { nombre: 'Yohana',  rol: 'admin',   whatsapp: '573025451526' },
     'MtQpryHLGYab5v3UjhRZw88CAD63':  { nombre: 'Bibiana', rol: 'asesora', whatsapp: '15512627086', editarPrecio: true },
     'yI067cx29zbmiBOd9wyKcwp0HpF2': { nombre: 'Camila', rol: 'asesora', whatsapp: '573124021441' },
@@ -128,6 +129,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
       setTimeout(function(){ if (typeof mostrarBuscadorRef === 'function') mostrarBuscadorRef(); if (window.preseleccionarAsesora) window.preseleccionarAsesora(); }, 500);
       document.getElementById('login-overlay') && (document.getElementById('login-overlay').style.display = 'none');
 
+      if (usuarioActual?.rol==='pedidos'){location.replace('/pedidos.html');return;}
       if (usuarioActual) {
         // Actualizar WhatsApp según usuaria
         let waNum = usuarioActual.whatsapp;
@@ -456,6 +458,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
     'Yohana': '573025451526',
     'Bibiana': '15512627086',
     'Camila': '573124021441',
+    'Sury': '573025451526',
     'Superkids': '573025451526',
     'Sin asesora': '573025451526'
   });
@@ -1927,7 +1930,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
                 <input type="email" id="cart-correo" name="email" autocomplete="email" placeholder="✉️ Correo electrónico" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 10px; outline: none; box-sizing: border-box;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                 <select id="cart-asesora" aria-label="Asesora que atendió al cliente" style="width:100%;padding:13px 16px;border:2px solid rgb(240,214,245);border-radius:12px;font-size:.95em;margin-bottom:10px;outline:none;box-sizing:border-box;background:white;color:#555;font-family:inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                     <option value="Sin asesora">👩‍💼 ¿Qué asesora te atendió?</option>
-                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Superkids">Superkids</option>
+                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Sury">Sury</option><option value="Superkids">Superkids</option>
                 </select>
                 <textarea id="cart-observaciones" placeholder="📝 Observaciones (opcional)" rows="2" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 16px; outline: none; box-sizing: border-box; resize: none; font-family: inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'"></textarea>
 
@@ -6973,7 +6976,7 @@ table{width:100%;border-collapse:collapse}
 
                 const numOrdenDisplay = ped.numOrden || ('#SK-' + String(ped.num));
                 const tipoVentaActual = (ped.estadoPago === 'APPROVED' || ped.esPruebaWompi || ped.ambientePago === 'sandbox') ? 'Pago Wompi' : (ped.tipoVenta || 'Contraentrega');
-                const tipoVentaOpts = ['Contraentrega','Contado','Recaudo','Pago Wompi'].map(function(op) {
+                const tipoVentaOpts = ['Contraentrega','Contado','Recaudo','Addi','Sistecrédito','Pago Wompi'].map(function(op) {
                     return '<option value="'+op+'"'+(tipoVentaActual===op?' selected':'')+'>'+op+'</option>';
                 }).join('');
                 const transpOpts = ['','Interrapidísimo','Envía','23M&M','Domicilio'].map(function(op) {

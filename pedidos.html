@@ -38,6 +38,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
 
   // ── ROLES ─────────────────────────────────────────────────
   const ROLES = {
+    'wIZTiNyrxoUKPcOS4z56W3XXQlx2': { nombre: 'Sury', rol: 'pedidos', whatsapp: '573025451526' },
     'F2SHGFQYSuMWlkbQKV8yrKAXgaH3': { nombre: 'Yohana',  rol: 'admin',   whatsapp: '573025451526' },
     'MtQpryHLGYab5v3UjhRZw88CAD63':  { nombre: 'Bibiana', rol: 'asesora', whatsapp: '15512627086', editarPrecio: true },
     'yI067cx29zbmiBOd9wyKcwp0HpF2':  { nombre: 'Camila',  rol: 'asesora', whatsapp: '573124021441' },
@@ -220,6 +221,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
 
   function aplicarPermisosPorRol(rol) {
     setTimeout(() => {
+      if(rol==='pedidos'){document.querySelectorAll('.btn-tab').forEach(b=>{const action=String(b.getAttribute('onclick')||'');b.style.display=action.includes("cambiarTab('pedidos')")||/cerrarSesion/i.test(action)?'inline-block':'none';});return;}
       // Inventario visible para todos los roles
       document.querySelectorAll('.btn-tab-inventario').forEach(b => {
         b.style.display = 'inline-block';
@@ -452,6 +454,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
     'Yohana': '573025451526',
     'Bibiana': '15512627086',
     'Camila': '573124021441',
+    'Sury': '573025451526',
     'Superkids': '573025451526',
     'Sin asesora': '573025451526'
   });
@@ -1986,8 +1989,8 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:14px;">
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Desde<input id="rv-desde" type="date" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;"></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Hasta<input id="rv-hasta" type="date" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;"></label>
-                        <label style="font-size:.78em;font-weight:800;color:#475467;">Tipo de venta<select id="rv-tipo" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todos</option><option>Contraentrega</option><option>Contado</option><option>Recaudo</option><option>Pago Wompi</option></select></label>
-                        <label style="font-size:.78em;font-weight:800;color:#475467;">Asesora<select id="rv-asesora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Yohana</option><option>Ángela</option><option>Bibiana</option><option>Camila</option><option>Superkids</option></select></label>
+                        <label style="font-size:.78em;font-weight:800;color:#475467;">Tipo de venta<select id="rv-tipo" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todos</option><option>Contraentrega</option><option>Contado</option><option>Recaudo</option><option>Addi</option><option>Sistecrédito</option><option>Pago Wompi</option></select></label>
+                        <label style="font-size:.78em;font-weight:800;color:#475467;">Asesora<select id="rv-asesora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Yohana</option><option>Ángela</option><option>Bibiana</option><option>Camila</option><option>Sury</option><option>Superkids</option></select></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Buscar referencia<input id="rv-ref" type="search" placeholder="Ej: 2000038" oninput="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Buscar guía<input id="rv-guia" type="search" placeholder="Número o sin guía" oninput="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"></label><label style="font-size:.78em;font-weight:800;color:#475467;">Transportadora<select id="rv-transportadora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Interrapidísimo</option><option>Envía</option><option>23M&amp;M</option><option>Domicilio</option><option value="__sin_transportadora__">Sin transportadora</option></select></label>
                     </div>
@@ -2091,7 +2094,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                 <input type="email" id="cart-correo" placeholder="✉️ Correo electrónico" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 10px; outline: none; box-sizing: border-box;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                 <select id="cart-asesora" aria-label="Asesora que atendió al cliente" style="width:100%;padding:13px 16px;border:2px solid rgb(240,214,245);border-radius:12px;font-size:.95em;margin-bottom:10px;outline:none;box-sizing:border-box;background:white;color:#555;font-family:inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                     <option value="Sin asesora">👩‍💼 ¿Qué asesora te atendió?</option>
-                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Superkids">Superkids</option>
+                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Sury">Sury</option><option value="Superkids">Superkids</option>
                 </select>
                 <textarea id="cart-observaciones" placeholder="📝 Observaciones (opcional)" rows="2" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 16px; outline: none; box-sizing: border-box; resize: none; font-family: inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'"></textarea>
 
@@ -2426,6 +2429,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
 
         function puedeAdjuntarSoportesPedido() {
+            if(window.esSuryPedidosV264?.())return true;
             const uid = window.usuarioActual && window.usuarioActual.uid;
             return [UID_YOHANA, UID_BIBIANA, UID_ANGELA, UID_CAMILA, UID_SUPERKIDS].includes(uid);
         }
@@ -2632,6 +2636,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
 
         function pedidoDebeDescontarStock(pedido) {
+            if(window.esSuryPedidosV264?.())return false;
             if (!pedido || pedido.stockDescontado || pedido._numeroDuplicadoV254 || pedido._numeroRecuperadoV254) return false;
             if (pedido.esPruebaWompi || pedido.tipoVenta === 'Wompi Sandbox') return false;
             if(window.superkidsLecturaPedidosV254.esWompi(pedido))return false; // El servidor gestiona su reserva de stock.
@@ -2704,6 +2709,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
         async function maximoNumeroPedidoFirebase(){return (await contextoSeriePedidosV254()).maximo;}
         async function sincronizarContadorPedidos(minimo,forzar){
+            if(window.esSuryPedidosV264?.())return;
             const f=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),config=await f.getDocFromServer(f.doc(window.db,'config_tienda','serie_pedidos_v254'));if(config.exists())return;
             const n=Number(minimo);if(!Number.isSafeInteger(n)||n<=0||n>=1000000)return;await f.runTransaction(window.db,async tx=>{const ref=f.doc(window.db,'contadores','pedidos'),snap=await tx.get(ref),actual=snap.exists()?Number(snap.data().ultimo||0):0;if(!Number.isSafeInteger(actual)||actual<0||actual>=1000000)throw Error('Revisa el contador.');if(n>actual)tx.set(ref,{ultimo:n},{merge:true});});
         }
@@ -5090,6 +5096,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
 
         async function descontarStockPedido(pedido) {
+            if(window.esSuryPedidosV264?.())return;
             if(window.superkidsLecturaPedidosV254.esWompi(pedido))return;
             if (!pedido || pedido.stockDescontado) return;
             if (pedido.esPruebaWompi || pedido.tipoVenta === 'Wompi Sandbox') {
@@ -5338,6 +5345,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         });
 
         async function persistirPedidoEnFirebase(pedido, numAnteriorPedido, propagarError) {
+            if(window.esSuryPedidosV264?.())throw Error('Sury guarda los cambios mediante el control de pedidos.');
             try {
                 const { collection, query, where, getDocs, doc, setDoc, updateDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
                 const datosPedido = Object.assign({}, pedido, {
@@ -5425,6 +5433,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             msg.style.display = 'block'; msg.style.color = '#56836a'; msg.textContent = 'Guardando cambios...';
             localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
             await persistirPedidoEnFirebase(pedido);
+            await autocompletarEnvioRecaudo23Mym(pedido,false);
             window.superkidsMemoriaClientesV232.remember(pedido, memoriaCheckoutV232);
             guardarClientesGestionDesdePedidos(historialPedidos);
             msg.style.color = '#27ae60'; msg.textContent = '✅ Datos actualizados correctamente';
@@ -7016,6 +7025,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             return esInterPedido(ped) && ped.tipoVenta === 'Recaudo' && ped.modalidadInter === 'contado';
         }
         function calcularComisionRecaudo(ped, subtotal) {
+            if(['contado','addi','sistecredito'].includes(String(ped.tipoVenta||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()))return 0;
             const limpio = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
             if(ped.origen==='sofia-bot'&&['anticipado','contraentrega'].includes(ped.modoPago)) {
                 const carrier=limpio(ped.transportadora);
@@ -8781,7 +8791,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
 
                 // Botón para adjuntar el comprobante de pago — en ENTREGADOS y PAGADOS
                 const comprobantesPedido = obtenerComprobantesPedido(ped);
-                const htmlComprobante = (puedeAdjuntarSoportesPedido() && (estadoActual === 'entregado' || estadoActual === 'pagado')) ? (
+                const htmlComprobante = (puedeAdjuntarSoportesPedido() && (window.esSuryPedidosV264?.() || estadoActual === 'entregado' || estadoActual === 'pagado')) ? (
                     '<div class="tp-comprobante-box">' +
                       '<input type="file" accept="image/*" multiple id="comprobante-input-' + ped.num + '" style="display:none" onchange="subirComprobantePedido(' + ped.num + ', this)">' +
                       '<button type="button" class="tp-btn-comprobante' + (comprobantesPedido.length ? ' tiene-comprobante' : '') + '" id="btn-comprobante-' + ped.num + '" onclick="document.getElementById(\'comprobante-input-' + ped.num + '\').click()">' +
@@ -8802,7 +8812,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
 
                 const numOrdenDisplay = ped.numOrden || ('#SK-' + String(ped.num));
                 const tipoVentaActual = (ped.estadoPago === 'APPROVED' || ped.esPruebaWompi || ped.ambientePago === 'sandbox') ? 'Pago Wompi' : (ped.tipoVenta || 'Contraentrega');
-                const tipoVentaOpts = ['Contraentrega','Contado','Recaudo','Pago Wompi'].map(function(op) {
+                const tipoVentaOpts = ['Contraentrega','Contado','Recaudo','Addi','Sistecrédito','Pago Wompi'].map(function(op) {
                     return '<option value="'+op+'"'+(tipoVentaActual===op?' selected':'')+'>'+op+'</option>';
                 }).join('');
                 const transpOpts = ['','Interrapidísimo','Envía','23M&M','Domicilio'].map(function(op) {
@@ -11428,12 +11438,14 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 return Object.assign({ _clave: clave }, tarifa);
             }).find(function(tarifa) {
                 const ciudadTarifa = textoTarifaNormalizado(tarifa.ciudad || tarifa._clave);
-                return ciudadTarifa === ciudadPedido && es23MymPedido({ transportadora: tarifa.transportadora }) && tarifa.contraentrega === true;
+                return ciudadTarifa === ciudadPedido && es23MymPedido({ transportadora: tarifa.transportadora }) && (String(pedido.tipoVenta||'').trim().toLowerCase()==='contado'||tarifa.contraentrega === true); 
             }) || null;
         }
 
         async function autocompletarEnvioRecaudo23Mym(pedido, avisar) {
-            if (!pedido || !esRecaudo23Mym(pedido)) return false;
+            const contado=String(pedido?.tipoVenta||'').trim().toLowerCase()==='contado';
+            if (!pedido || !(esRecaudo23Mym(pedido)||(contado&&es23MymPedido(pedido)))) return false;
+            const contexto264=JSON.stringify([pedido.tipoVenta,pedido.transportadora,pedido.ciudad,pedido.valorEnvio]);
             if (!String(pedido.ciudad || '').trim()) {
                 if (avisar) alert('Primero registra la ciudad del cliente para calcular el envío de 23M&M.');
                 return false;
@@ -11443,6 +11455,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 // web vacía. Para ciudades que no están en el Excel se conserva
                 // la búsqueda en las tarifas administradas por Yohana.
                 const tarifa = buscarTarifaExcel23Mym(pedido) || buscarTarifaRecaudo23Mym(pedido, await cargarTarifasParaAutocompletar());
+                if(contexto264!==JSON.stringify([pedido.tipoVenta,pedido.transportadora,pedido.ciudad,pedido.valorEnvio]))return false;
                 if (!tarifa || !Number.isFinite(Number(tarifa.valor)) || Number(tarifa.valor) < 0) {
                     if (avisar) alert('No encontré una tarifa de recaudo 23M&M confirmada para ' + pedido.ciudad + '. Revísala en Tarifas de envío.');
                     return false;
@@ -11456,7 +11469,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
                 if (typeof persistirPedidoEnFirebase === 'function') await persistirPedidoEnFirebase(pedido);
                 renderizarPedidosPanel();
-                if (avisar) mostrarToast('✅ Envío 23M&M y comisión del 3 % actualizados', '#168653');
+                if (avisar) mostrarToast(contado?'✅ Envío 23M&M agregado, sin comisión':'✅ Envío 23M&M y comisión del 3 % actualizados', '#168653');
                 return true;
             } catch (error) {
                 console.warn('No se pudo autocompletar la tarifa 23M&M:', error);
@@ -11471,6 +11484,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
 
         let correccionTarifas23MymEnCurso = false;
         async function corregirTarifas23MymExistentes() {
+            if(window.esSuryPedidosV264?.())return false;
             if (correccionTarifas23MymEnCurso) return false;
             const pendientes = (historialPedidos || []).filter(function(pedido) {
                 const tarifa = buscarTarifaExcel23Mym(pedido);
@@ -14348,6 +14362,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
         })();
 
         function cambiarTab(tab) {
+            if(window.esSuryPedidosV264?.()&&tab!=='pedidos')return;
             accesoRespuestasV52();
             if(tab==='respuestas-sofia'){if(!esYohanaInventario())return;cargarRespuestasSofiaV52();}
             document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('activo'));
@@ -16302,6 +16317,39 @@ document.addEventListener('DOMContentLoaded', function() {
  await load();
  }
  const style=el('style');style.textContent='#secuencia-v254-panel{position:fixed;inset:0;z-index:2147483550;background:#30243899;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#secuencia-v254-panel section{background:white;color:#40324b;border-radius:18px;padding:20px;width:100%;max-width:900px;max-height:92dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#secuencia-v254-panel p{line-height:1.45}#secuencia-v254-panel label{display:block;margin:10px 0}#secuencia-v254-panel input,#secuencia-v254-panel select{max-width:100%;padding:10px;border:1px solid #c9b2d9;border-radius:8px;font-size:16px}#secuencia-v254-panel button{padding:10px 14px;margin:6px;border:1px solid #c9b2d9;background:#fcf5ff;color:#6c408a;border-radius:9px;cursor:pointer}#secuencia-v254-panel button:disabled{opacity:.5}';document.head.append(style);new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
+})();
+
+</script>
+<script id="sury-pedidos-v264">
+(function(){
+ const UID='wIZTiNyrxoUKPcOS4z56W3XXQlx2',API='https://superkids-pagos-api.superkids-babys.workers.dev';
+ const allowed=['nom','cc','tel','correo','dir','barrio','ciudad','departamento','observaciones','tipoVenta','transportadora','modalidadInter','valorEnvio','comprobantesUrls','comprobanteUrl'];
+ window.esSuryPedidosV264=()=>window.usuarioActual?.uid===UID;
+ const esSury=window.esSuryPedidosV264,pending=new Set();
+ async function api(path,body){const uid=window.usuarioActual?.uid,token=await window.obtenerTokenSesion?.();if(uid!==UID||!token)throw Error('La sesión no está autorizada');const r=await fetch(API+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)}),data=await r.json();if(window.usuarioActual?.uid!==uid)throw Error('La sesión cambió');if(!r.ok||!data.ok)throw Error(data.error||'No fue posible guardar');return data;}
+ async function save(ped,changes){if(!ped?._firebaseId)throw Error('Actualiza la lista para identificar el pedido');if(pending.has(ped._firebaseId))throw Error('Espera a que termine el guardado anterior');pending.add(ped._firebaseId);try{const result=await api('/gestion/pedidos-sury',{documentoId:ped._firebaseId,cambios:changes});Object.assign(ped,changes,result.cambios);localStorage.setItem('pedidosV36',JSON.stringify(historialPedidos));return true;}finally{pending.delete(ped._firebaseId);}}
+ window.guardarCambiosSuryV264=save;
+ function row(num){return historialPedidos.find(p=>String(p.num)===String(num));}
+ function error(e){alert('No se guardó el cambio: '+e.message);renderizarPedidosPanel();}
+ function guard(name,handler){const original=window[name];if(typeof original!=='function')return;window[name]=function(...args){return esSury()?handler(...args):original.apply(this,args);};}
+ guard('cambiarTab',tab=>{if(tab==='pedidos'){document.querySelectorAll('.seccion-tab').forEach(e=>e.classList.toggle('activo',e.id==='tab-pedidos'));document.querySelectorAll('.btn-tab').forEach(e=>e.classList.toggle('activo',String(e.getAttribute('onclick')).includes("cambiarTab('pedidos')")));renderizarPedidosPanel();}});
+ guard('cambiarTipoVenta',async(num,value)=>{try{const ped=row(num);if(ped)await save(ped,{tipoVenta:String(value)});renderizarPedidosPanel();}catch(e){error(e);}});
+ guard('cambiarTransportadora',async(num,value)=>{try{const ped=row(num);if(ped)await save(ped,{transportadora:String(value)});renderizarPedidosPanel();}catch(e){error(e);}});
+ guard('cambiarModalidadInter',async(num,value)=>{try{const ped=row(num);if(ped)await save(ped,{modalidadInter:String(value)});renderizarPedidosPanel();}catch(e){error(e);}});
+ guard('guardarDatosClientePedido',async()=>{const num=document.getElementById('edit-cli-pedido-num')?.value,ped=row(num),msg=document.getElementById('edit-cli-msg');if(!ped)return;try{const fields={nom:'nom',cc:'cc',tel:'tel',correo:'correo',dir:'dir',barrio:'barrio',ciudad:'ciudad',obs:'observaciones'},patch={};for(const [id,key]of Object.entries(fields))patch[key]=document.getElementById('edit-cli-'+id).value.trim();if(!patch.nom||!patch.tel||!patch.dir)throw Error('Completa nombre, teléfono y dirección');await save(ped,patch);cerrarEditarDatosClientePedido();renderizarPedidosPanel();}catch(e){if(msg){msg.style.display='block';msg.textContent='No se guardó: '+e.message;}else error(e);}});
+ guard('actualizarPedidoDesdePrefactura',async(ref,changes)=>{const ped=row(ref.num);if(!ped)throw Error('Pedido no encontrado');const patch={};for(const key of allowed)if(Object.hasOwn(changes,key))patch[key]=changes[key];if(!Object.keys(patch).length)throw Error('Solo puedes editar datos del cliente, pago y envío');await save(ped,patch);renderizarPedidosPanel();});
+ guard('autocompletarEnvioRecaudo23Mym',async num=>{try{const ped=row(num);if(ped)await save(ped,{tipoVenta:ped.tipoVenta,transportadora:ped.transportadora});renderizarPedidosPanel();}catch(e){error(e);}});
+ guard('subirComprobantePedido',async(num,input)=>{const ped=row(num);if(!ped)return;const files=Array.from(input.files||[]).slice(0,2);if(!files.length)return;try{if(obtenerComprobantesPedido(ped).length+files.length>2)throw Error('Este pedido admite dos comprobantes. Para reemplazar uno existente consulta a Yohana.');const urls=[];for(const file of files){const blob=await crearVarianteImagen(file,1000,280*1024),imageData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('No se pudo leer la imagen'));reader.readAsDataURL(blob);});const result=await api('/gestion/comprobante-sury',{requestId:crypto.randomUUID(),imageData});urls.push(result.url);}const old=obtenerComprobantesPedido(ped),all=[...new Set([...old,...urls])];if(all.length>2&&!confirm('Se conservarán los dos comprobantes más recientes. ¿Continuar?'))return;await save(ped,{comprobantesUrls:all.slice(-2)});renderizarPedidosPanel();}catch(e){error(e);}finally{input.value='';}});
+ guard('eliminarComprobantePedido',async()=>alert('La eliminación de comprobantes requiere revisión de Yohana. Puedes agregar uno nuevo.'));
+ for(const name of ['cambiarEstadoPedido','anularFactura','eliminarPedido','abrirEditarPrendasPedido','cambiarDescuentoPedido','duplicarPedido'])guard(name,()=>alert('Sury tiene acceso a datos del cliente, pago, envío y comprobantes.'));
+ window.imprimirFacturaBaseSuryV264=window.imprimirFactura;
+ guard('imprimirFactura',num=>{window.imprimirFacturaBaseSuryV264(num);setTimeout(()=>{const doc=document.getElementById('iframe-factura-en-app')?.contentDocument;if(!doc)return;doc.querySelectorAll('.precio-editable,#fac-num-orden').forEach(e=>{e.contentEditable='false';e.style.border='none';});},150);});
+ function restrict(){
+  const active=esSury();if(!active)document.querySelectorAll('[data-sury-disabled]').forEach(e=>{e.disabled=e.dataset.suryDisabled==='1';delete e.dataset.suryDisabled;});document.body.classList.toggle('sury-pedidos-v264',active);
+  document.querySelectorAll('.btn-tab').forEach(b=>{if(active){if(!Object.hasOwn(b.dataset,'suryDisplay'))b.dataset.suryDisplay=b.style.display;const action=String(b.getAttribute('onclick')||'');b.style.display=action.includes("cambiarTab('pedidos')")||/cerrarSesion/i.test(action)?'inline-block':'none';}else if(Object.hasOwn(b.dataset,'suryDisplay')){b.style.display=b.dataset.suryDisplay;delete b.dataset.suryDisplay;}});
+  if(active){document.querySelectorAll('.seccion-tab').forEach(e=>e.classList.toggle('activo',e.id==='tab-pedidos'));document.querySelectorAll('#tab-pedidos select[onchange*="cambiarEstadoPedido"],#tab-pedidos select[onchange*="cambiarAsesoraPedido"]').forEach(e=>{if(!Object.hasOwn(e.dataset,'suryDisabled'))e.dataset.suryDisabled=e.disabled?'1':'0';e.disabled=true;});document.querySelectorAll('#tab-pedidos button[onclick*="eliminarComprobantePedido"],#tab-pedidos button[onclick*="notificar"],#tab-pedidos button[onclick*="renovar"],#tab-pedidos button[onclick*="Guia"]').forEach(e=>e.style.display='none');}
+ }
+ restrict();addEventListener('superkids-session-change',()=>setTimeout(restrict,100));setInterval(restrict,900);
 })();
 
 </script>
