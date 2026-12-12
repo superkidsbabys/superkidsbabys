@@ -5890,7 +5890,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         // Lee directamente de productosDB. No crea colecciones nuevas.
         // No modifica descontarStockPedido ni devolverStockPedido.
 
-        var _TALLA_ORDEN = ['0M','3M','6M','9M','12M','18M','24M','36M','2T','3T','4T','5T','6T','7T','8T','10T','12T','14T','XS','S','M','L','XL','XXL','Única'];
+        var _TALLA_ORDEN = ['0M','3M','6M','9M','12M','18M','24M','36M','2T','3T','4T','5T','6T','7T','8T','10T','12T','14T','XS','S','M','L','XL','XXL','XXXL','Única'];
 
         function _ordenarTallas(tallas) {
             return tallas.slice().sort(function(a, b) {
@@ -9403,7 +9403,8 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
         var INV_GRUPOS_TALLAS = [
             { titulo: 'Bebes 0M a 36M', tallas: ['0M','3M','6M','9M','12M','18M','24M','36M'] },
             { titulo: 'Ninos 2T a 10T', tallas: ['2T','3T','4T','5T','6T','7T','8T','9T','10T'] },
-            { titulo: 'Juvenil 11T a 16T', tallas: ['11T','12T','13T','14T','15T','16T'] }
+            { titulo: 'Juvenil 11T a 16T', tallas: ['11T','12T','13T','14T','15T','16T'] },
+            { titulo: 'Tallas S a XXXL', tallas: ['S','M','L','XL','XXL','XXXL'] }
         ];
 
         function renderizarTallasInventario(valores) {
@@ -11860,7 +11861,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
         const CLAVE_RESPALDOS_MUDANZA = 'superkidsInventarioMudanzaRespaldosV1';
         const CLAVE_FECHA_MUDANZA_LOCAL = 'superkidsInventarioMudanzaFechaLocalV1';
         const DOCUMENTO_MUDANZA_NUBE = 'inventario_mudanza_yohana';
-        const TALLAS_MUDANZA = ['0M','1M','3M','6M','9M','12M','15M','18M','24M','2T','3T','4T','5T','6T','7T','8T','9T','10T','11T','12T','13T','14T','15T','16T'];
+        const TALLAS_MUDANZA = ['0M','1M','3M','6M','9M','12M','15M','18M','24M','2T','3T','4T','5T','6T','7T','8T','9T','10T','11T','12T','13T','14T','15T','16T','S','M','L','XL','XXL','XXXL'];
         let inventarioMudanza = {};
         let temporizadorSincronizacionMudanza = null;
         let cancelarEscuchaMudanzaNube = null;
@@ -12745,7 +12746,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
         const CLAVE_RESPALDOS_FISICO_CAMILA = 'superkidsInventarioFisicoCamilaRespaldosV1';
         const CLAVE_FECHA_FISICO_CAMILA_LOCAL = 'superkidsInventarioFisicoCamilaFechaLocalV1';
         const DOCUMENTO_FISICO_CAMILA_NUBE = 'yI067cx29zbmiBOd9wyKcwp0HpF2';
-        const TALLAS_FISICO_CAMILA = ['0M','1M','3M','6M','9M','12M','15M','18M','24M','2T','3T','4T','5T','6T','7T','8T','9T','10T','11T','12T','13T','14T','15T','16T'];
+        const TALLAS_FISICO_CAMILA = ['0M','1M','3M','6M','9M','12M','15M','18M','24M','2T','3T','4T','5T','6T','7T','8T','9T','10T','11T','12T','13T','14T','15T','16T','S','M','L','XL','XXL','XXXL'];
         let inventarioFisicoCamila = {};
         let temporizadorSincronizacionFisicoCamila = null;
         let cancelarEscuchaFisicoCamilaNube = null;
@@ -13577,7 +13578,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
         const CLAVE_RESPALDOS_FISICO_SUPERKIDS = 'superkidsInventarioFisicoSuperkidsRespaldosV1';
         const CLAVE_FECHA_FISICO_SUPERKIDS_LOCAL = 'superkidsInventarioFisicoSuperkidsFechaLocalV1';
         const DOCUMENTO_FISICO_SUPERKIDS_NUBE = 'moE4Gfg34AUx7VCjTyzXt5uX9hF2';
-        const TALLAS_FISICO_SUPERKIDS = ['0M','1M','3M','6M','9M','12M','15M','18M','24M','2T','3T','4T','5T','6T','7T','8T','9T','10T','11T','12T','13T','14T','15T','16T'];
+        const TALLAS_FISICO_SUPERKIDS = ['0M','1M','3M','6M','9M','12M','15M','18M','24M','2T','3T','4T','5T','6T','7T','8T','9T','10T','11T','12T','13T','14T','15T','16T','S','M','L','XL','XXL','XXXL'];
         let inventarioFisicoSuperkids = {};
         let temporizadorSincronizacionFisicoSuperkids = null;
         let cancelarEscuchaFisicoSuperkidsNube = null;

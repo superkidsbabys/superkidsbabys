@@ -6219,7 +6219,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
         // Lee directamente de productosDB. No crea colecciones nuevas.
         // No modifica descontarStockPedido ni devolverStockPedido.
 
-        var _TALLA_ORDEN = ['0M','3M','6M','9M','12M','18M','24M','36M','2T','3T','4T','5T','6T','7T','8T','10T','12T','14T','XS','S','M','L','XL','XXL','Única'];
+        var _TALLA_ORDEN = ['0M','3M','6M','9M','12M','18M','24M','36M','2T','3T','4T','5T','6T','7T','8T','10T','12T','14T','XS','S','M','L','XL','XXL','XXXL','Única'];
 
         function _ordenarTallas(tallas) {
             return tallas.slice().sort(function(a, b) {
@@ -7305,7 +7305,8 @@ table{width:100%;border-collapse:collapse}
         var INV_GRUPOS_TALLAS = [
             { titulo: 'Bebes 0M a 36M', tallas: ['0M','3M','6M','9M','12M','18M','24M','36M'] },
             { titulo: 'Ninos 2T a 10T', tallas: ['2T','3T','4T','5T','6T','7T','8T','9T','10T'] },
-            { titulo: 'Juvenil 11T a 16T', tallas: ['11T','12T','13T','14T','15T','16T'] }
+            { titulo: 'Juvenil 11T a 16T', tallas: ['11T','12T','13T','14T','15T','16T'] },
+            { titulo: 'Tallas S a XXXL', tallas: ['S','M','L','XL','XXL','XXXL'] }
         ];
 
         function renderizarTallasInventario(valores) {
