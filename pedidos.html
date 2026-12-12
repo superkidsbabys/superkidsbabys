@@ -10119,6 +10119,14 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                         +(e.obs ? '<div style="font-size:0.78em;color:#666;background:#f8f8f8;padding:6px 10px;border-radius:8px;margin-bottom:6px;">'+e.obs+'</div>' : '')
                         +'<button onclick="eliminarEntradaInventario(\'' + docSnap.id + '\')" style="background:#fde8e8;color:#e74c3c;border:1px solid #f5c6c6;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:0.78em;font-weight:700;">Eliminar</button>'
                         +(window.usuarioActual && (perfilOperativoV250(window.usuarioActual?.uid) || window.usuarioActual.uid === 'MtQpryHLGYab5v3UjhRZw88CAD63') ? '<button data-id="'+docSnap.id+'" data-ref="'+(e.ref||'')+'" data-desc="'+encodeURIComponent(e.desc||'')+'" data-valor="'+Number(e.valor||0)+'" data-tallas="'+encodeURIComponent(JSON.stringify(e.tallas||[]))+'" data-fotos="'+encodeURIComponent(JSON.stringify(fotosEntrada))+'" onclick="abrirEditarEntradaBtn(this)" style="background:#e8f5e9;color:#1a7a4a;border:1px solid #a8e6c1;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:0.78em;font-weight:700;margin-left:6px;">Editar</button>' : '') + '</div>';
+                    if (typeof puedeImprimirEtiquetasEntrada === 'function' && puedeImprimirEtiquetasEntrada()) {
+                        const reimprimir = document.createElement('button');
+                        reimprimir.type = 'button';reimprimir.className = 'reimprimir-entrada-v275';
+                        reimprimir.textContent = '🖨️ Reimprimir etiquetas';
+                        reimprimir.style.cssText = 'background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.78em;font-weight:800;margin:6px 0 0 6px;';
+                        reimprimir.onclick = function() { window.abrirReimpresionEntradaV275(docSnap.id); };
+                        card.lastElementChild.appendChild(reimprimir);
+                    }
                     cont.appendChild(card);
                 });
                 if (snap.size === 200) {
@@ -16445,6 +16453,94 @@ function abrirPublicacionEntradaV268() {
 }
 addEventListener('superkids-session-change',actualizarAccesoPublicacionV268);
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded',actualizarAccesoPublicacionV268);else actualizarAccesoPublicacionV268();
+
+</script>
+<script id="reimprimir-entrada-v275">
+(function(){
+ let secuencia=0;
+ const permiso=uid=>window.usuarioActual?.uid===uid && typeof puedeImprimirEtiquetasEntrada==='function' && puedeImprimirEtiquetasEntrada();
+ function cerrar(){secuencia++;document.getElementById('reimprimir-entrada-v275')?.remove();}
+ function tallasDeEntrada(entrada){
+  const agrupadas=new Map();
+  for(const item of Array.isArray(entrada.tallas)?entrada.tallas:[]){
+   const talla=normalizarTallaMudanza(item.talla),cantidad=Number(item.cantidad||0);
+   if(!Number.isSafeInteger(cantidad)||cantidad<0)throw Error('La entrada tiene una cantidad inválida.');
+   if(!talla||!cantidad)continue;
+   agrupadas.set(talla,(agrupadas.get(talla)||0)+cantidad);
+  }
+  if(!agrupadas.size)throw Error('Esta entrada no tiene tallas con cantidades guardadas.');
+  return [...agrupadas].map(([talla,cantidad])=>({talla,cantidad}));
+ }
+ window.abrirReimpresionEntradaV275=async function(documentoId){
+  const uid=window.usuarioActual?.uid;
+  if(!permiso(uid))return alert('Tu sesión no tiene permiso para imprimir etiquetas de entrada.');
+  cerrar();const solicitud=secuencia;
+  try{
+   if(!window.db)throw Error('Espera a que termine de cargar Gestión.');
+   const sdk=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+   if(!permiso(uid)||solicitud!==secuencia)return;
+   const snapshot=await sdk.getDocFromServer(sdk.doc(window.db,'inventario_mercancia',String(documentoId)));
+   if(!permiso(uid)||solicitud!==secuencia)return;
+   if(!snapshot.exists())throw Error('Esta entrada ya no está guardada. Actualiza el historial.');
+   const entrada=snapshot.data(),ref=String(entrada.ref||'').trim(),tallas=tallasDeEntrada(entrada);
+   if(!ref)throw Error('La entrada no tiene referencia.');
+   const modal=document.createElement('dialog');modal.id='reimprimir-entrada-v275';
+   modal.style.cssText='width:min(560px,94vw);max-height:88vh;overflow:auto;border:1px solid #bfdbfe;border-radius:16px;padding:20px;font-family:Nunito,Arial,sans-serif;';
+   modal.innerHTML='<h3 style="margin-top:0">Reimprimir etiquetas de entrada</h3><p id="reimp-detalle-v275" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><p style="font-size:.86em;color:#555">Elige cuántas etiquetas necesitas por talla. Esto no modifica la entrada ni el inventario.</p><div id="reimp-tallas-v275" style="display:grid;gap:8px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button id="reimp-restaurar-v275" type="button">Usar cantidades de la entrada</button><button id="reimp-limpiar-v275" type="button">Limpiar cantidades</button></div><p id="reimp-total-v275" role="status" style="font-weight:800"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="reimp-cerrar-v275">Cerrar</button><button type="button" id="reimp-imprimir-v275" style="background:#2563eb;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:800">Reimprimir etiquetas</button></div>';
+   modal.querySelector('#reimp-detalle-v275').textContent='REF: '+ref+' · '+String(entrada.desc||'')+'\nEntrada: '+String(entrada.fecha||'Sin fecha')+(entrada.registradoPor?' · '+entrada.registradoPor:'');
+   const lista=modal.querySelector('#reimp-tallas-v275'),campos=[];
+   for(const item of tallas){
+    const fila=document.createElement('label');fila.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid #dbeafe;border-radius:8px;';
+    const texto=document.createElement('span');texto.textContent=item.talla+' · Ingresadas: '+item.cantidad;
+    const input=document.createElement('input');input.type='number';input.min='0';input.max='500';input.step='1';input.value=String(item.cantidad);input.dataset.talla=item.talla;input.setAttribute('aria-label','Etiquetas talla '+item.talla);input.style.cssText='width:88px;padding:8px;border:1px solid #93c5fd;border-radius:6px;';
+    fila.append(texto,input);lista.appendChild(fila);campos.push({input,...item});
+   }
+   const boton=modal.querySelector('#reimp-imprimir-v275'),estado=modal.querySelector('#reimp-total-v275');let imprimiendo=false;
+   function seleccion(){return campos.map(c=>({talla:c.talla,cantidad:Number(c.input.value||0)}));}
+   function actualizar(){const valores=seleccion(),valida=valores.every(x=>Number.isSafeInteger(x.cantidad)&&x.cantidad>=0&&x.cantidad<=500),total=valores.reduce((n,x)=>n+x.cantidad,0);boton.disabled=imprimiendo||!valida||total<1||total>500;estado.textContent=valida?'Total: '+total+' etiquetas'+(total>500?' · Máximo 500 por impresión; reduce las cantidades.':''):'Escribe cantidades enteras entre 0 y 500.';}
+   campos.forEach(c=>c.input.oninput=actualizar);
+   modal.querySelector('#reimp-restaurar-v275').onclick=()=>{campos.forEach(c=>c.input.value=String(c.cantidad));actualizar();};
+   modal.querySelector('#reimp-limpiar-v275').onclick=()=>{campos.forEach(c=>c.input.value='0');actualizar();};
+   modal.querySelector('#reimp-cerrar-v275').onclick=cerrar;
+   modal.addEventListener('cancel',()=>{secuencia++;});
+   boton.onclick=async()=>{
+    if(!permiso(uid))return cerrar();
+    const valores=seleccion();if(valores.some(x=>!Number.isSafeInteger(x.cantidad)||x.cantidad<0||x.cantidad>500))return actualizar();
+    const etiquetas=valores.flatMap(x=>Array.from({length:x.cantidad},()=>({ref,talla:x.talla})));if(!etiquetas.length||etiquetas.length>500)return actualizar();
+    if(!confirm('Se reimprimirán '+etiquetas.length+' etiquetas de la entrada '+ref+' ('+String(entrada.fecha||'sin fecha')+'). ¿Continuar?'))return;
+    imprimiendo=true;actualizar();try{await imprimirEtiquetasGuardadasV275(ref,etiquetas,boton,uid);}finally{imprimiendo=false;actualizar();}
+   };
+   document.body.appendChild(modal);actualizar();modal.showModal();
+  }catch(e){if(permiso(uid)&&solicitud===secuencia)alert('No se pudieron cargar las etiquetas: '+e.message);}
+ };
+ addEventListener('superkids-session-change',cerrar);
+ // La función de impresión se incorpora con la misma plantilla que la impresión de entradas.
+ async function imprimirEtiquetasGuardadasV275(ref,etiquetas,boton,uid){
+if(!permiso(uid))return;
+            const ventana = window.open('', '_blank', 'width=960,height=720');
+            if (!ventana) return alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para superkidsbabys.com.');
+            ventana.document.write('<!doctype html><title>Preparando etiquetas...</title><body style="font-family:Arial;text-align:center;padding:40px;">Preparando '+etiquetas.length+' etiquetas DYMO…</body>');
+            ventana.document.close();
+            if (boton) { boton.disabled=true; boton.textContent='⏳ Preparando...'; }
+            try {
+                await cargarCodigoBarrasMudanza();
+                if (!permiso(uid)) throw Error('La sesión cambió; vuelve a abrir la entrada.');
+                const paanteriors = etiquetas.map(function(etiqueta) {
+                    return '<section class="etiqueta"><div class="codigo">'+svgCodigoBarrasMudanza(codigoInternoTalla(etiqueta.ref,etiqueta.talla))+'</div><div class="referencia">'+escapeHtml(etiqueta.ref)+'</div><div class="talla">'+escapeHtml(etiqueta.talla)+'</div></section>';
+                }).join('');
+                ventana.document.open();
+                ventana.document.write('<!doctype html><html><head><meta charset="UTF-8"><title>Etiquetas '+escapeHtml(ref)+'</title><style>@page{size:89mm 28mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white;font-family:Arial,sans-serif}.etiqueta{width:89mm;height:28mm;margin:0;padding:1.5mm 5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;page-break-after:always;break-after:page}.etiqueta:last-child{page-break-after:auto;break-after:auto}.codigo{width:76mm;height:10.5mm;display:flex;align-items:center;justify-content:center}.codigo svg{width:100%;height:100%;display:block}.referencia{font-size:13pt;font-weight:800;line-height:1.05;margin-top:.4mm;letter-spacing:.6mm}.talla{font-size:18pt;font-weight:900;line-height:1.05;margin-top:.8mm}</style></head><body>'+paanteriors+'<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},250)});window.addEventListener("afterprint",function(){window.close()});<\/script></body></html>');
+                ventana.document.close();
+            } catch(error) {
+                try { ventana.close(); } catch(e) {}
+                console.error('Error preparando etiquetas de entrada:', error);
+                alert('No se pudieron preparar las etiquetas: '+(error.message || error));
+            } finally {
+                if (boton) { boton.disabled=false; boton.textContent='Reimprimir etiquetas'; }
+            }
+
+}
+})();
 
 </script>
 </body></html>
