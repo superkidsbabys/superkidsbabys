@@ -1835,6 +1835,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                             <button id="btn-reporte-conteo-rapido" onclick="exportarReporteConteoRapido()" style="display:none;background:linear-gradient(135deg,#b7791f,#d69e2e);color:white;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:900;font-size:0.88em;font-family:Nunito,sans-serif;box-shadow:0 3px 10px rgba(183,121,31,.25);">📋 Reporte de conteos</button>
                             <button id="btn-inventario-entregado-venta" onclick="abrirInventarioEntregadoVenta()" style="display:none;background:linear-gradient(135deg,#be185d,#db2777);color:white;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:900;font-size:0.88em;font-family:Nunito,sans-serif;box-shadow:0 3px 10px rgba(190,24,93,.25);">🏷️ Inventario Ofertas</button>
                             <button id="btn-balance-inventario" onclick="abrirBalanceInventario()" style="display:none;background:linear-gradient(135deg,#0f766e,#0891b2);color:white;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:900;font-size:0.88em;font-family:Nunito,sans-serif;box-shadow:0 3px 10px rgba(8,145,178,.25);">💰 Balance $ / USD</button>
+                            <button id="btn-actualizar-catalogo-v278" type="button" data-actualizar-catalogo-v278 style="display:none;background:#0f766e;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:900;cursor:pointer" onclick="actualizarCatalogoPublicoV278(this,document.getElementById('estado-catalogo-v278'))">🔄 Actualizar catálogo público</button>
                             <button id="btn-exportar-stock-excel" onclick="exportarStockActualExcel()" style="background:linear-gradient(135deg,#1d8f4e,#29b765);color:white;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:800;font-size:0.88em;font-family:Nunito,sans-serif;box-shadow:0 3px 10px rgba(29,143,78,.3);">📊 Exportar Excel</button>
                             <button id="btn-exportar-stock-pdf" onclick="exportarStockActualPDF()" style="background:linear-gradient(135deg,#8e44ad,#9b59b6);color:white;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:800;font-size:0.88em;font-family:Nunito,sans-serif;box-shadow:0 3px 10px rgba(142,68,173,0.3);">🖨️ Exportar PDF</button>
                         </div>
@@ -1852,6 +1853,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                     </div>
 
                     <!-- Resumen -->
+                    <p id="estado-catalogo-v278" role="status" style="display:none;font-weight:800;overflow-wrap:anywhere"></p>
                     <div id="stock-resumen" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;"></div>
 
                     <!-- Tabla -->
@@ -15457,6 +15459,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const top=el('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px';top.append(el('h2','🛡️ Actividad del equipo'));
     const close=el('button','Cerrar');close.onclick=()=>modal.style.display='none';top.append(close);card.append(top);
     const status=el('p','Cargando actividad…');status.id='sk-activity-status';card.append(status);
+    if(current()?.uid===YOHANA_UID){const actualizar=el('button','🔄 Actualizar catálogo público');actualizar.type='button';actualizar.id='sk-actualizar-catalogo-v278';actualizar.setAttribute('data-actualizar-catalogo-v278','');actualizar.style.cssText='background:#0f766e;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:800;margin:0 0 12px;cursor:pointer';const resultado=el('p','');resultado.id='sk-resultado-catalogo-v278';resultado.setAttribute('role','status');actualizar.onclick=()=>window.actualizarCatalogoPublicoV278(actualizar,resultado);card.append(actualizar,resultado);}
+
     const list=el('div');list.id='sk-activity-list';list.style.cssText='display:grid;gap:8px;max-height:65vh;overflow:auto';card.append(list);modal.append(card);document.body.append(modal);loadActivity(modal);
   }
   async function loadActivity(modal){
@@ -16547,6 +16551,41 @@ if(!permiso(uid))return;
             }
 
 }
+})();
+
+</script>
+<script id="actualizar-catalogo-v278">
+(function(){
+ const UID='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',API='https://superkids-pagos-api.superkids-babys.workers.dev';let ocupado=false;
+ const autorizada=()=>window.usuarioActual?.uid===UID;
+ function permisos(){document.querySelectorAll('[data-actualizar-catalogo-v278]').forEach(b=>{b.style.display=autorizada()?'inline-block':'none';b.disabled=ocupado;});}
+ window.actualizarCatalogoPublicoV278=async function(boton,estado){
+  if(!autorizada())return alert('Esta actualización manual está disponible para Yohana.');
+  if(ocupado)return;ocupado=true;permisos();if(boton)boton.disabled=true;let actualizado=false;
+  function mensaje(texto,error){if(estado){estado.style.display='block';estado.style.color=error?'#b45309':'#166534';estado.textContent=texto;}}
+  try{
+   mensaje('Actualizando el catálogo desde las prendas guardadas…');
+   const token=await window.obtenerTokenSesion?.();if(!token||!autorizada())throw Error('Vuelve a iniciar sesión como Yohana.');
+   const respuesta=await fetch(API+'/catalogo-publico',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'}),resultado=await respuesta.json();
+   if(!autorizada())throw Error('La sesión cambió.');
+   if(!respuesta.ok||!resultado.ok)throw Error(resultado.error||'No se pudo actualizar el catálogo público.');
+   actualizado=true;
+   const vista=await fetch(API+'/catalogo-publico?actualizado='+encodeURIComponent(resultado.version||Date.now()),{cache:'no-store'}),catalogo=await vista.json();
+   if(!autorizada())throw Error('La sesión cambió.');
+   if(!vista.ok||!Array.isArray(catalogo.productos)||Number(catalogo.version)<Number(resultado.version))throw Error('La vista de Gestión necesita una recarga.');
+   if(typeof productosDB!=='undefined')productosDB=catalogo.productos;
+   window.productosDB=catalogo.productos;
+   localStorage.setItem('productosV36',JSON.stringify(catalogo.productos));
+   if(typeof renderizarFiltroTallas==='function')renderizarFiltroTallas();
+   if(typeof renderStockActual==='function')renderStockActual();
+   if(typeof renderizarCatalogo==='function')renderizarCatalogo();
+   mensaje('Catálogo público actualizado: '+catalogo.productos.length+' prendas. La vista de Inventario también se actualizó.');
+   return {ok:true,total:catalogo.productos.length};
+  }catch(e){if(autorizada())mensaje(actualizado?'El catálogo público ya se actualizó. Recarga Gestión para verlo. Detalle: '+e.message:'No se pudo actualizar: '+e.message,true);return {ok:false,actualizado};}
+  finally{ocupado=false;permisos();if(boton)boton.disabled=false;}
+ };
+ addEventListener('superkids-session-change',permisos);
+ if(document.readyState==='loading')addEventListener('DOMContentLoaded',permisos);else permisos();
 })();
 
 </script>
