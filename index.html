@@ -37,6 +37,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
   // ── ROLES ─────────────────────────────────────────────────
   const ROLES = {
     'wIZTiNyrxoUKPcOS4z56W3XXQlx2': { nombre: 'Sury', rol: 'pedidos', whatsapp: '573025451526' },
+    'yi2MXZ4egScIw2GOJBcfQtGkNzh1': { nombre: 'Mariana', rol: 'pedidos', whatsapp: '573025451526' },
     'F2SHGFQYSuMWlkbQKV8yrKAXgaH3': { nombre: 'Yohana',  rol: 'admin',   whatsapp: '573025451526' },
     'MtQpryHLGYab5v3UjhRZw88CAD63':  { nombre: 'Bibiana', rol: 'asesora', whatsapp: '15512627086', editarPrecio: true },
     'yI067cx29zbmiBOd9wyKcwp0HpF2': { nombre: 'Camila', rol: 'asesora', whatsapp: '573124021441' },
@@ -464,6 +465,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
     'Bibiana': '15512627086',
     'Camila': '573124021441',
     'Sury': '573025451526',
+    'Mariana': '573025451526',
     'Superkids': '573025451526',
     'Sin asesora': '573025451526'
   });
@@ -1935,7 +1937,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
                 <input type="email" id="cart-correo" name="email" autocomplete="email" placeholder="✉️ Correo electrónico" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 10px; outline: none; box-sizing: border-box;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                 <select id="cart-asesora" aria-label="Asesora que atendió al cliente" style="width:100%;padding:13px 16px;border:2px solid rgb(240,214,245);border-radius:12px;font-size:.95em;margin-bottom:10px;outline:none;box-sizing:border-box;background:white;color:#555;font-family:inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                     <option value="Sin asesora">👩‍💼 ¿Qué asesora te atendió?</option>
-                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Sury">Sury</option><option value="Superkids">Superkids</option>
+                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Sury">Sury</option><option value="Mariana">Mariana</option><option value="Superkids">Superkids</option>
                 </select>
                 <textarea id="cart-observaciones" placeholder="📝 Observaciones (opcional)" rows="2" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 16px; outline: none; box-sizing: border-box; resize: none; font-family: inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'"></textarea>
 
@@ -6871,6 +6873,8 @@ table{width:100%;border-collapse:collapse}
 
         // ── CONFIGURACIÓN DE TRANSPORTADORAS ─────────────────────────────────
         const TRANSPORTADORAS_CONFIG = [
+            { key:'Entrega en oficina', label:'Entrega en oficina', logo:'<div style="font-weight:900;color:#475569">🏢 Entrega en oficina</div>', color:'#475569', colorLight:'#f1f5f9', border:'#cbd5e1' },
+            { key:'Servientrega', label:'Servientrega', logo:'<div style="font-weight:900;color:#07843d">📦 Servientrega</div>', color:'#07843d', colorLight:'#f0fdf4', border:'#86efac' },
             {
                 key: 'Interrapidísimo',
                 label: 'Inter Rapidísimo',
@@ -6903,6 +6907,7 @@ table{width:100%;border-collapse:collapse}
 
         // Claves alternativas que puede tener el campo transportadora en pedidos viejos
         const TRANSP_KEY_MAP = {
+            'entrega en oficina':'Entrega en oficina', 'servientrega':'Servientrega',
             'interrapidísimo': 'Interrapidísimo', 'interrapidisimo': 'Interrapidísimo',
             'inter rapidísimo': 'Interrapidísimo', 'inter rapidisimo': 'Interrapidísimo',
             'envía': 'Envía', 'envia': 'Envía',
@@ -6984,7 +6989,7 @@ table{width:100%;border-collapse:collapse}
                 const tipoVentaOpts = ['Contraentrega','Contado','Recaudo','Addi','Sistecrédito','Pago Wompi'].map(function(op) {
                     return '<option value="'+op+'"'+(tipoVentaActual===op?' selected':'')+'>'+op+'</option>';
                 }).join('');
-                const transpOpts = ['','Interrapidísimo','Envía','23M&M','Domicilio'].map(function(op) {
+                const transpOpts = ['','Interrapidísimo','Envía','23M&M','Domicilio','Entrega en oficina','Servientrega'].map(function(op) {
                     const sel = normalizarTransportadora(ped.transportadora||'') === op ? ' selected' : '';
                     return '<option value="'+op+'"'+sel+'>'+(op||'— Transportadora —')+'</option>';
                 }).join('');

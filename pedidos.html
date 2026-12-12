@@ -39,6 +39,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
   // ── ROLES ─────────────────────────────────────────────────
   const ROLES = {
     'wIZTiNyrxoUKPcOS4z56W3XXQlx2': { nombre: 'Sury', rol: 'pedidos', whatsapp: '573025451526' },
+    'yi2MXZ4egScIw2GOJBcfQtGkNzh1': { nombre: 'Mariana', rol: 'pedidos', whatsapp: '573025451526' },
     'F2SHGFQYSuMWlkbQKV8yrKAXgaH3': { nombre: 'Yohana',  rol: 'admin',   whatsapp: '573025451526' },
     'MtQpryHLGYab5v3UjhRZw88CAD63':  { nombre: 'Bibiana', rol: 'asesora', whatsapp: '15512627086', editarPrecio: true },
     'yI067cx29zbmiBOd9wyKcwp0HpF2':  { nombre: 'Camila',  rol: 'asesora', whatsapp: '573124021441' },
@@ -455,6 +456,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
     'Bibiana': '15512627086',
     'Camila': '573124021441',
     'Sury': '573025451526',
+    'Mariana': '573025451526',
     'Superkids': '573025451526',
     'Sin asesora': '573025451526'
   });
@@ -1958,7 +1960,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                         <label style="font-size:.79em;font-weight:800;color:#831843;">Transportadora
                             <select id="tarifa-envio-transportadora" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;border:1.5px solid #f1b8d2;border-radius:9px;background:white;font-family:Nunito,sans-serif;">
                                 <option>Envía</option>
-                                <option>Interrapidísimo</option>
+                                <option>Interrapidísimo</option><option>Entrega en oficina</option><option>Servientrega</option>
                                 <option>23M&amp;M</option>
                             </select>
                         </label>
@@ -1991,9 +1993,9 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Desde<input id="rv-desde" type="date" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;"></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Hasta<input id="rv-hasta" type="date" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;"></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Tipo de venta<select id="rv-tipo" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todos</option><option>Contraentrega</option><option>Contado</option><option>Recaudo</option><option>Addi</option><option>Sistecrédito</option><option>Pago Wompi</option></select></label>
-                        <label style="font-size:.78em;font-weight:800;color:#475467;">Asesora<select id="rv-asesora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Yohana</option><option>Ángela</option><option>Bibiana</option><option>Camila</option><option>Sury</option><option>Superkids</option></select></label>
+                        <label style="font-size:.78em;font-weight:800;color:#475467;">Asesora<select id="rv-asesora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Yohana</option><option>Ángela</option><option>Bibiana</option><option>Camila</option><option>Sury</option><option>Mariana</option><option>Superkids</option></select></label>
                         <label style="font-size:.78em;font-weight:800;color:#475467;">Buscar referencia<input id="rv-ref" type="search" placeholder="Ej: 2000038" oninput="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"></label>
-                        <label style="font-size:.78em;font-weight:800;color:#475467;">Buscar guía<input id="rv-guia" type="search" placeholder="Número o sin guía" oninput="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"></label><label style="font-size:.78em;font-weight:800;color:#475467;">Transportadora<select id="rv-transportadora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Interrapidísimo</option><option>Envía</option><option>23M&amp;M</option><option>Domicilio</option><option value="__sin_transportadora__">Sin transportadora</option></select></label>
+                        <label style="font-size:.78em;font-weight:800;color:#475467;">Buscar guía<input id="rv-guia" type="search" placeholder="Número o sin guía" oninput="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"></label><label style="font-size:.78em;font-weight:800;color:#475467;">Transportadora<select id="rv-transportadora" onchange="renderizarReporteVentas()" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1.5px solid #a8d9bb;border-radius:9px;background:white;"><option value="">Todas</option><option>Interrapidísimo</option><option>Entrega en oficina</option><option>Servientrega</option><option>Envía</option><option>23M&amp;M</option><option>Domicilio</option><option value="__sin_transportadora__">Sin transportadora</option></select></label>
                     </div>
                     <div id="rv-resumen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin-bottom:14px;"></div>
                     <div id="rv-detalle-ref" style="display:none;margin-bottom:14px;"></div>
@@ -2095,7 +2097,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                 <input type="email" id="cart-correo" placeholder="✉️ Correo electrónico" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 10px; outline: none; box-sizing: border-box;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                 <select id="cart-asesora" aria-label="Asesora que atendió al cliente" style="width:100%;padding:13px 16px;border:2px solid rgb(240,214,245);border-radius:12px;font-size:.95em;margin-bottom:10px;outline:none;box-sizing:border-box;background:white;color:#555;font-family:inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'">
                     <option value="Sin asesora">👩‍💼 ¿Qué asesora te atendió?</option>
-                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Sury">Sury</option><option value="Superkids">Superkids</option>
+                    <option value="Yohana">Yohana</option><option value="Bibiana">Bibiana</option><option value="Camila">Camila</option><option value="Sury">Sury</option><option value="Mariana">Mariana</option><option value="Superkids">Superkids</option>
                 </select>
                 <textarea id="cart-observaciones" placeholder="📝 Observaciones (opcional)" rows="2" style="width: 100%; padding: 13px 16px; border: 2px solid rgb(240, 214, 245); border-radius: 12px; font-size: 0.95em; margin-bottom: 16px; outline: none; box-sizing: border-box; resize: none; font-family: inherit;" onfocus="this.style.borderColor='#ff4db8'" onblur="this.style.borderColor='#f0d6f5'"></textarea>
 
@@ -5346,7 +5348,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         });
 
         async function persistirPedidoEnFirebase(pedido, numAnteriorPedido, propagarError) {
-            if(window.esSuryPedidosV264?.())throw Error('Sury guarda los cambios mediante el control de pedidos.');
+            if(window.esSuryPedidosV264?.())throw Error('Esta cuenta guarda los cambios mediante el control de pedidos.');
             try {
                 const { collection, query, where, getDocs, doc, setDoc, updateDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
                 const datosPedido = Object.assign({}, pedido, {
@@ -8532,6 +8534,8 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
 
         // ── CONFIGURACIÓN DE TRANSPORTADORAS ─────────────────────────────────
         const TRANSPORTADORAS_CONFIG = [
+            { key:'Entrega en oficina', label:'Entrega en oficina', logo:'<div style="font-weight:900;color:#475569">🏢 Entrega en oficina</div>', color:'#475569', colorLight:'#f1f5f9', border:'#cbd5e1' },
+            { key:'Servientrega', label:'Servientrega', logo:'<div style="font-weight:900;color:#07843d">📦 Servientrega</div>', color:'#07843d', colorLight:'#f0fdf4', border:'#86efac' },
             {
                 key: 'Interrapidísimo',
                 label: 'Inter Rapidísimo',
@@ -8564,6 +8568,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
 
         // Claves alternativas que puede tener el campo transportadora en pedidos viejos
         const TRANSP_KEY_MAP = {
+            'entrega en oficina':'Entrega en oficina', 'servientrega':'Servientrega',
             'interrapidísimo': 'Interrapidísimo', 'interrapidisimo': 'Interrapidísimo',
             'inter rapidísimo': 'Interrapidísimo', 'inter rapidisimo': 'Interrapidísimo',
             'envía': 'Envía', 'envia': 'Envía',
@@ -8816,7 +8821,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 const tipoVentaOpts = ['Contraentrega','Contado','Recaudo','Addi','Sistecrédito','Pago Wompi'].map(function(op) {
                     return '<option value="'+op+'"'+(tipoVentaActual===op?' selected':'')+'>'+op+'</option>';
                 }).join('');
-                const transpOpts = ['','Interrapidísimo','Envía','23M&M','Domicilio'].map(function(op) {
+                const transpOpts = ['','Interrapidísimo','Envía','23M&M','Domicilio','Entrega en oficina','Servientrega'].map(function(op) {
                     const sel = normalizarTransportadora(ped.transportadora||'') === op ? ' selected' : '';
                     return '<option value="'+op+'"'+sel+'>'+(op||'— Transportadora —')+'</option>';
                 }).join('');
@@ -16355,11 +16360,11 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 <script id="sury-pedidos-v264">
 (function(){
- const UID='wIZTiNyrxoUKPcOS4z56W3XXQlx2',API='https://superkids-pagos-api.superkids-babys.workers.dev';
+ const UIDS=['wIZTiNyrxoUKPcOS4z56W3XXQlx2','yi2MXZ4egScIw2GOJBcfQtGkNzh1'],API='https://superkids-pagos-api.superkids-babys.workers.dev';
  const allowed=['nom','cc','tel','correo','dir','barrio','ciudad','departamento','observaciones','tipoVenta','transportadora','modalidadInter','valorEnvio','comprobantesUrls','comprobanteUrl'];
- window.esSuryPedidosV264=()=>window.usuarioActual?.uid===UID;
+ window.esSuryPedidosV264=()=>UIDS.includes(window.usuarioActual?.uid);
  const esSury=window.esSuryPedidosV264,pending=new Set();
- async function api(path,body){const uid=window.usuarioActual?.uid,token=await window.obtenerTokenSesion?.();if(uid!==UID||!token)throw Error('La sesión no está autorizada');const r=await fetch(API+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)}),data=await r.json();if(window.usuarioActual?.uid!==uid)throw Error('La sesión cambió');if(!r.ok||!data.ok)throw Error(data.error||'No fue posible guardar');return data;}
+ async function api(path,body){const uid=window.usuarioActual?.uid,token=await window.obtenerTokenSesion?.();if(!UIDS.includes(uid)||!token)throw Error('La sesión no está autorizada');const r=await fetch(API+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)}),data=await r.json();if(window.usuarioActual?.uid!==uid)throw Error('La sesión cambió');if(!r.ok||!data.ok)throw Error(data.error||'No fue posible guardar');return data;}
  async function save(ped,changes){if(!ped?._firebaseId)throw Error('Actualiza la lista para identificar el pedido');if(pending.has(ped._firebaseId))throw Error('Espera a que termine el guardado anterior');pending.add(ped._firebaseId);try{const result=await api('/gestion/pedidos-sury',{documentoId:ped._firebaseId,cambios:changes});Object.assign(ped,changes,result.cambios);localStorage.setItem('pedidosV36',JSON.stringify(historialPedidos));return true;}finally{pending.delete(ped._firebaseId);}}
  window.guardarCambiosSuryV264=save;
  function row(num){return historialPedidos.find(p=>String(p.num)===String(num));}
@@ -16374,7 +16379,7 @@ document.addEventListener('DOMContentLoaded', function() {
  guard('autocompletarEnvioRecaudo23Mym',async num=>{try{const ped=row(num);if(ped)await save(ped,{tipoVenta:ped.tipoVenta,transportadora:ped.transportadora});renderizarPedidosPanel();}catch(e){error(e);}});
  guard('subirComprobantePedido',async(num,input)=>{const ped=row(num);if(!ped)return;const files=Array.from(input.files||[]).slice(0,2);if(!files.length)return;try{if(obtenerComprobantesPedido(ped).length+files.length>2)throw Error('Este pedido admite dos comprobantes. Para reemplazar uno existente consulta a Yohana.');const urls=[];for(const file of files){const blob=await crearVarianteImagen(file,1000,280*1024),imageData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('No se pudo leer la imagen'));reader.readAsDataURL(blob);});const result=await api('/gestion/comprobante-sury',{requestId:crypto.randomUUID(),imageData});urls.push(result.url);}const old=obtenerComprobantesPedido(ped),all=[...new Set([...old,...urls])];if(all.length>2&&!confirm('Se conservarán los dos comprobantes más recientes. ¿Continuar?'))return;await save(ped,{comprobantesUrls:all.slice(-2)});renderizarPedidosPanel();}catch(e){error(e);}finally{input.value='';}});
  guard('eliminarComprobantePedido',async()=>alert('La eliminación de comprobantes requiere revisión de Yohana. Puedes agregar uno nuevo.'));
- for(const name of ['cambiarEstadoPedido','anularFactura','eliminarPedido','abrirEditarPrendasPedido','cambiarDescuentoPedido','duplicarPedido'])guard(name,()=>alert('Sury tiene acceso a datos del cliente, pago, envío y comprobantes.'));
+ for(const name of ['cambiarEstadoPedido','anularFactura','eliminarPedido','abrirEditarPrendasPedido','cambiarDescuentoPedido','duplicarPedido'])guard(name,()=>alert('Esta cuenta tiene acceso a datos del cliente, pago, envío y comprobantes.'));
  window.imprimirFacturaBaseSuryV264=window.imprimirFactura;
  guard('imprimirFactura',num=>{window.imprimirFacturaBaseSuryV264(num);setTimeout(()=>{const doc=document.getElementById('iframe-factura-en-app')?.contentDocument;if(!doc)return;doc.querySelectorAll('.precio-editable,#fac-num-orden').forEach(e=>{e.contentEditable='false';e.style.border='none';});},150);});
  function restrict(){
