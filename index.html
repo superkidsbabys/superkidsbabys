@@ -7306,7 +7306,8 @@ table{width:100%;border-collapse:collapse}
             { titulo: 'Bebes 0M a 36M', tallas: ['0M','3M','6M','9M','12M','18M','24M','36M'] },
             { titulo: 'Ninos 2T a 10T', tallas: ['2T','3T','4T','5T','6T','7T','8T','9T','10T'] },
             { titulo: 'Juvenil 11T a 16T', tallas: ['11T','12T','13T','14T','15T','16T'] },
-            { titulo: 'Tallas S a XXXL', tallas: ['S','M','L','XL','XXL','XXXL'] }
+            { titulo: 'Tallas S a XXXL', tallas: ['S','M','L','XL','XXL','XXXL'] },
+            { titulo: 'Accesorios sin talla', tallas: ['ÚNICA'], sinTalla: true }
         ];
 
         function renderizarTallasInventario(valores) {
@@ -7317,13 +7318,13 @@ table{width:100%;border-collapse:collapse}
                 var campos = grupo.tallas.map(function(talla) {
                     var valor = valores[talla] || '';
                     return '<label class="inv-fila-talla" style="display:grid;grid-template-columns:42px minmax(58px,76px);align-items:center;gap:5px;background:white;border:1px solid #c8f1d8;border-radius:8px;padding:5px 6px;">'
-                        + '<span class="inv-talla-nom" data-talla="'+talla+'" style="font-size:0.76em;font-weight:900;color:#1a6636;text-align:center;">'+talla+'</span>'
+                        + '<span class="inv-talla-nom" data-talla="'+talla+'" style="font-size:0.76em;font-weight:900;color:#1a6636;text-align:center;">'+(grupo.sinTalla?'Cant.':talla)+'</span>'
                         + '<input type="number" class="inv-talla-cant" data-talla="'+talla+'" value="'+valor+'" placeholder="0" min="0" inputmode="numeric" style="width:100%;padding:5px 4px;border:1.4px solid #a8e6c1;border-radius:7px;font-family:Nunito,sans-serif;font-size:0.82em;font-weight:800;text-align:center;">'
                         + '</label>';
                 }).join('');
                 return '<details '+(idx===0?'open':'')+' style="background:#f8fffb;border:1.5px solid #a8e6c1;border-radius:10px;margin-bottom:7px;overflow:hidden;">'
                     + '<summary style="cursor:pointer;list-style:none;padding:8px 10px;background:#e8f8ef;color:#1a6636;font-size:0.82em;font-weight:900;display:flex;justify-content:space-between;align-items:center;">'
-                    + '<span>'+grupo.titulo+'</span><span style="font-size:0.78em;color:#56836a;">'+grupo.tallas.length+' tallas</span></summary>'
+                    + '<span>'+grupo.titulo+'</span><span style="font-size:0.78em;color:#56836a;">'+(grupo.sinTalla?'Unidades':grupo.tallas.length+' tallas')+'</span></summary>'
                     + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:6px;padding:8px;">'+campos+'</div>'
                     + '</details>';
             }).join('');
