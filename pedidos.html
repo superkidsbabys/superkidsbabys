@@ -6995,7 +6995,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         function calcularDescuentoMamelucosPedido(items) {
             let bruto = 0, cantidadPromo = 0;
             (items || []).forEach(i => {
-                const cant = parseInt(i.cant, 10) || 1;
+                const cant = Math.max(1, parseInt(i.cant || i.cantidad, 10) || 1);
                 const precio = parseInt(i.precio, 10) || 0;
                 bruto += precio * cant;
                 const prod = productosDB.find(p => String(p.id) === String(i.id_prod)) || productosDB.find(p => String(p.codigo || '') === String(i.cod || ''));
@@ -7207,6 +7207,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         window.cambiarAsesoraPedido = cambiarAsesoraPedido;
 
         async function guardarEdicionPrendasPedidoFirebase(ped, productosModificados) {
+            recalcularTotalPedidoConEnvio(ped);
             localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
             localStorage.setItem('productosV36', JSON.stringify(productosDB));
             try {
@@ -7562,6 +7563,11 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                 Object.assign(pedidoActual, cambios);
                 actualizarImportesEntrega(pedidoActual);
             } else {
+                if (Array.isArray(cambios.preciosItems)) {
+                    const actuales=historialPedidos[idx].items||[];
+                    if(cambios.preciosItems.length!==actuales.length||actuales.some((_,n)=>!Object.hasOwn(cambios.preciosItems,n)||!Number.isSafeInteger(Number(cambios.preciosItems[n]))||Number(cambios.preciosItems[n])<0||Number(cambios.preciosItems[n])>10000000))throw Error('La lista de prendas cambió. Cierra y abre la factura antes de guardar.');
+                    if(!puedeEditarPrecioPedido()&&actuales.some((item,n)=>Number(item.precio)!==Number(cambios.preciosItems[n])))throw Error('Tu usuario no puede cambiar los precios de las prendas.');
+                }
                 Object.assign(historialPedidos[idx], cambios);
                 if (Array.isArray(cambios.preciosItems) && historialPedidos[idx].items) {
                     historialPedidos[idx].items.forEach(function(item, itemIdx) {
@@ -8187,7 +8193,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                     <span style="font-size:0.9em;color:#888;">Talla: ${i.talla || 'Única'}</span>
                   </td>
                   <td style="padding:10px 8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;text-align:right;font-weight:bold;color:#333;font-size:1em;">
-                    <span class="precio-editable" contenteditable="true" spellcheck="false" data-precio="${i.precio}" data-descuento-unitario="${descuentoUnitarioMayorista}" oninput="recalcularTotal()" style="display:inline-block;border:1.5px dashed #c9a0dc;border-radius:6px;padding:2px 8px;cursor:pointer;color:#8e44ad;min-width:60px;">${formatMoney(Math.max(0,(parseInt(i.precio,10)||0)-descuentoUnitarioMayorista))}</span>
+                    <span class="precio-editable" contenteditable="${puedeEditarPrecioPedido() ? 'true' : 'false'}" spellcheck="false" data-precio="${i.precio}" data-descuento-unitario="${descuentoUnitarioMayorista}" oninput="recalcularTotal()" style="display:inline-block;border:1.5px dashed #c9a0dc;border-radius:6px;padding:2px 8px;cursor:pointer;color:#8e44ad;min-width:60px;">${formatMoney(Math.max(0,(parseInt(i.precio,10)||0)-descuentoUnitarioMayorista))}</span>
                   </td>
                 </tr>`;
             }).join('');
@@ -8221,7 +8227,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                     const cantidadLinea = Math.max(1, parseInt(i.cant || i.cantidad, 10) || 1);
                     const ref = posicion === 0 ? `<div style="font-weight:800;color:#333;margin-bottom:3px;">${cantidadReferencia > 1 ? '(' + cantidadReferencia + ') ' : ''}${base.nom || ''}</div><div style="font-size:.76em;color:#777;margin-bottom:3px;">REF: <strong style="color:#8e44ad;">${i.cod || 'S/N'}</strong></div>` : '';
                     const precioUnitarioVisible = Math.max(0,(parseInt(i.precio,10)||0)-descuentoUnitarioMayorista);
-                    return `<tr>${foto}<td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;font-size:.88em;color:#555;">${ref}<span>Talla: <strong>${i.talla || 'Unica'}${cantidadLinea > 1 ? ' (' + cantidadLinea + ')' : ''}</strong></span><button type="button" onclick="quitarPrendaFactura(${linea.indice})" style="margin-left:7px;border:1px solid #efb0b0;background:#fff4f4;color:#b3261e;border-radius:6px;padding:2px 6px;cursor:pointer;font-size:.76em;font-weight:800;">Eliminar</button></td><td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;text-align:right;font-weight:bold;color:#333;font-size:1em;"><span class="precio-editable" contenteditable="true" spellcheck="false" data-precio="${i.precio}" data-descuento-unitario="${descuentoUnitarioMayorista}" data-cantidad="${cantidadLinea}" oninput="recalcularTotal()" style="display:inline-block;border:1.5px dashed #c9a0dc;border-radius:6px;padding:2px 8px;cursor:pointer;color:#8e44ad;min-width:60px;">${formatMoney(precioUnitarioVisible)}</span></td></tr>`;
+                    return `<tr>${foto}<td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;font-size:.88em;color:#555;">${ref}<span>Talla: <strong>${i.talla || 'Unica'}${cantidadLinea > 1 ? ' (' + cantidadLinea + ')' : ''}</strong></span><button type="button" onclick="quitarPrendaFactura(${linea.indice})" style="margin-left:7px;border:1px solid #efb0b0;background:#fff4f4;color:#b3261e;border-radius:6px;padding:2px 6px;cursor:pointer;font-size:.76em;font-weight:800;">Eliminar</button></td><td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;text-align:right;font-weight:bold;color:#333;font-size:1em;"><span class="precio-editable" contenteditable="${puedeEditarPrecioPedido() ? 'true' : 'false'}" spellcheck="false" data-precio="${i.precio}" data-descuento-unitario="${descuentoUnitarioMayorista}" data-cantidad="${cantidadLinea}" data-item-index="${linea.indice}" oninput="recalcularTotal()" style="display:inline-block;border:1.5px dashed #c9a0dc;border-radius:6px;padding:2px 8px;cursor:pointer;color:#8e44ad;min-width:60px;">${formatMoney(precioUnitarioVisible)}</span></td></tr>`;
                 }).join('');
             }).join('');
 
@@ -8229,7 +8235,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             // sin botones de Eliminar) — esta es la que se usa para el PDF y la foto,
             // igual que se ve en la tarjeta del panel de pedidos.
             const gruposLimpios = agruparItemsPorProductoParaVista(ped.items || []);
-            const htmlProductosLimpios = gruposLimpios.map(function(g) {
+            const htmlProductosLimpios = gruposLimpios.map(function(g, indiceGrupo) {
                 const prod = productosDB.find(x => x.id === g.id_prod);
                 const imgBase = g.imagen || (prod && prod.imagenes && prod.imagenes[0]);
                 const imgUrl = imgBase ? imgBase.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_160/') : 'https://via.placeholder.com/80x80?text=Sin+foto';
@@ -8237,7 +8243,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                 const cantidadGrupo = g.cantidad || 1;
                 const precioUnitario = Math.max(0,Math.round((g.totalPrecio || 0) / cantidadGrupo)-descuentoUnitarioMayorista);
                 const totalGrupoVisible = Math.max(0,(g.totalPrecio || 0)-(descuentoUnitarioMayorista*cantidadGrupo));
-                return `<tr>
+                return `<tr data-grupo-factura-v279="${indiceGrupo}">
                   <td style="padding:10px 8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;width:98px;">
                     <img src="${imgUrl}" alt="foto" style="width:80px;height:80px;object-fit:cover;border-radius:10px;display:block;border:2px solid #e8d5f5;" onerror="this.src='https://via.placeholder.com/80x80?text=Sin+foto'">
                   </td>
@@ -8246,7 +8252,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                     <div style="font-size:.92em;color:#777;">Tallas: <strong style="color:#8e44ad;">${tallasTxt}</strong> · REF: ${g.cod || 'S/N'}</div>
                   </td>
                   <td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;text-align:right;font-weight:bold;color:#333;font-size:1em;white-space:nowrap;">
-                    ${cantidadGrupo > 1 ? `<span style="font-size:.72em;font-weight:600;color:#a479c4;margin-right:8px;">P/U: ${formatMoney(precioUnitario)}</span>` : ''}${formatMoney(totalGrupoVisible)}
+                    ${cantidadGrupo > 1 ? `<span data-pu-grupo-v279 style="font-size:.72em;font-weight:600;color:#a479c4;margin-right:8px;">P/U: ${formatMoney(precioUnitario)}</span>` : ''}<span data-total-grupo-v279>${formatMoney(totalGrupoVisible)}</span>
                   </td>
                 </tr>`;
             }).join('');
@@ -8359,7 +8365,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
 <div style="margin:8px 0;font-weight:800;">${esInterPedido(ped) && ped.tipoVenta === 'Recaudo' ? (esPagoCasaContado(ped) ? 'Pago en casa contado' : 'Pago en casa contraentrega') : ''}</div>
 <style>.resumen-total .resumen-fila{font-size:12px}.resumen-total .resumen-fila:last-child{font-size:18px;font-weight:900;margin-top:8px;padding-top:8px}@media print{.control-envio-base{display:none!important}}</style>
 <div class="resumen-total">
-  <div class="resumen-fila" style="color:#8e44ad;font-weight:900;"><span>Cantidad de prendas</span><span>${cantidadTotalPrendas}</span></div>
+  <div class="resumen-fila" style="color:#8e44ad;font-weight:900;"><span>Cantidad de prendas</span><span id="cantidad-prendas-v279">${cantidadTotalPrendas}</span></div>
   <div class="resumen-fila"><span>Subtotal productos</span><span id="subtotal-bruto">${formatMoney(promoFactura.bruto)}</span></div>
   ${descuentoPromoFactura > 0 ? `<div class="resumen-fila" style="color:#168653;font-weight:800;"><span>Promoción mamelucos</span><span id="descuento-promocion">−${formatMoney(descuentoPromoFactura)}</span></div>` : ''}
   ${descuentoPctFactura > 0 ? `<div class="resumen-fila" style="color:#b06b00;font-weight:800;"><span>Descuento adicional ${ped.descuentoPorcentaje}%</span><span id="descuento-adicional">−${formatMoney(descuentoPctFactura)}</span></div>` : ''}
@@ -8390,36 +8396,8 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             vent.document.head.appendChild(scriptSoportes);
             // Inyectar función recalcularTotal de forma segura (no dentro del template literal)
             var scriptEl = vent.document.createElement('script');
-            scriptEl.textContent = 'function recalcularTotal(){' +
-                '  var subEl=document.getElementById("subtotal-productos");' +
-                '  var bruto=0;' +
-                '  document.querySelectorAll(".precio-editable").forEach(function(el){ var cant=parseInt(el.dataset.cantidad||"1")||1; var neto=parseInt((el.textContent||"0").replace(/[^0-9]/g,""))||0; var desc=parseInt(el.dataset.descuentoUnitario||"0")||0; bruto += (neto+desc)*cant; });' +
-                '  var descuentoPromo=' + JSON.stringify(descuentoPromoFactura) + ';' +
-                '  var porcentaje=' + JSON.stringify(parseFloat(ped.descuentoPorcentaje || 0) || 0) + ';' +
-                '  var descuentoAdicional=Math.round(Math.max(0,bruto-descuentoPromo)*porcentaje/100);' +
-                '  var descuentoMayorista=' + JSON.stringify(ped.descuentoTipo === 'mayorista_3000' ? cantidadTotalPrendas * 3000 : 0) + ';' +
-                '  var sub=Math.max(0,bruto-descuentoPromo-descuentoAdicional-descuentoMayorista);' +
-                '  var brutoEl=document.getElementById("subtotal-bruto");' +
-                '  if(brutoEl)brutoEl.textContent="$"+bruto.toLocaleString("es-CO");' +
-                '  var promoEl=document.getElementById("descuento-promocion");' +
-                '  if(promoEl)promoEl.textContent="−$"+descuentoPromo.toLocaleString("es-CO");' +
-                '  var descEl=document.getElementById("descuento-adicional");' +
-                '  if(descEl)descEl.textContent="−$"+descuentoAdicional.toLocaleString("es-CO");' +
-                '  var mayEl=document.getElementById("descuento-mayorista");' +
-                '  if(mayEl)mayEl.textContent="−$"+descuentoMayorista.toLocaleString("es-CO");' +
-                '  if(subEl){ subEl.dataset.sub=String(sub); subEl.textContent="$"+sub.toLocaleString("es-CO"); }' +
-                '  var envioEl=document.getElementById("fac-valor-envio");' +
-                '  var envio=envioEl?parseInt((envioEl.value||"0").replace(/[^0-9]/g,""))||0:0;' +
-                '  var tipo=document.getElementById("fac-tipo-venta-display"); var transp=document.getElementById("fac-transportadora");' +
-                '  var comision=('+calcularComisionRecaudo.toString()+')({tipoVenta:tipo?tipo.textContent:' + JSON.stringify(ped.tipoVenta || '') + ',transportadora:transp?transp.value:""},sub);' +
-                '  var inter=('+esInterPedido.toString()+')({transportadora:transp?transp.value:""}) && (tipo?tipo.textContent.trim():"")==="Recaudo";' +
-                '  var adelantado=inter && '+JSON.stringify(ped.modalidadInter === 'contado')+';' +
-                '  document.getElementById("fila-envio-comision").style.display="flex";document.getElementById("total-envio-comision").textContent="$"+(envio+comision).toLocaleString("es-CO");' +
-                '  document.getElementById("etiqueta-total-entrega").textContent=inter?"TOTAL A RECAUDAR":"TOTAL DEL PEDIDO";' +
-                '  var total=adelantado?sub:sub+envio+comision;' +
-                '  var elTot=document.getElementById("total-final");' +
-                '  if(elTot)elTot.textContent="$"+total.toLocaleString("es-CO");' +
-                '}';
+            const baseCalculoFacturaV279 = {items:ped.items||[],descuentoTipo:ped.descuentoTipo||'',descuentoPorcentaje:ped.descuentoPorcentaje||0,tipoVenta:ped.tipoVenta||'',valorEnvio:ped.valorEnvio||'',transportadora:ped.transportadora||'',modalidadInter:ped.modalidadInter||'',origen:ped.origen||'',modoPago:ped.modoPago||''};
+            scriptEl.textContent = 'window._baseFacturaV279='+JSON.stringify(baseCalculoFacturaV279)+';window.recalcularTotal='+recalcularFacturaEditableV279.toString()+';window.recalcularTotal();';
             vent.document.head.appendChild(scriptEl);
 
             // Chrome usa el titulo de la paanterior principal al guardar un iframe como PDF.
@@ -8493,7 +8471,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 '  var precios = document.querySelectorAll(".precio-editable");' +
                 '  var sub = 0;' +
                 '  var preciosItems = [];' +
-                '  precios.forEach(function(el){ var precioVisible = parseInt(el.textContent.replace(/[^0-9]/g,""))||0; var descuentoUnitario=parseInt(el.dataset.descuentoUnitario||"0")||0; var precio=precioVisible+descuentoUnitario; preciosItems.push(precio); sub += precioVisible*(parseInt(el.dataset.cantidad||"1")||1); });' +
+                '  precios.forEach(function(el){ var precioVisible = parseInt(el.textContent.replace(/[^0-9]/g,""))||0; var descuentoUnitario=parseInt(el.dataset.descuentoUnitario||"0")||0; var precio=precioVisible+descuentoUnitario; var indice=Number(el.dataset.itemIndex);if(!Number.isSafeInteger(indice)||indice<0)throw new Error("Recarga la factura antes de guardar.");preciosItems[indice]=precio; sub += precioVisible*(parseInt(el.dataset.cantidad||"1")||1); });' +
                 '  var envioEl = document.getElementById("fac-valor-envio");' +
                 '  var guiaEl  = document.getElementById("fac-guia");' +
                 '  var transpEl = document.getElementById("fac-transportadora");' +
@@ -16587,6 +16565,49 @@ if(!permiso(uid))return;
  addEventListener('superkids-session-change',permisos);
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',permisos);else permisos();
 })();
+
+</script>
+<script id="totales-factura-v279">
+function calcularFacturaV279(base, precios) {
+ const items=(base.items||[]).map((item,indice)=>{
+  const precio=precios&&Object.hasOwn(precios,indice)?Number(precios[indice]):Number(item.precio||0);
+  if(!Number.isSafeInteger(precio)||precio<0||precio>10000000)throw Error('Revisa el precio unitario de cada prenda.');
+  return {...item,cant:Math.max(1,parseInt(item.cant||item.cantidad,10)||1),precio};
+ });
+ const pedido={...base,items};
+ recalcularTotalPedidoConEnvio(pedido);
+ return {pedido,grupos:agruparItemsPorProductoParaVista(items),cantidad:items.reduce((n,i)=>n+i.cant,0),pagoCasaContado:esPagoCasaContado(pedido),esRecaudoInter:esInterPedido(pedido)&&pedido.tipoVenta==='Recaudo'};
+}
+function recalcularFacturaEditableV279() {
+ try{
+  const principal=(window.parent&&window.parent!==window)?window.parent:window.opener;
+  if(!principal||typeof principal.calcularFacturaV279!=='function')return;
+  const base=window._baseFacturaV279,precios=base.items.map(i=>Number(i.precio||0));
+  document.querySelectorAll('.precio-editable').forEach(el=>{
+   const indice=Number(el.dataset.itemIndex);
+   if(!Number.isSafeInteger(indice)||indice<0||indice>=precios.length)throw Error('Recarga la factura antes de guardar.');
+   precios[indice]=(parseInt(String(el.textContent||'0').replace(/[^0-9]/g,''),10)||0)+(parseInt(el.dataset.descuentoUnitario,10)||0);
+  });
+  const envio=document.getElementById('fac-valor-envio'),transporte=document.getElementById('fac-transportadora');
+  const calculo=principal.calcularFacturaV279({...base,valorEnvio:envio?envio.value:base.valorEnvio,transportadora:transporte?transporte.value:base.transportadora},precios),ped=calculo.pedido;
+  const dinero=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-CO');
+  function texto(id,value){const e=document.getElementById(id);if(e)e.textContent=value;}
+  function descuento(id,label,value){let e=document.getElementById(id);if(!e){const fila=document.createElement('div');fila.className='resumen-fila';const titulo=document.createElement('span');titulo.textContent=label;e=document.createElement('span');e.id=id;fila.append(titulo,e);document.querySelector('.resumen-total').insertBefore(fila,document.getElementById('subtotal-productos').parentElement);}e.textContent='−'+dinero(value);e.parentElement.style.display=value>0?'flex':'none';}
+  texto('cantidad-prendas-v279',String(calculo.cantidad));texto('subtotal-bruto',dinero(ped.subtotalBruto));
+  descuento('descuento-promocion','Promoción mamelucos',ped.descuentoPromocion||0);
+  descuento('descuento-adicional','Descuento adicional '+(ped.descuentoPorcentaje||0)+'%',ped.descuentoPorcentajeValor||0);
+  descuento('descuento-mayorista','Descuento mayorista ($3.000 × '+calculo.cantidad+' prendas)',ped.descuentoMayoristaValor||0);
+  texto('subtotal-productos',dinero(ped.subtotalPrendas));document.getElementById('subtotal-productos').dataset.sub=String(ped.subtotalPrendas);
+  texto('total-envio-comision',dinero(ped.totalEnvioComision));texto('etiqueta-total-entrega',calculo.esRecaudoInter?'TOTAL A RECAUDAR':'TOTAL DEL PEDIDO');texto('total-final',dinero(calculo.pagoCasaContado?ped.subtotalPrendas:ped.tot));
+  document.querySelectorAll('[data-grupo-factura-v279]').forEach(fila=>{
+   const grupo=calculo.grupos[Number(fila.dataset.grupoFacturaV279)];if(!grupo)return;
+   const cantidad=grupo.cantidad||1,descuentoUnitario=ped.descuentoTipo==='mayorista_3000'?3000:0;
+   const total=Math.max(0,grupo.totalPrecio-descuentoUnitario*cantidad),pu=Math.max(0,Math.round(grupo.totalPrecio/cantidad)-descuentoUnitario);
+   const unitario=fila.querySelector('[data-pu-grupo-v279]'),importe=fila.querySelector('[data-total-grupo-v279]');if(unitario)unitario.textContent='P/U: '+dinero(pu);if(importe)importe.textContent=dinero(total);
+  });
+  window._calculoFacturaV279=calculo;
+ }catch(e){alert('No se pudo recalcular la factura: '+e.message);}
+}
 
 </script>
 </body></html>
