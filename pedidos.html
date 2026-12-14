@@ -8578,6 +8578,13 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             localStorage.setItem(CLAVE_VERIFICACION_DESPACHO, JSON.stringify(datos || {}));
         }
 
+        // V281: algunos lectores con distribución de teclado distinta entregan ñ por :.
+        function normalizarSeparadoresEtiquetaV281(valor) {
+            const raw=String(valor || '').replace(/[\r\n\t]/g,'').trim();
+            const m=/^SK1([:ñÑ])([^:ñÑ]+)\1([^:ñÑ]+)\1$/i.exec(raw);
+            return m ? 'SK1:'+m[2]+':'+m[3]+':' : raw;
+        }
+
         function claveReferenciaDespacho(ref) {
             return String(ref == null ? '' : ref).trim().toUpperCase().replace(/\s+/g, '');
         }
@@ -8651,9 +8658,10 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
         window.validarEscaneoPrendaPedido = function() {
             if (!verificacionDespachoActiva) return;
             const caja=document.getElementById('verificar-prenda-codigo'), mensaje=document.getElementById('verificar-prenda-mensaje');
-            const leida=claveReferenciaDespacho(caja && caja.value), esperada=claveReferenciaDespacho(verificacionDespachoActiva.ref);
-            if (!leida) return;
-            if (leida !== esperada) {
+            const lectura=leerCodigoInternoTalla(caja && caja.value);
+            const leida=lectura.error?'':claveReferenciaDespacho(lectura.ref), esperada=claveReferenciaDespacho(verificacionDespachoActiva.ref);
+            if (!leida && !lectura.error) return;
+            if (lectura.error || leida !== esperada) {
                 if (mensaje) { mensaje.style.background='#fff1f2'; mensaje.style.color='#b42318'; mensaje.style.border='2px solid #fda4af'; mensaje.innerHTML='❌ PRENDA EQUIVOCADA<br><span style="font-size:.9em;">Esperada: '+escapeHtml(verificacionDespachoActiva.ref)+' · Escaneada: '+escapeHtml(caja.value)+'</span>'; }
                 emitirAlertaPrendaErrada(); caja.select(); return;
             }
@@ -12328,7 +12336,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             return 'SK1:'+encodeURIComponent(r)+':'+encodeURIComponent(t)+':';
         }
         function leerCodigoInternoTalla(valor) {
-            const raw = String(valor || '').replace(/[\r\n\t]/g,'').trim();
+            const raw = normalizarSeparadoresEtiquetaV281(valor);
             if (!raw.startsWith('SK1:')) return {ref:_ipNormalizar(raw),talla:null};
             const partes = raw.split(':');
             if (partes.length !== 4 || partes[3] !== '') return {ref:'',talla:null,error:true};
@@ -13220,7 +13228,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             return 'SK1:'+encodeURIComponent(r)+':'+encodeURIComponent(t)+':';
         }
         function leerCodigoInternoTalla(valor) {
-            const raw = String(valor || '').replace(/[\r\n\t]/g,'').trim();
+            const raw = normalizarSeparadoresEtiquetaV281(valor);
             if (!raw.startsWith('SK1:')) return {ref:_ipNormalizar(raw),talla:null};
             const partes = raw.split(':');
             if (partes.length !== 4 || partes[3] !== '') return {ref:'',talla:null,error:true};
@@ -14053,7 +14061,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             return 'SK1:'+encodeURIComponent(r)+':'+encodeURIComponent(t)+':';
         }
         function leerCodigoInternoTalla(valor) {
-            const raw = String(valor || '').replace(/[\r\n\t]/g,'').trim();
+            const raw = normalizarSeparadoresEtiquetaV281(valor);
             if (!raw.startsWith('SK1:')) return {ref:_ipNormalizar(raw),talla:null};
             const partes = raw.split(':');
             if (partes.length !== 4 || partes[3] !== '') return {ref:'',talla:null,error:true};
