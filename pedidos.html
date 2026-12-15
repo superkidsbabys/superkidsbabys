@@ -2642,7 +2642,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
 
         function pedidoDebeDescontarStock(pedido) {
             if(window.esSuryPedidosV264?.())return false;
-            if (!pedido || pedido.stockDescontado || pedido._numeroDuplicadoV254 || pedido._numeroRecuperadoV254) return false;
+            if (!pedido || pedido.stockDescontado !== false || pedido._numeroDuplicadoV254 || pedido._numeroRecuperadoV254) return false;
             if (pedido.esPruebaWompi || pedido.tipoVenta === 'Wompi Sandbox') return false;
             if(window.superkidsLecturaPedidosV254.esWompi(pedido))return false; // El servidor gestiona su reserva de stock.
             if (normalizarEstadoPedido(pedido.estado || 'nuevo') !== 'nuevo') return false;
@@ -5100,67 +5100,11 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             } catch(e) { console.log('Error cargando pedidos Firebase:', e); }
         }
 
-        async function descontarStockPedido(pedido) {
-            if(window.esSuryPedidosV264?.())return;
-            if(window.superkidsLecturaPedidosV254.esWompi(pedido))return;
-            if (!pedido || pedido.stockDescontado) return;
-            if (pedido.esPruebaWompi || pedido.tipoVenta === 'Wompi Sandbox') {
-                console.log('Pedido Sandbox: inventario real protegido.');
-                return;
-            }
-            // Nunca descontar un pedido que ya fue anulado, aunque llegue una
-            // copia antigua desde el listener de Firebase.
-            if (normalizarEstadoPedido(pedido.estado || 'nuevo') === 'cancelado') return;
-            // PASO 1: Descontar en memoria (siempre, sin necesitar Firebase)
-            const porProducto = {};
-            (pedido.items || []).forEach(item => {
-                if (!porProducto[item.id_prod]) porProducto[item.id_prod] = [];
-                porProducto[item.id_prod].push(item);
-            });
-            let huboAlgunDescuento = false;
-            for (const idProd of Object.keys(porProducto)) {
-                const items = porProducto[idProd];
-                let prod = productosDB.find(p => String(p.id) === String(idProd));
-                if (!prod) continue;
-                items.forEach(item => {
-                    const tallaItem = normalizarTallaValor(item.talla);
-                    const tallaObj = (prod.tallasObj || []).find(t => normalizarTallaValor(t.nombre) === tallaItem);
-                    if (tallaObj) {
-                        tallaObj.stock = Math.max(0, (tallaObj.stock || 0) - (item.cant || 1));
-                        huboAlgunDescuento = true;
-                    }
-                });
-            }
-            if (!huboAlgunDescuento) {
-                console.warn('No se encontro stock para descontar en pedido #' + pedido.num);
-                return;
-            }
-            pedido.stockDescontado = true;
-            // PASO 2: Guardar en localStorage inmediatamente
-            localStorage.setItem('productosV36', JSON.stringify(productosDB));
-            localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
-            if (huboAlgunDescuento) renderizarCatalogo();
-            console.log('✅ Stock descontado en memoria para pedido #' + pedido.num);
-            // PASO 3: Intentar guardar en Firebase (opcional, no bloquea)
-            try {
-                const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                for (const idProd of Object.keys(porProducto)) {
-                    let prod = productosDB.find(p => String(p.id) === String(idProd));
-                    if (!prod) continue;
-                    const idDocumento = String(prod._firebaseId || idProd);
-                    const datosProducto = Object.assign({}, prod, {
-                        stockTotal: (prod.tallasObj||[]).reduce((s,t)=>s+(t.stock||0),0),
-                        actualizadoEn: new Date().toISOString()
-                    });
-                    delete datosProducto._firebaseId;
-                    await setDoc(doc(db, 'productos', idDocumento), datosProducto, { merge: true });
-                }
-                await persistirPedidoEnFirebase(pedido);
-                console.log('✅ Stock también guardado en Firebase para pedido #' + pedido.num);
-            } catch(e) {
-                console.log('Firebase no disponible, stock guardado solo localmente:', e.message);
-            }
-        }
+        async function descontarStockPedido(pedido){
+ if(window.esSuryPedidosV264?.()||!pedido||pedido.stockDescontado===true||window.superkidsLecturaPedidosV254.esWompi(pedido)||pedido.esPruebaWompi||pedido.tipoVenta==='Wompi Sandbox'||!pedidoActivoStockV284(pedido))return;
+ try{await guardarStockConfirmadoV284(pedido,null,'descontar');if(typeof renderStockActual==='function')renderStockActual();renderizarCatalogo();}
+ catch(e){console.warn('No se confirmó el descuento del pedido '+pedido.num+': '+e.message);if(typeof mostrarErrorStockV284==='function')mostrarErrorStockV284(pedido,e);return false;}
+}
 
         async function cargarProductoCompletoParaStock(item, forzarFirebase) {
             item = item || {};
@@ -7085,21 +7029,9 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             ped.actualizadoEn = new Date().toISOString();
         }
 
-        async function cambiarDescuentoPedido(numPed, valor) {
-            if (!puedeEditarPrendasPedido()) return alert('No tienes permiso para aplicar descuentos.');
-            const ped = historialPedidos.find(p => String(p.num) === String(numPed));
-            if (!ped) return;
-            if (String(valor) === 'mayorista_3000') {
-                ped.descuentoTipo = 'mayorista_3000';
-                ped.descuentoPorcentaje = 0;
-            } else {
-                ped.descuentoTipo = '';
-                ped.descuentoPorcentaje = Math.max(0, Math.min(100, parseFloat(valor) || 0));
-            }
-            recalcularTotalPedidoConEnvio(ped);
-            await guardarEdicionPrendasPedidoFirebase(ped, []);
-            renderizarPedidosPanel();
-        }
+        async function cambiarDescuentoPedido(numPed,valor){
+ return editarStockPedidoV284(numPed,()=>String(valor)==='mayorista_3000'?{descuentoTipo:'mayorista_3000',descuentoPorcentaje:0}:{descuentoTipo:'',descuentoPorcentaje:Math.max(0,Math.min(100,Number(valor)||0))});
+}
 
         function htmlSelectorAsesoraPedido(ped) {
             const actual = String(ped.asesora || 'Sin asesora');
@@ -7206,26 +7138,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
         }
         window.cambiarAsesoraPedido = cambiarAsesoraPedido;
 
-        async function guardarEdicionPrendasPedidoFirebase(ped, productosModificados) {
-            recalcularTotalPedidoConEnvio(ped);
-            localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
-            localStorage.setItem('productosV36', JSON.stringify(productosDB));
-            try {
-                const { collection, query, where, getDocs, updateDoc, doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                for (const prod of (productosModificados || [])) {
-                    prod.stockTotal = (prod.tallasObj || []).reduce((s,t) => s + (parseInt(t.stock,10) || 0), 0);
-                    await setDoc(doc(db, 'productos', prod.id), Object.assign({}, prod, { actualizadoEn: new Date().toISOString() }), { merge: true });
-                }
-                const q = query(collection(db, 'pedidos'), where('num', '==', ped.num));
-                const snap = await getDocs(q);
-                const cambios = { items:ped.items,tot:ped.tot,comisionRecaudo:ped.comisionRecaudo||0,totalEnvioComision:ped.totalEnvioComision||0,importeAdelantado:ped.importeAdelantado||0,aPagarAlRecibir:ped.aPagarAlRecibir??ped.tot,subtotalPrendas:ped.subtotalPrendas||0,subtotalBruto:ped.subtotalBruto||0,cantidadPromoMamelucos:ped.cantidadPromoMamelucos||0,descuentoPromocion:ped.descuentoPromocion||0,descuentoPorcentaje:ped.descuentoPorcentaje||0,descuentoPorcentajeValor:ped.descuentoPorcentajeValor||0,descuentoTipo:ped.descuentoTipo||'',descuentoMayoristaValor:ped.descuentoMayoristaValor||0,actualizadoEn:ped.actualizadoEn };
-                const tareas = [];
-                snap.forEach(ds => tareas.push(updateDoc(ds.ref, cambios)));
-                await Promise.all(tareas);
-            } catch(e) {
-                console.log('Edición guardada localmente; error sincronizando Firebase:', e);
-            }
-        }
+        async function guardarEdicionPrendasPedidoFirebase(){throw Error('Actualiza Gestión: esta edición debe usar el guardado conjunto de factura e inventario.');}
 
         function abrirEditarPrendasPedido(numPed) {
             if (!puedeEditarPrendasPedido()) return alert('No tienes permiso para editar las prendas del pedido.');
@@ -7267,130 +7180,21 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             }).join('') || '<div style="padding:15px;text-align:center;color:#888;">Este pedido no tiene prendas.</div>';
         }
 
-        async function cambiarCantidadProductoPedido(numPed, itemIdx, cantidadNueva, input) {
-            if (!puedeEditarPrendasPedido()) return alert('No tienes permiso para cambiar cantidades.');
-            const ped = historialPedidos.find(p => String(p.num) === String(numPed));
-            const item = ped && ped.items && ped.items[itemIdx];
-            if (!item) return;
-            const anterior = Math.max(1, parseInt(item.cant || item.cantidad,10) || 1);
-            const nueva = parseInt(cantidadNueva,10);
-            if (!Number.isFinite(nueva) || nueva < 1 || nueva > 99) {
-                alert('Escribe una cantidad entre 1 y 99.');
-                if (input) input.value = anterior;
-                return;
-            }
-            if (nueva === anterior) return;
-            let prod = productosDB.find(p => String(p.id) === String(item.id_prod)) || productosDB.find(p => String(p.codigo || '') === String(item.cod || ''));
-            if (!prod || !Array.isArray(prod.tallasObj)) {
-                alert('No se encontró esta prenda en el inventario.');
-                if (input) input.value = anterior;
-                return;
-            }
-            let talla = prod.tallasObj.find(t => normalizarTallaValor(t.nombre) === normalizarTallaValor(item.talla));
-            if (!talla) {
-                alert('No se encontró la talla '+String(item.talla || '')+' en el inventario.');
-                if (input) input.value = anterior;
-                return;
-            }
-            const diferencia = nueva - anterior;
-            let disponibles = parseInt(talla.stock,10) || 0;
-            if (!ped.stockDevuelto && diferencia > 0 && disponibles < diferencia && navigator.onLine) {
-                try {
-                    const actualizado = await cargarProductoCompletoParaStock(item, true);
-                    if (actualizado) {
-                        prod = actualizado;
-                        talla = (prod.tallasObj || []).find(t => normalizarTallaValor(t.nombre) === normalizarTallaValor(item.talla));
-                        disponibles = talla ? (parseInt(talla.stock,10) || 0) : 0;
-                    }
-                } catch(error) {
-                    console.log('No se pudo refrescar el stock antes de cambiar la cantidad:', error);
-                }
-            }
-            if (!ped.stockDevuelto && diferencia > 0 && disponibles < diferencia) {
-                alert('No hay suficientes unidades de la talla '+talla.nombre+'. Disponibles para agregar: '+disponibles+'.');
-                if (input) input.value = anterior;
-                return;
-            }
-            if (!ped.stockDevuelto) talla.stock = disponibles - diferencia;
-            item.cant = nueva;
-            item.cantidad = nueva;
-            recalcularTotalPedidoConEnvio(ped);
-            await guardarEdicionPrendasPedidoFirebase(ped, [prod]);
-            await registrarActividadGestionDirecta('cambiar_cantidad_prenda_pedido','pedido',ped.num,{
-                cliente:ped.nom || '', producto:item.nom || item.nombre || '', referencia:item.cod || '', talla:item.talla || '', cantidadAnterior:anterior, cantidadNueva:nueva
-            });
-            if (window.sincronizarCatalogoPublico) await window.sincronizarCatalogoPublico();
-            renderItemsEditorPedido(ped);
-            renderizarPedidosPanel();
-            if (typeof renderStockActual === 'function') renderStockActual();
-            const msg=document.getElementById('edit-prendas-pedido-msg');
-            if(msg){msg.style.display='block';msg.style.color='#187548';msg.textContent='✅ Cantidad actualizada. El inventario y el total también se ajustaron.';setTimeout(()=>{msg.style.display='none';},2600);}
-        }
+        async function cambiarCantidadProductoPedido(numPed,itemIdx,valor,input){
+ const nueva=Number(valor);if(!Number.isSafeInteger(nueva)||nueva<1||nueva>99){alert('Escribe una cantidad entre 1 y 99.');return;}
+ return editarStockPedidoV284(numPed,items=>{if(!items[itemIdx])throw Error('La prenda cambió. Actualiza la factura.');items[itemIdx].cant=nueva;items[itemIdx].cantidad=nueva;});
+}
         window.cambiarCantidadProductoPedido = cambiarCantidadProductoPedido;
 
-        async function cambiarPrecioProductoPedido(numPed, itemIdx, precioNuevo, input) {
-            if (!puedeEditarPrecioPedido()) {
-                alert('Tu usuario no tiene permiso para cambiar precios.');
-                const pedActual = historialPedidos.find(p => String(p.num) === String(numPed));
-                if (pedActual) renderItemsEditorPedido(pedActual);
-                return;
-            }
-            const ped = historialPedidos.find(p => String(p.num) === String(numPed));
-            const item = ped && ped.items && ped.items[itemIdx];
-            if (!item) return;
-            const anterior = Math.max(0, parseInt(item.precio,10) || 0);
-            const nuevo = Math.round(Number(precioNuevo));
-            if (!Number.isFinite(nuevo) || nuevo < 0 || nuevo > 10000000) {
-                alert('Escribe un precio válido.');
-                if (input) input.value = anterior;
-                return;
-            }
-            if (nuevo === anterior) return;
-            item.precio = nuevo;
-            recalcularTotalPedidoConEnvio(ped);
-            await guardarEdicionPrendasPedidoFirebase(ped, []);
-            await registrarActividadGestionDirecta('cambiar_precio_prenda_pedido','pedido',ped.num,{
-                cliente:ped.nom || '', producto:item.nom || item.nombre || '', referencia:item.cod || '',
-                precioAnterior:anterior, precioNuevo:nuevo, cantidad:parseInt(item.cant,10)||1
-            });
-            renderItemsEditorPedido(ped);
-            renderizarPedidosPanel();
-            const msg=document.getElementById('edit-prendas-pedido-msg');
-            if(msg){msg.style.display='block';msg.style.color='#187548';msg.textContent='✅ Precio actualizado y total recalculado.';setTimeout(()=>{msg.style.display='none';},2200);}
-        }
+        async function cambiarPrecioProductoPedido(numPed,itemIdx,valor,input){
+ if(!puedeEditarPrecioPedido())return alert('Tu usuario no puede cambiar precios.');const precio=Number(valor);if(!Number.isSafeInteger(precio)||precio<0||precio>10000000)return alert('Escribe un precio válido.');
+ return editarStockPedidoV284(numPed,items=>{if(!items[itemIdx])throw Error('La prenda cambió.');items[itemIdx].precio=precio;});
+}
         window.cambiarPrecioProductoPedido = cambiarPrecioProductoPedido;
 
-        async function cambiarTallaProductoPedido(numPed, itemIdx, tallaNueva, select) {
-            if (!puedeEditarPrendasPedido()) return;
-            const ped = historialPedidos.find(p => String(p.num) === String(numPed));
-            const item = ped && ped.items && ped.items[itemIdx];
-            if (!item) return;
-            const prod = productosDB.find(p => String(p.id) === String(item.id_prod)) || productosDB.find(p => String(p.codigo || '') === String(item.cod || ''));
-            if (!prod || !prod.tallasObj) return alert('No se encontró esta prenda en el catálogo.');
-            const anterior = normalizarTallaValor(item.talla), nueva = normalizarTallaValor(tallaNueva);
-            if (anterior === nueva) return;
-            const cant = parseInt(item.cant,10) || 1;
-            const tAnterior = prod.tallasObj.find(t => normalizarTallaValor(t.nombre) === anterior);
-            const tNueva = prod.tallasObj.find(t => normalizarTallaValor(t.nombre) === nueva);
-            if (!tNueva || (!ped.stockDevuelto && (parseInt(tNueva.stock,10)||0) < cant)) {
-                alert('No hay unidades suficientes en esa talla.'); renderItemsEditorPedido(ped); return;
-            }
-            if (!ped.stockDevuelto) {
-                if (tAnterior) tAnterior.stock = (parseInt(tAnterior.stock,10)||0) + cant;
-                tNueva.stock = (parseInt(tNueva.stock,10)||0) - cant;
-            }
-            item.talla = tNueva.nombre;
-            item.imagen = obtenerImagenProducto(prod, tNueva.nombre);
-            recalcularTotalPedidoConEnvio(ped);
-            await guardarEdicionPrendasPedidoFirebase(ped, [prod]);
-            await registrarActividadGestionDirecta('cambiar_talla_pedido','pedido',ped.num,{
-                cliente: ped.nom || '', producto: prod.nombre || '', referencia: prod.codigo || '',
-                tallaAnterior: anterior, tallaNueva: nueva, cantidad: cant
-            });
-            if (window.sincronizarCatalogoPublico) await window.sincronizarCatalogoPublico();
-            renderItemsEditorPedido(ped); renderizarPedidosPanel();
-            if (typeof renderStockActual === 'function') renderStockActual();
-        }
+        async function cambiarTallaProductoPedido(numPed,itemIdx,valor,select){
+ return editarStockPedidoV284(numPed,items=>{if(!items[itemIdx])throw Error('La prenda cambió.');const talla=String(valor||'').trim();if(!talla)throw Error('Selecciona una talla.');items[itemIdx].talla=talla;});
+}
 
         async function buscarProductoParaPedido(valor) {
             const q = String(valor || '').trim().toLowerCase();
@@ -7413,29 +7217,10 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
             }).join('') || '<div style="padding:12px;text-align:center;color:#888;">No se encontraron prendas.</div>';
         }
 
-        async function agregarProductoAPedidoDesdeEditor(prodId, tallaCodificada) {
-            if (!puedeEditarPrendasPedido()) return;
-            const numPed = document.getElementById('edit-prendas-pedido-num').value;
-            const ped = historialPedidos.find(p => String(p.num) === String(numPed));
-            const prod = productosDB.find(p => String(p.id) === String(prodId));
-            const talla = decodeURIComponent(tallaCodificada || '');
-            const tObj = prod && (prod.tallasObj || []).find(t => normalizarTallaValor(t.nombre) === normalizarTallaValor(talla));
-            if (!ped || !prod || !tObj) return;
-            if ((parseInt(tObj.stock,10)||0) < 1) return alert('Esa talla ya no tiene existencias.');
-            if (!ped.stockDevuelto) tObj.stock = (parseInt(tObj.stock,10)||0) - 1;
-            const existente = (ped.items || []).find(i => String(i.id_prod) === String(prod.id) && normalizarTallaValor(i.talla) === normalizarTallaValor(tObj.nombre));
-            if (existente) existente.cant = (parseInt(existente.cant,10)||1) + 1;
-            else ped.items.push({ id_prod: prod.id, nom: prod.nombre, cod: prod.codigo || '', talla: tObj.nombre, cant: 1, precio: parseInt(prod.precio,10)||0, imagen: obtenerImagenProducto(prod, tObj.nombre) });
-            recalcularTotalPedidoConEnvio(ped);
-            await guardarEdicionPrendasPedidoFirebase(ped, [prod]);
-            await registrarActividadGestionDirecta('agregar_prenda_pedido','pedido',ped.num,{
-                cliente: ped.nom || '', producto: prod.nombre || '', referencia: prod.codigo || '',
-                talla: tObj.nombre, cantidad: 1
-            });
-            if (window.sincronizarCatalogoPublico) await window.sincronizarCatalogoPublico();
-            renderItemsEditorPedido(ped); buscarProductoParaPedido(document.getElementById('buscar-agregar-pedido').value); renderizarPedidosPanel();
-            if (typeof renderStockActual === 'function') renderStockActual();
-        }
+        async function agregarProductoAPedidoDesdeEditor(prodId,tallaCodificada){
+ const num=document.getElementById('edit-prendas-pedido-num').value,prod=productosDB.find(p=>String(p.id)===String(prodId));if(!prod)return alert('Actualiza el catálogo.');
+ return editarStockPedidoV284(num,items=>{const talla=decodeURIComponent(tallaCodificada||''),t=(prod.tallasObj||[]).find(t=>normalizarTallaValor(t.nombre)===normalizarTallaValor(talla));if(!t)throw Error('Selecciona una talla válida.');const item=items.find(i=>String(i.id_prod)===String(prod.id)&&normalizarTallaValor(i.talla)===normalizarTallaValor(talla));if(item){item.cant=cantidadStockV284(item)+1;item.cantidad=item.cant;}else items.push({id_prod:prod.id,cod:prod.codigo||'',nom:prod.nombre||'',talla:t.nombre,cant:1,precio:Number(prod.precio)||0,imagen:obtenerImagenProducto(prod,t.nombre)});});
+}
 
         function cerrarEditarPrendasPedido() {
             const modal = document.getElementById('modal-editar-prendas-pedido');
@@ -9910,18 +9695,19 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 if (productoExistente) {
                     entrada.tipo = 'reposicion';
                     entrada.productoId = productoExistente.id;
-                    const productoRef = doc(db, 'productos', productoExistente.id);
+                    const productoRef = doc(db, 'productos', String(productoExistente._firebaseId || productoExistente.id));
                     const entradaRef = doc(collection(db, 'inventario_mercancia'));
+                    entrada.productoDocumentoId = productoRef.id;
                     await runTransaction(db, async function(transaction) {
                         const productoSnap = await transaction.get(productoRef);
-                        const baseProducto = productoSnap.exists()
-                            ? Object.assign({}, productoExistente, productoSnap.data(), { id: productoExistente.id })
-                            : productoExistente;
+                        if (!productoSnap.exists()) throw Error('El producto no existe en el documento esperado. Actualiza el catálogo antes de reponer.');
+                        const baseProducto = Object.assign({}, productoSnap.data(), { id: productoSnap.data().id || productoExistente.id });
                         productoActualizado = sumarEntradaAStockProducto(baseProducto, tallasArr);
                         sincronizarPrecioEntradaEnProducto(productoActualizado, ref, entrada.valor);
                         transaction.set(productoRef, productoActualizado, { merge: true });
                         transaction.set(entradaRef, entrada);
                     });
+                    productoActualizado._firebaseId = productoRef.id;
                     const indiceProducto = productosDB.findIndex(function(p) { return p.id === productoExistente.id; });
                     if (indiceProducto >= 0) productosDB[indiceProducto] = productoActualizado;
                     window.productosDB = productosDB;
@@ -10654,7 +10440,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
                 // Orden cronológico: primero el más antiguo
                 const entradas = (data.entradas||[]).slice().sort(function(a,b){ return (a.timestamp||0)-(b.timestamp||0); });
                 var sep = ';', n = '\n';
-                var MAX_PARES = 8;
+                var MAX_PARES = Math.max(1, ...entradas.map(e => (e.tallas || []).length)); // V284: exportar todas las tallas
 
                 function esc(v){ return '"'+String(v===undefined||v===null?'':v).replace(/"/g,'""')+'"'; }
 
@@ -16617,6 +16403,181 @@ function recalcularFacturaEditableV279() {
   window._calculoFacturaV279=calculo;
  }catch(e){alert('No se pudo recalcular la factura: '+e.message);}
 }
+
+</script>
+<script id="stock-confirmado-v284">
+// V284: el pedido y sus diferencias de stock se confirman en una transacción.
+function firmaItemsStockV284(items) {
+    return JSON.stringify((items || []).map(i => [String(i.id_prod ?? i.id ?? ''), String(i.cod ?? i.codigo ?? ''), String(i.talla || '').trim().toUpperCase(), Number(i.cant ?? i.cantidad ?? 1), Number(i.precio ?? 0)]));
+}
+function cantidadStockV284(item) {
+    const n = Number(item.cant ?? item.cantidad ?? 1);
+    if (!Number.isSafeInteger(n) || n < 1 || n > 999) throw Error('Cantidad de prenda inválida.');
+    return n;
+}
+function pedidoActivoStockV284(p) {
+    return !p.facturaAnulada && !p.stockDevuelto && !/cancelad|anulad|cotizacion|sofia/i.test(String(p.estado || 'nuevo'));
+}
+function resolverProductoStockV284(item, productos) {
+    const id = String(item.id_prod ?? item.id ?? ''), codigo = String(item.cod ?? item.codigo ?? '').trim();
+    let matches = productos.filter(p => p._docId === id);
+    if (!matches.length) matches = productos.filter(p => String(p.id || '') === id && id);
+    if (!matches.length && codigo) matches = productos.filter(p => String(p.codigo || '').trim() === codigo);
+    if (matches.length !== 1) throw Error('No se pudo identificar una prenda única: referencia ' + (codigo || id) + '. Revisa sus documentos antes de descontar.');
+    const product = matches[0];
+    if (codigo && String(product.codigo || '').trim() !== codigo) throw Error('La referencia del pedido no coincide con el producto: ' + codigo + '.');
+    return product;
+}
+async function ejecutarStockAtomicoV284(sdk, baseDb, contexto) {
+    const { pedidoId, esperado, itemsNuevos, productos, uid, operacion, modo, descuento } = contexto;
+    const refPedido = sdk.doc(baseDb, 'pedidos', pedidoId);
+    return sdk.runTransaction(baseDb, async tx => {
+        contexto.validarSesion?.();
+        const snapshot = await tx.get(refPedido);
+        if (!snapshot.exists()) throw Error('La factura no existe en el servidor.');
+        const actual = snapshot.data();
+        if (!pedidoActivoStockV284(actual)) throw Error('La factura está anulada, devuelta o pendiente de aprobación. No se modificó el inventario.');
+        if ((actual.movimientosStockV284 || []).some(m => m.operacion === operacion)) return { pedido: actual, productos: [], repetida: true };
+        if (modo === 'descontar' && actual.stockDescontado === true) return { pedido: actual, productos: [], repetida: true };
+        if (actual.stockDescontado !== true && actual.stockDescontado !== false) throw Error('Este pedido antiguo no tiene un descuento verificable. Requiere revisión individual.');
+        if (firmaItemsStockV284(actual.items) !== firmaItemsStockV284(esperado.items) || actual.stockDescontado !== esperado.stockDescontado) throw Error('La factura cambió en otra sesión. Actualiza y revisa las prendas antes de volver a guardar.');
+        for (const k of ['descuentoTipo', 'descuentoPorcentaje', 'valorEnvio', 'tipoVenta', 'transportadora']) {
+            if (String(actual[k] ?? '') !== String(esperado[k] ?? '')) throw Error('Los importes de la factura cambiaron en otra sesión. Actualiza antes de guardar.');
+        }
+        const items = (itemsNuevos || actual.items || []).map(i => ({ ...i }));
+        if (!items.length && modo === 'descontar') throw Error('La factura no tiene prendas.');
+        const deltas = new Map();
+        function acumular(list, signo) {
+            for (const item of list || []) {
+                const product = resolverProductoStockV284(item, productos);
+                const talla = String(item.talla || '').trim().toUpperCase();
+                if (!talla) throw Error('Falta la talla de una prenda.');
+                const key = JSON.stringify([product._docId, talla]);
+                if (!deltas.has(key)) deltas.set(key, { id: product._docId, codigo: String(product.codigo || ''), talla, diferencia: 0 });
+                deltas.get(key).diferencia += signo * cantidadStockV284(item);
+            }
+        }
+        if (actual.stockDescontado === true) acumular(actual.items, 1);
+        acumular(items, -1);
+        // Todas las lecturas preceden a cualquier escritura de la transacción.
+        const snapshots = new Map();
+        for (const id of new Set([...deltas.values()].map(d => d.id))) {
+            const ref = sdk.doc(baseDb, 'productos', id), snap = await tx.get(ref);
+            if (!snap.exists()) throw Error('La prenda ya no existe en el inventario.');
+            snapshots.set(id, { ref, data: snap.data() });
+        }
+        const cambios = [], movimientos = [];
+        for (const [id, entry] of snapshots) {
+            const tallas = (entry.data.tallasObj || []).map(t => ({ ...t }));
+            for (const d of [...deltas.values()].filter(d => d.id === id)) {
+                if (String(entry.data.codigo || '') !== d.codigo) throw Error('La referencia cambió mientras se guardaba.');
+                const coincidencias = tallas.filter(t => String(t.nombre || '').trim().toUpperCase() === d.talla);
+                if (coincidencias.length !== 1) throw Error('No se encontró una talla única: ' + d.codigo + ' · ' + d.talla + '.');
+                const t = coincidencias[0], antes = Number(t.stock);
+                if (!Number.isSafeInteger(antes) || antes < 0) throw Error('Existencias inválidas en ' + d.codigo + ' · ' + d.talla + '.');
+                const despues = antes + d.diferencia;
+                if (despues < 0) throw Error('Stock insuficiente: ' + d.codigo + ' · ' + d.talla + '. Disponibles: ' + antes + '.');
+                t.stock = despues;
+                if (d.diferencia) movimientos.push({ productoId: id, referencia: d.codigo, talla: d.talla, antes, cambio: d.diferencia, despues });
+            }
+            if (tallas.some(t => !Number.isSafeInteger(Number(t.stock)) || Number(t.stock) < 0)) throw Error('El producto tiene existencias inválidas. Revisa sus tallas antes de guardar.');
+            if ([...deltas.values()].some(d => d.id === id && d.diferencia)) cambios.push({ id, ref: entry.ref, data: { ...entry.data, tallasObj: tallas, stockTotal: tallas.reduce((s, t) => s + Number(t.stock || 0), 0), actualizadoEn: new Date().toISOString() } });
+        }
+        const nuevo = { ...actual, items, ...(descuento || {}), stockDescontado: true };
+        recalcularTotalPedidoConEnvio(nuevo);
+        const momento = new Date().toISOString();
+        const evento = { operacion, tipo: modo, uid, fecha: momento, movimientos };
+        const historial = [...(actual.movimientosStockV284 || []), evento];
+        if (JSON.stringify(historial).length > 350000) throw Error('El historial de esta factura requiere archivarse antes de otro ajuste.');
+        const patch = {};
+        for (const k of ['items', 'tot', 'comisionRecaudo', 'totalEnvioComision', 'importeAdelantado', 'aPagarAlRecibir', 'subtotalPrendas', 'subtotalBruto', 'cantidadPromoMamelucos', 'descuentoPromocion', 'descuentoPorcentaje', 'descuentoPorcentajeValor', 'descuentoTipo', 'descuentoMayoristaValor']) if (nuevo[k] !== undefined) patch[k] = nuevo[k];
+        Object.assign(patch, { stockDescontado: true, stockConfirmadoEnV284: momento, movimientosStockV284: historial, actualizadoEn: momento });
+        contexto.validarSesion?.();
+        for (const c of cambios) tx.update(c.ref, { tallasObj: c.data.tallasObj, stockTotal: c.data.stockTotal, actualizadoEn: momento });
+        tx.update(refPedido, patch);
+        return { pedido: { ...actual, ...patch }, productos: cambios.map(c => ({ ...c.data, _firebaseId: c.id })) };
+    });
+}
+async function contextoStockV284(ped) {
+    const uid = window.usuarioActual?.uid;
+    if (!['F2SHGFQYSuMWlkbQKV8yrKAXgaH3', 'MtQpryHLGYab5v3UjhRZw88CAD63', 'yI067cx29zbmiBOd9wyKcwp0HpF2', 'moE4Gfg34AUx7VCjTyzXt5uX9hF2'].includes(uid)) throw Error('Tu cuenta no puede modificar inventario.');
+    const sdk = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    if (window.usuarioActual?.uid !== uid) throw Error('La sesión cambió.');
+    let pedidoId = ped._firebaseId;
+    if (!pedidoId) {
+        const snaps = await sdk.getDocsFromServer(sdk.query(sdk.collection(db, 'pedidos'), sdk.where('num', '==', ped.num)));
+        if (snaps.docs.length !== 1) throw Error('No se encontró una factura única. Actualiza la lista.');
+        pedidoId = snaps.docs[0].id;
+    }
+    const snap = await sdk.getDocsFromServer(sdk.collection(db, 'productos'));
+    const productos = snap.docs.map(d => ({ ...d.data(), _docId: d.id }));
+    if (window.usuarioActual?.uid !== uid) throw Error('La sesión cambió.');
+    return { sdk, pedidoId, productos, uid };
+}
+function aplicarStockConfirmadoV284(resultado, ped) {
+    Object.assign(ped, resultado.pedido);
+    for (const p of historialPedidos || []) if (p._firebaseId && p._firebaseId === ped._firebaseId) Object.assign(p, resultado.pedido);
+    for (const prod of resultado.productos) {
+        const list = productosDB.filter(p => p._firebaseId ? String(p._firebaseId) === String(prod._firebaseId) : String(p.id) === String(prod.id));
+        for (const p of list) Object.assign(p, prod);
+    }
+    window.productosDB = productosDB;
+    try { localStorage.setItem('productosV36', JSON.stringify(productosDB)); localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos)); } catch (e) { console.warn('Guardado confirmado; no se pudo actualizar la copia local.', e); }
+}
+async function guardarStockConfirmadoV284(ped, items, modo, descuento) {
+    window._stockPendienteV284 ||= new Set();
+    const key = String(ped._firebaseId || ped.num);
+    if (window._stockPendienteV284.has(key)) throw Error('Espera a que termine el guardado de esta factura.');
+    window._stockPendienteV284.add(key);
+    try {
+        const esperado = JSON.parse(JSON.stringify(ped)), ctx = await contextoStockV284(ped);
+        const result = await ejecutarStockAtomicoV284(ctx.sdk, db, { ...ctx, esperado, itemsNuevos: items, operacion: crypto.randomUUID(), modo, descuento, validarSesion: () => { if (window.usuarioActual?.uid !== ctx.uid) throw Error('La sesión cambió antes de confirmar.'); } });
+        if (window.usuarioActual?.uid === ctx.uid) aplicarStockConfirmadoV284(result, ped);
+        return result;
+    } finally { window._stockPendienteV284.delete(key); }
+}
+async function editarStockPedidoV284(num, operacion) {
+    const ped = historialPedidos.find(p => String(p.num) === String(num));
+    if (!ped) return;
+    try {
+        if (!puedeEditarPrendasPedido()) throw Error('No tienes permiso para editar las prendas.');
+        if (!pedidoActivoStockV284(ped)) throw Error('No se editan prendas de una factura anulada, devuelta o pendiente de aprobación.');
+        const items = (ped.items || []).map(i => ({ ...i }));
+        const descuento = operacion(items, ped) || undefined;
+        await guardarStockConfirmadoV284(ped, items, 'editar_prendas', descuento);
+        if (typeof renderItemsEditorPedido === 'function') renderItemsEditorPedido(ped);
+        renderizarPedidosPanel();
+        if (typeof renderStockActual === 'function') renderStockActual();
+        const msg = document.getElementById('edit-prendas-pedido-msg');
+        if (msg) { msg.style.display = 'block'; msg.style.color = '#187548'; msg.textContent = '✅ Guardado confirmado: factura e inventario actualizados juntos.'; }
+        if (window.sincronizarCatalogoPublico) {
+            try { await window.sincronizarCatalogoPublico(); } catch (e) { alert('La factura y el stock están guardados. Falta actualizar el catálogo público: ' + e.message); }
+        }
+    } catch (e) {
+        alert('No se guardó el cambio: ' + e.message);
+        if (typeof renderItemsEditorPedido === 'function') renderItemsEditorPedido(ped);
+        renderizarPedidosPanel();
+    }
+}
+
+window.eliminarProductoDePedido=async function(num,indice){if(!confirm('¿Quitar esta prenda de la factura y devolver su cantidad al inventario?'))return;return editarStockPedidoV284(num,items=>{if(!items[indice])throw Error('La prenda cambió.');items.splice(indice,1);});};
+function mostrarErrorStockV284(pedido,error){
+ if(!window.usuarioActual)return;let box=document.getElementById('aviso-stock-v284');if(!box){box=document.createElement('div');box.id='aviso-stock-v284';box.style.cssText='padding:12px;background:#fff1cf;color:#754608;border:1px solid #e5ba54;border-radius:10px;margin:10px 0';const host=document.getElementById('contenedor-historial-pedidos');if(host)host.before(box);else document.body.prepend(box);}
+ box.textContent='⚠️ No se confirmó el descuento de '+String(pedido.numOrden||pedido.num)+': '+error.message+' Revisa la factura antes de continuar.';
+}
+async function exportarRevisionStockV284(){
+ if(window.usuarioActual?.uid!=='F2SHGFQYSuMWlkbQKV8yrKAXgaH3')return;const uid=window.usuarioActual.uid,sdk=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+ const names=['productos','inventario_mercancia','pedidos','inventario_salidas','apartados','pedidos_papelera'];
+ const results=await Promise.allSettled(names.map(n=>sdk.getDocsFromServer(sdk.collection(db,n))));
+ if(window.usuarioActual?.uid!==uid)throw Error('La sesión cambió.');
+ const data={version:284,consultadoEn:new Date().toISOString(),alcance:'Revisión de stock; solo lectura; no contiene saldo inicial garantizado',fuentes:{},errores:[]};
+ const campos={productos:['id','codigo','nombre','genero','categoria','tallasObj','stockTotal','actualizadoEn'],inventario_mercancia:['ref','desc','fecha','timestamp','tallas','tipo','productoId','productoDocumentoId','obs','registradoPor'],pedidos:['num','numOrden','estado','items','stockDescontado','stockDevuelto','stockDevueltoEn','facturaAnulada','timestampPedido','timestamp','fecha','actualizadoEn','movimientosStockV284'],inventario_salidas:['ref','codigo','productoId','tallas','talla','cantidad','fecha','timestamp','motivo'],apartados:['id','estado','items','stockDescontado','creadoEn','actualizadoEn','timestamp'],pedidos_papelera:['num','numOrden','estado','items','stockDescontado','stockDevuelto','eliminadoEn']};
+ results.forEach((r,i)=>{const name=names[i];if(r.status==='rejected'){data.errores.push({fuente:name,error:r.reason.message});return;}data.fuentes[name]=r.value.docs.map(d=>{const raw=d.data(),out={documentoId:d.id};for(const k of campos[name])if(raw[k]!==undefined)out[k]=raw[k];if(Array.isArray(out.items))out.items=out.items.map(item=>Object.fromEntries(Object.entries(item).filter(([k])=>['id_prod','id','cod','codigo','nom','nombre','talla','cant','cantidad','precio'].includes(k))));return out;});});
+ if(!data.fuentes.productos||!data.fuentes.pedidos||!data.fuentes.inventario_mercancia)throw Error('No se pudieron leer las tres fuentes principales. No se generó un cruce incompleto.');
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='revision-stock-'+new Date().toLocaleDateString('en-CA',{timeZone:'America/Bogota'})+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ alert('Revisión descargada con todas las tallas.'+(data.errores.length?' Fuentes no disponibles: '+data.errores.map(e=>e.fuente).join(', ')+'. El archivo registra esas limitaciones.':''));
+}
+(function(){function mount(){const owner=window.usuarioActual?.uid==='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',host=document.getElementById('stock-resumen');let b=document.getElementById('revision-stock-v284');if(!owner){b?.remove();document.getElementById('aviso-stock-v284')?.remove();return;}if(!host||b)return;b=document.createElement('button');b.id='revision-stock-v284';b.type='button';b.textContent='🔎 Descargar revisión de stock';b.style.cssText='padding:10px 14px;margin:8px 0;border:1px solid #ae78c1;border-radius:10px;background:#faf2ff;color:#6b237f;font-weight:800;cursor:pointer';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await exportarRevisionStockV284();}catch(e){alert(e.message);}finally{b.disabled=false;}};host.before(b);}window.addEventListener('superkids-session-change',mount);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();})();
 
 </script>
 </body></html>

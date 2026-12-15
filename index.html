@@ -2532,7 +2532,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
         }
 
         function pedidoDebeDescontarStock(pedido) {
-            if (!pedido || pedido.stockDescontado || pedido._numeroDuplicadoV254 || pedido._numeroRecuperadoV254) return false;
+            if (!pedido || pedido.stockDescontado !== false || pedido._numeroDuplicadoV254 || pedido._numeroRecuperadoV254) return false;
             if (pedido.esPruebaWompi || pedido.tipoVenta === 'Wompi Sandbox') return false;
             if(window.superkidsLecturaPedidosV254.esWompi(pedido))return false; // El servidor gestiona su reserva de stock.
             if (normalizarEstadoPedido(pedido.estado || 'nuevo') !== 'nuevo') return false;
@@ -5263,66 +5263,11 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             } catch(e) { console.log('Error cargando pedidos Firebase:', e); }
         }
 
-        async function descontarStockPedido(pedido) {
-            if(window.superkidsLecturaPedidosV254.esWompi(pedido))return;
-            if (!pedido || pedido.stockDescontado) return;
-            if (pedido.esPruebaWompi || pedido.tipoVenta === 'Wompi Sandbox') {
-                console.log('Pedido Sandbox: inventario real protegido.');
-                return;
-            }
-            // Nunca descontar un pedido que ya fue anulado, aunque llegue una
-            // copia antigua desde el listener de Firebase.
-            if (normalizarEstadoPedido(pedido.estado || 'nuevo') === 'cancelado') return;
-            // PASO 1: Descontar en memoria (siempre, sin necesitar Firebase)
-            const porProducto = {};
-            (pedido.items || []).forEach(item => {
-                if (!porProducto[item.id_prod]) porProducto[item.id_prod] = [];
-                porProducto[item.id_prod].push(item);
-            });
-            let huboAlgunDescuento = false;
-            for (const idProd of Object.keys(porProducto)) {
-                const items = porProducto[idProd];
-                let prod = productosDB.find(p => String(p.id) === String(idProd));
-                if (!prod) continue;
-                items.forEach(item => {
-                    const tallaItem = normalizarTallaValor(item.talla);
-                    const tallaObj = (prod.tallasObj || []).find(t => normalizarTallaValor(t.nombre) === tallaItem);
-                    if (tallaObj) {
-                        tallaObj.stock = Math.max(0, (tallaObj.stock || 0) - (item.cant || 1));
-                        huboAlgunDescuento = true;
-                    }
-                });
-            }
-            if (!huboAlgunDescuento) {
-                console.warn('No se encontro stock para descontar en pedido #' + pedido.num);
-                return;
-            }
-            pedido.stockDescontado = true;
-            // PASO 2: Guardar en localStorage inmediatamente
-            localStorage.setItem('productosV36', JSON.stringify(productosDB));
-            localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos));
-            if (huboAlgunDescuento) renderizarCatalogo();
-            console.log('✅ Stock descontado en memoria para pedido #' + pedido.num);
-            // PASO 3: Intentar guardar en Firebase (opcional, no bloquea)
-            try {
-                const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-                for (const idProd of Object.keys(porProducto)) {
-                    let prod = productosDB.find(p => String(p.id) === String(idProd));
-                    if (!prod) continue;
-                    const idDocumento = String(prod._firebaseId || idProd);
-                    const datosProducto = Object.assign({}, prod, {
-                        stockTotal: (prod.tallasObj||[]).reduce((s,t)=>s+(t.stock||0),0),
-                        actualizadoEn: new Date().toISOString()
-                    });
-                    delete datosProducto._firebaseId;
-                    await setDoc(doc(db, 'productos', idDocumento), datosProducto, { merge: true });
-                }
-                await persistirPedidoEnFirebase(pedido);
-                console.log('✅ Stock también guardado en Firebase para pedido #' + pedido.num);
-            } catch(e) {
-                console.log('Firebase no disponible, stock guardado solo localmente:', e.message);
-            }
-        }
+        async function descontarStockPedido(pedido){
+ if(window.esSuryPedidosV264?.()||!pedido||pedido.stockDescontado===true||window.superkidsLecturaPedidosV254.esWompi(pedido)||pedido.esPruebaWompi||pedido.tipoVenta==='Wompi Sandbox'||!pedidoActivoStockV284(pedido))return;
+ try{await guardarStockConfirmadoV284(pedido,null,'descontar');if(typeof renderStockActual==='function')renderStockActual();renderizarCatalogo();}
+ catch(e){console.warn('No se confirmó el descuento del pedido '+pedido.num+': '+e.message);if(typeof mostrarErrorStockV284==='function')mostrarErrorStockV284(pedido,e);return false;}
+}
 
         async function cargarProductoCompletoParaStock(item) {
             item = item || {};
@@ -7636,7 +7581,7 @@ table{width:100%;border-collapse:collapse}
                 // Orden cronológico: primero el más antiguo
                 const entradas = (data.entradas||[]).slice().sort(function(a,b){ return (a.timestamp||0)-(b.timestamp||0); });
                 var sep = ';', n = '\n';
-                var MAX_PARES = 8;
+                var MAX_PARES = Math.max(1, ...entradas.map(e => (e.tallas || []).length)); // V284: exportar todas las tallas
 
                 function esc(v){ return '"'+String(v===undefined||v===null?'':v).replace(/"/g,'""')+'"'; }
 
@@ -9597,6 +9542,181 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
  }
  const style=el('style');style.textContent='#secuencia-v254-panel{position:fixed;inset:0;z-index:2147483550;background:#30243899;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#secuencia-v254-panel section{background:white;color:#40324b;border-radius:18px;padding:20px;width:100%;max-width:900px;max-height:92dvh;overflow:auto;box-sizing:border-box;font:14px Arial}#secuencia-v254-panel p{line-height:1.45}#secuencia-v254-panel label{display:block;margin:10px 0}#secuencia-v254-panel input,#secuencia-v254-panel select{max-width:100%;padding:10px;border:1px solid #c9b2d9;border-radius:8px;font-size:16px}#secuencia-v254-panel button{padding:10px 14px;margin:6px;border:1px solid #c9b2d9;background:#fcf5ff;color:#6c408a;border-radius:9px;cursor:pointer}#secuencia-v254-panel button:disabled{opacity:.5}';document.head.append(style);new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});window.addEventListener('superkids-session-change',()=>{epoch++;layer?.remove();layer=null;mount();});mount();
 })();
+
+</script>
+<script id="stock-confirmado-v284">
+// V284: el pedido y sus diferencias de stock se confirman en una transacción.
+function firmaItemsStockV284(items) {
+    return JSON.stringify((items || []).map(i => [String(i.id_prod ?? i.id ?? ''), String(i.cod ?? i.codigo ?? ''), String(i.talla || '').trim().toUpperCase(), Number(i.cant ?? i.cantidad ?? 1), Number(i.precio ?? 0)]));
+}
+function cantidadStockV284(item) {
+    const n = Number(item.cant ?? item.cantidad ?? 1);
+    if (!Number.isSafeInteger(n) || n < 1 || n > 999) throw Error('Cantidad de prenda inválida.');
+    return n;
+}
+function pedidoActivoStockV284(p) {
+    return !p.facturaAnulada && !p.stockDevuelto && !/cancelad|anulad|cotizacion|sofia/i.test(String(p.estado || 'nuevo'));
+}
+function resolverProductoStockV284(item, productos) {
+    const id = String(item.id_prod ?? item.id ?? ''), codigo = String(item.cod ?? item.codigo ?? '').trim();
+    let matches = productos.filter(p => p._docId === id);
+    if (!matches.length) matches = productos.filter(p => String(p.id || '') === id && id);
+    if (!matches.length && codigo) matches = productos.filter(p => String(p.codigo || '').trim() === codigo);
+    if (matches.length !== 1) throw Error('No se pudo identificar una prenda única: referencia ' + (codigo || id) + '. Revisa sus documentos antes de descontar.');
+    const product = matches[0];
+    if (codigo && String(product.codigo || '').trim() !== codigo) throw Error('La referencia del pedido no coincide con el producto: ' + codigo + '.');
+    return product;
+}
+async function ejecutarStockAtomicoV284(sdk, baseDb, contexto) {
+    const { pedidoId, esperado, itemsNuevos, productos, uid, operacion, modo, descuento } = contexto;
+    const refPedido = sdk.doc(baseDb, 'pedidos', pedidoId);
+    return sdk.runTransaction(baseDb, async tx => {
+        contexto.validarSesion?.();
+        const snapshot = await tx.get(refPedido);
+        if (!snapshot.exists()) throw Error('La factura no existe en el servidor.');
+        const actual = snapshot.data();
+        if (!pedidoActivoStockV284(actual)) throw Error('La factura está anulada, devuelta o pendiente de aprobación. No se modificó el inventario.');
+        if ((actual.movimientosStockV284 || []).some(m => m.operacion === operacion)) return { pedido: actual, productos: [], repetida: true };
+        if (modo === 'descontar' && actual.stockDescontado === true) return { pedido: actual, productos: [], repetida: true };
+        if (actual.stockDescontado !== true && actual.stockDescontado !== false) throw Error('Este pedido antiguo no tiene un descuento verificable. Requiere revisión individual.');
+        if (firmaItemsStockV284(actual.items) !== firmaItemsStockV284(esperado.items) || actual.stockDescontado !== esperado.stockDescontado) throw Error('La factura cambió en otra sesión. Actualiza y revisa las prendas antes de volver a guardar.');
+        for (const k of ['descuentoTipo', 'descuentoPorcentaje', 'valorEnvio', 'tipoVenta', 'transportadora']) {
+            if (String(actual[k] ?? '') !== String(esperado[k] ?? '')) throw Error('Los importes de la factura cambiaron en otra sesión. Actualiza antes de guardar.');
+        }
+        const items = (itemsNuevos || actual.items || []).map(i => ({ ...i }));
+        if (!items.length && modo === 'descontar') throw Error('La factura no tiene prendas.');
+        const deltas = new Map();
+        function acumular(list, signo) {
+            for (const item of list || []) {
+                const product = resolverProductoStockV284(item, productos);
+                const talla = String(item.talla || '').trim().toUpperCase();
+                if (!talla) throw Error('Falta la talla de una prenda.');
+                const key = JSON.stringify([product._docId, talla]);
+                if (!deltas.has(key)) deltas.set(key, { id: product._docId, codigo: String(product.codigo || ''), talla, diferencia: 0 });
+                deltas.get(key).diferencia += signo * cantidadStockV284(item);
+            }
+        }
+        if (actual.stockDescontado === true) acumular(actual.items, 1);
+        acumular(items, -1);
+        // Todas las lecturas preceden a cualquier escritura de la transacción.
+        const snapshots = new Map();
+        for (const id of new Set([...deltas.values()].map(d => d.id))) {
+            const ref = sdk.doc(baseDb, 'productos', id), snap = await tx.get(ref);
+            if (!snap.exists()) throw Error('La prenda ya no existe en el inventario.');
+            snapshots.set(id, { ref, data: snap.data() });
+        }
+        const cambios = [], movimientos = [];
+        for (const [id, entry] of snapshots) {
+            const tallas = (entry.data.tallasObj || []).map(t => ({ ...t }));
+            for (const d of [...deltas.values()].filter(d => d.id === id)) {
+                if (String(entry.data.codigo || '') !== d.codigo) throw Error('La referencia cambió mientras se guardaba.');
+                const coincidencias = tallas.filter(t => String(t.nombre || '').trim().toUpperCase() === d.talla);
+                if (coincidencias.length !== 1) throw Error('No se encontró una talla única: ' + d.codigo + ' · ' + d.talla + '.');
+                const t = coincidencias[0], antes = Number(t.stock);
+                if (!Number.isSafeInteger(antes) || antes < 0) throw Error('Existencias inválidas en ' + d.codigo + ' · ' + d.talla + '.');
+                const despues = antes + d.diferencia;
+                if (despues < 0) throw Error('Stock insuficiente: ' + d.codigo + ' · ' + d.talla + '. Disponibles: ' + antes + '.');
+                t.stock = despues;
+                if (d.diferencia) movimientos.push({ productoId: id, referencia: d.codigo, talla: d.talla, antes, cambio: d.diferencia, despues });
+            }
+            if (tallas.some(t => !Number.isSafeInteger(Number(t.stock)) || Number(t.stock) < 0)) throw Error('El producto tiene existencias inválidas. Revisa sus tallas antes de guardar.');
+            if ([...deltas.values()].some(d => d.id === id && d.diferencia)) cambios.push({ id, ref: entry.ref, data: { ...entry.data, tallasObj: tallas, stockTotal: tallas.reduce((s, t) => s + Number(t.stock || 0), 0), actualizadoEn: new Date().toISOString() } });
+        }
+        const nuevo = { ...actual, items, ...(descuento || {}), stockDescontado: true };
+        recalcularTotalPedidoConEnvio(nuevo);
+        const momento = new Date().toISOString();
+        const evento = { operacion, tipo: modo, uid, fecha: momento, movimientos };
+        const historial = [...(actual.movimientosStockV284 || []), evento];
+        if (JSON.stringify(historial).length > 350000) throw Error('El historial de esta factura requiere archivarse antes de otro ajuste.');
+        const patch = {};
+        for (const k of ['items', 'tot', 'comisionRecaudo', 'totalEnvioComision', 'importeAdelantado', 'aPagarAlRecibir', 'subtotalPrendas', 'subtotalBruto', 'cantidadPromoMamelucos', 'descuentoPromocion', 'descuentoPorcentaje', 'descuentoPorcentajeValor', 'descuentoTipo', 'descuentoMayoristaValor']) if (nuevo[k] !== undefined) patch[k] = nuevo[k];
+        Object.assign(patch, { stockDescontado: true, stockConfirmadoEnV284: momento, movimientosStockV284: historial, actualizadoEn: momento });
+        contexto.validarSesion?.();
+        for (const c of cambios) tx.update(c.ref, { tallasObj: c.data.tallasObj, stockTotal: c.data.stockTotal, actualizadoEn: momento });
+        tx.update(refPedido, patch);
+        return { pedido: { ...actual, ...patch }, productos: cambios.map(c => ({ ...c.data, _firebaseId: c.id })) };
+    });
+}
+async function contextoStockV284(ped) {
+    const uid = window.usuarioActual?.uid;
+    if (!['F2SHGFQYSuMWlkbQKV8yrKAXgaH3', 'MtQpryHLGYab5v3UjhRZw88CAD63', 'yI067cx29zbmiBOd9wyKcwp0HpF2', 'moE4Gfg34AUx7VCjTyzXt5uX9hF2'].includes(uid)) throw Error('Tu cuenta no puede modificar inventario.');
+    const sdk = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    if (window.usuarioActual?.uid !== uid) throw Error('La sesión cambió.');
+    let pedidoId = ped._firebaseId;
+    if (!pedidoId) {
+        const snaps = await sdk.getDocsFromServer(sdk.query(sdk.collection(db, 'pedidos'), sdk.where('num', '==', ped.num)));
+        if (snaps.docs.length !== 1) throw Error('No se encontró una factura única. Actualiza la lista.');
+        pedidoId = snaps.docs[0].id;
+    }
+    const snap = await sdk.getDocsFromServer(sdk.collection(db, 'productos'));
+    const productos = snap.docs.map(d => ({ ...d.data(), _docId: d.id }));
+    if (window.usuarioActual?.uid !== uid) throw Error('La sesión cambió.');
+    return { sdk, pedidoId, productos, uid };
+}
+function aplicarStockConfirmadoV284(resultado, ped) {
+    Object.assign(ped, resultado.pedido);
+    for (const p of historialPedidos || []) if (p._firebaseId && p._firebaseId === ped._firebaseId) Object.assign(p, resultado.pedido);
+    for (const prod of resultado.productos) {
+        const list = productosDB.filter(p => p._firebaseId ? String(p._firebaseId) === String(prod._firebaseId) : String(p.id) === String(prod.id));
+        for (const p of list) Object.assign(p, prod);
+    }
+    window.productosDB = productosDB;
+    try { localStorage.setItem('productosV36', JSON.stringify(productosDB)); localStorage.setItem('pedidosV36', JSON.stringify(historialPedidos)); } catch (e) { console.warn('Guardado confirmado; no se pudo actualizar la copia local.', e); }
+}
+async function guardarStockConfirmadoV284(ped, items, modo, descuento) {
+    window._stockPendienteV284 ||= new Set();
+    const key = String(ped._firebaseId || ped.num);
+    if (window._stockPendienteV284.has(key)) throw Error('Espera a que termine el guardado de esta factura.');
+    window._stockPendienteV284.add(key);
+    try {
+        const esperado = JSON.parse(JSON.stringify(ped)), ctx = await contextoStockV284(ped);
+        const result = await ejecutarStockAtomicoV284(ctx.sdk, db, { ...ctx, esperado, itemsNuevos: items, operacion: crypto.randomUUID(), modo, descuento, validarSesion: () => { if (window.usuarioActual?.uid !== ctx.uid) throw Error('La sesión cambió antes de confirmar.'); } });
+        if (window.usuarioActual?.uid === ctx.uid) aplicarStockConfirmadoV284(result, ped);
+        return result;
+    } finally { window._stockPendienteV284.delete(key); }
+}
+async function editarStockPedidoV284(num, operacion) {
+    const ped = historialPedidos.find(p => String(p.num) === String(num));
+    if (!ped) return;
+    try {
+        if (!puedeEditarPrendasPedido()) throw Error('No tienes permiso para editar las prendas.');
+        if (!pedidoActivoStockV284(ped)) throw Error('No se editan prendas de una factura anulada, devuelta o pendiente de aprobación.');
+        const items = (ped.items || []).map(i => ({ ...i }));
+        const descuento = operacion(items, ped) || undefined;
+        await guardarStockConfirmadoV284(ped, items, 'editar_prendas', descuento);
+        if (typeof renderItemsEditorPedido === 'function') renderItemsEditorPedido(ped);
+        renderizarPedidosPanel();
+        if (typeof renderStockActual === 'function') renderStockActual();
+        const msg = document.getElementById('edit-prendas-pedido-msg');
+        if (msg) { msg.style.display = 'block'; msg.style.color = '#187548'; msg.textContent = '✅ Guardado confirmado: factura e inventario actualizados juntos.'; }
+        if (window.sincronizarCatalogoPublico) {
+            try { await window.sincronizarCatalogoPublico(); } catch (e) { alert('La factura y el stock están guardados. Falta actualizar el catálogo público: ' + e.message); }
+        }
+    } catch (e) {
+        alert('No se guardó el cambio: ' + e.message);
+        if (typeof renderItemsEditorPedido === 'function') renderItemsEditorPedido(ped);
+        renderizarPedidosPanel();
+    }
+}
+
+window.eliminarProductoDePedido=async function(num,indice){if(!confirm('¿Quitar esta prenda de la factura y devolver su cantidad al inventario?'))return;return editarStockPedidoV284(num,items=>{if(!items[indice])throw Error('La prenda cambió.');items.splice(indice,1);});};
+function mostrarErrorStockV284(pedido,error){
+ if(!window.usuarioActual)return;let box=document.getElementById('aviso-stock-v284');if(!box){box=document.createElement('div');box.id='aviso-stock-v284';box.style.cssText='padding:12px;background:#fff1cf;color:#754608;border:1px solid #e5ba54;border-radius:10px;margin:10px 0';const host=document.getElementById('contenedor-historial-pedidos');if(host)host.before(box);else document.body.prepend(box);}
+ box.textContent='⚠️ No se confirmó el descuento de '+String(pedido.numOrden||pedido.num)+': '+error.message+' Revisa la factura antes de continuar.';
+}
+async function exportarRevisionStockV284(){
+ if(window.usuarioActual?.uid!=='F2SHGFQYSuMWlkbQKV8yrKAXgaH3')return;const uid=window.usuarioActual.uid,sdk=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+ const names=['productos','inventario_mercancia','pedidos','inventario_salidas','apartados','pedidos_papelera'];
+ const results=await Promise.allSettled(names.map(n=>sdk.getDocsFromServer(sdk.collection(db,n))));
+ if(window.usuarioActual?.uid!==uid)throw Error('La sesión cambió.');
+ const data={version:284,consultadoEn:new Date().toISOString(),alcance:'Revisión de stock; solo lectura; no contiene saldo inicial garantizado',fuentes:{},errores:[]};
+ const campos={productos:['id','codigo','nombre','genero','categoria','tallasObj','stockTotal','actualizadoEn'],inventario_mercancia:['ref','desc','fecha','timestamp','tallas','tipo','productoId','productoDocumentoId','obs','registradoPor'],pedidos:['num','numOrden','estado','items','stockDescontado','stockDevuelto','stockDevueltoEn','facturaAnulada','timestampPedido','timestamp','fecha','actualizadoEn','movimientosStockV284'],inventario_salidas:['ref','codigo','productoId','tallas','talla','cantidad','fecha','timestamp','motivo'],apartados:['id','estado','items','stockDescontado','creadoEn','actualizadoEn','timestamp'],pedidos_papelera:['num','numOrden','estado','items','stockDescontado','stockDevuelto','eliminadoEn']};
+ results.forEach((r,i)=>{const name=names[i];if(r.status==='rejected'){data.errores.push({fuente:name,error:r.reason.message});return;}data.fuentes[name]=r.value.docs.map(d=>{const raw=d.data(),out={documentoId:d.id};for(const k of campos[name])if(raw[k]!==undefined)out[k]=raw[k];if(Array.isArray(out.items))out.items=out.items.map(item=>Object.fromEntries(Object.entries(item).filter(([k])=>['id_prod','id','cod','codigo','nom','nombre','talla','cant','cantidad','precio'].includes(k))));return out;});});
+ if(!data.fuentes.productos||!data.fuentes.pedidos||!data.fuentes.inventario_mercancia)throw Error('No se pudieron leer las tres fuentes principales. No se generó un cruce incompleto.');
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='revision-stock-'+new Date().toLocaleDateString('en-CA',{timeZone:'America/Bogota'})+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ alert('Revisión descargada con todas las tallas.'+(data.errores.length?' Fuentes no disponibles: '+data.errores.map(e=>e.fuente).join(', ')+'. El archivo registra esas limitaciones.':''));
+}
+(function(){function mount(){const owner=window.usuarioActual?.uid==='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',host=document.getElementById('stock-resumen');let b=document.getElementById('revision-stock-v284');if(!owner){b?.remove();document.getElementById('aviso-stock-v284')?.remove();return;}if(!host||b)return;b=document.createElement('button');b.id='revision-stock-v284';b.type='button';b.textContent='🔎 Descargar revisión de stock';b.style.cssText='padding:10px 14px;margin:8px 0;border:1px solid #ae78c1;border-radius:10px;background:#faf2ff;color:#6b237f;font-weight:800;cursor:pointer';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await exportarRevisionStockV284();}catch(e){alert(e.message);}finally{b.disabled=false;}};host.before(b);}window.addEventListener('superkids-session-change',mount);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();})();
 
 </script>
 </body></html>
