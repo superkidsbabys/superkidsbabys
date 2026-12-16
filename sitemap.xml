@@ -268,19 +268,19 @@
     <loc>https://superkidsbabys.com/producto/jeans-mono-y-perlas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/7506f105-477a-4ee2-a4c9-d0554a8a0bbe/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/e469c705-0d86-4d1b-a923-ad8560ca7435/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/jean-bota-campana-con-corazones/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/358c689e-c705-4d77-81cc-9c9b7e39233b/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/83619215-2a0f-490f-9324-de225dc63b53/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/jean-bota-campana-con-pepitas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/64d87cb5-389b-4dcd-8a4d-5d36c0775880/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/20c84640-23bd-4b77-a889-d3d76886c6dc/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/jean-azul-claro-con-corazones-escarchados/</loc>
@@ -292,7 +292,7 @@
     <loc>https://superkidsbabys.com/producto/jean-negro-bota-campatana-con-monitos-de-piedritas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/eff314d6-f57e-4919-bf27-74823e521a8d/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/413aaf20-bc74-4a7a-aa6a-ed9f18b30ea9/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/jean-azul-medio-oscuro-con-corazones-escarchados/</loc>
@@ -304,13 +304,13 @@
     <loc>https://superkidsbabys.com/producto/jean-bota-campana-con-monitos/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/2bffc0ae-f064-4c90-82fe-06b1b6897b26/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/288c4f8f-0085-4f1d-83c9-a947b8d71007/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/jean-azul-claro-con-flores/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/620c5230-6246-479e-ad9a-9f3f7688f7f6/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/daab740d-02b4-46d2-b68a-fb8e0f49babd/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/jean-azul-claro-con-flores-2/</loc>
@@ -343,6 +343,12 @@
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/fd597e3e-0e36-4836-85bf-d1c10798b1c3/full.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://superkidsbabys.com/producto/pijama-rojo-blanco-amarillo/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/5aaa0458-0794-4aa3-9190-2a836ae12420/full.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://superkidsbabys.com/producto/camisa-azul-cielo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -358,7 +364,7 @@
     <loc>https://superkidsbabys.com/producto/sudadera-polo-azul-oscuro/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/f5f16858-f506-44a6-8a03-23063ed9dccd/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/20ef2a2e-179f-4b67-baf1-1df6d661cd45/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-polo-gris-de-cremallera/</loc>
@@ -418,19 +424,19 @@
     <loc>https://superkidsbabys.com/producto/saco-rojo-cuello-redodndo-rayas-blancas-polo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/1e0ee5c7-6fe9-4f66-a217-3676d7675a2d/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/332fa373-d876-4792-a94d-26b5d9c40bfd/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-verde-de-hilo-rayas-negras-polo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/04194df2-55c2-4909-8a60-be615a939ccc/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/6fd4ffe9-ffd8-4ab4-bebb-1a21208abb53/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-de-hilo-cremallera-en-el-cuello-polo-rayas-blancas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ef4c7d29-79a1-4386-beff-10af15b90f49/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/7020b19e-24f3-4ffb-96cc-ef2b9ea6d2c6/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-polo-blanco-rayas-azules/</loc>
@@ -442,7 +448,7 @@
     <loc>https://superkidsbabys.com/producto/saco-polo-blanco-rayas-azules-2/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/0aa4210f-bfa0-43fa-9319-1678d7ed4e9f/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/57f5991c-e839-49f4-927d-7d79ebd58519/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-hilo-tommy-blanco-rayas/</loc>
@@ -454,7 +460,7 @@
     <loc>https://superkidsbabys.com/producto/saco-hilo-tommy-blanco-rayas-azules/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/4ffd3c83-3283-4b89-9240-99483190fdc9/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/a48597e4-3296-4196-979b-7bf1fe440529/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-hilo-tommy-blanco-rayas-azules-cremallera/</loc>
@@ -472,19 +478,19 @@
     <loc>https://superkidsbabys.com/producto/saco-rojo-capucha-gap/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/26cfc9a6-b48b-41ee-99af-20bf3aaddc1c/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/f028647f-b676-4ef0-872d-bcea495b0ac0/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-gap-gris-capota/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/759e8aeb-59ef-417a-8d07-e078533a57c7/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ccedf144-eb8f-4989-acec-8fca68159023/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-gap-azul-beige-termica/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/01ff18c4-0c37-4b58-9d71-b4f50303bace/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/0e9da72a-e4aa-4a2a-ba50-f978412114d2/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-gap-rojo-capota/</loc>
@@ -502,7 +508,7 @@
     <loc>https://superkidsbabys.com/producto/sudadera-gap-azulclaro-gris/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/d8225c72-cf7b-4850-ba60-9f6aa988cc15/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/f1f9fbb3-72b7-4c7f-a266-f16a1b35ca2d/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-tommy-azul-socuro/</loc>
@@ -526,7 +532,7 @@
     <loc>https://superkidsbabys.com/producto/saco-hilo-polo-beige-azul/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/2f88b2d3-4acc-4f3c-a8d5-442ff58dbd7d/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/4d3572a1-eeca-4214-9e27-8c8f2c93aca8/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-hilo-tommy-blanco-rayas-azules-cremallera-2/</loc>
@@ -550,7 +556,7 @@
     <loc>https://superkidsbabys.com/producto/saco-polo-rojo-capota/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/2ca8fb5d-cd33-4a47-9336-0f1a0ebd3d34/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/5c475a87-490b-41af-9da9-7dcab0c04b86/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/conjunto-set-x-3-chaqueta-polo/</loc>
@@ -568,7 +574,7 @@
     <loc>https://superkidsbabys.com/producto/buso-polo-rojo-capota/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/7415f21d-cfb8-449e-9e15-5373484685e5/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/2e823dac-d484-40eb-8b0a-6f9595757ac3/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/buso-azul-gap-cremallera/</loc>
@@ -592,37 +598,37 @@
     <loc>https://superkidsbabys.com/producto/sudadera-gris-azul-spiderman/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/264ceb6d-0084-4faf-b080-c0f979a1fd63/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/944c5f33-80c5-4fca-8f84-bf26b09f4d63/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/buso-azul-gap-codo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/cfbcb960-27b2-46a3-a599-e06d9e6a957a/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/674af4bc-3916-45e1-b808-037702c4783c/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-verde-azul/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/e1946d42-62ac-4179-928f-af2580639ad3/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/9d60f6fc-fdd2-48a3-ad1f-fe1bdacebe0b/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-gap-azul-marino/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/8596f90d-ccef-46fb-942a-6b1fc37ce022/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/89e35a0d-ae2e-4604-97b0-30bc6edab73f/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-rojo-santa-verde-hilo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/7d8d6f2c-702e-413d-912c-deda78361851/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/03b7050e-8075-411c-9a02-cfd9f2a31b0e/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-azul-claro-oscuro-spiderman/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/a5f7fdb6-32fb-4fa3-ba39-21be876181b5/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/532e977b-db0c-4141-862e-00cd4a408793/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/buso-polo-azul-claro-oscuro/</loc>
@@ -634,7 +640,7 @@
     <loc>https://superkidsbabys.com/producto/saco-negro-gap-capota/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/21d030fc-66f6-454b-97a9-92a246e3cc3f/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/3614797a-5841-4161-ad81-a03711d19891/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/buso-verde-polo/</loc>
@@ -652,7 +658,7 @@
     <loc>https://superkidsbabys.com/producto/buso-verde-cuello/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ec4dd67c-fc76-4e82-b5d7-7bb1c2203c2d/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/4b032f03-8541-4119-9006-5cb8b51c5203/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/buso-amarillo-polo-capota/</loc>
@@ -670,13 +676,13 @@
     <loc>https://superkidsbabys.com/producto/saco-hilo-verde-santa/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ee55f7d2-270b-4878-b212-a53d58c82359/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/0088d0bb-ea9a-4469-b791-399c1890531d/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-hilo-gris-azul/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ba8f5227-a6d1-4453-ac21-e5de20854ed8/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/65fa3765-d39e-4b5f-8ae9-dced641835eb/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-hilo-blanco-azul-polo/</loc>
@@ -688,7 +694,7 @@
     <loc>https://superkidsbabys.com/producto/saco-verde-reno-en-hilo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/469f3481-d967-492b-a1cd-cccafe61d460/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ed760f5d-7edf-48c9-9b7b-bb1f4305180f/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-polo-azul-oscuro-gris-termico/</loc>
@@ -730,13 +736,13 @@
     <loc>https://superkidsbabys.com/producto/saco-hilo-vinotinto-rayas-blancas-polo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/0300cff1-a0be-4ac5-87d1-0bc69ddcb1cd/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/0ebb22c3-5e37-4d6b-a729-8f406a2123f5/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-vinotinto-lineas-finas-polo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/a2c93fe1-e799-4845-8b12-d6f19c71a520/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/1f58aa81-257e-426f-aea2-8d91550c3e55/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/vestido-rosado-perlitas/</loc>
@@ -748,13 +754,13 @@
     <loc>https://superkidsbabys.com/producto/set-x-2-short-polo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/5d2f1a71-2106-4b70-8132-7f1451c0787d/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/438dd30c-ae4f-47c6-b37d-042134f045d1/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/set-x2-short-blanco-azul-tommy/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/30cc84eb-df7e-4cab-8246-ac4ac53a9350/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/03d45a14-a68a-40da-a835-f3267bd2713e/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/conjunto-pantalon-x3-y-camisa-wy/</loc>
@@ -766,13 +772,13 @@
     <loc>https://superkidsbabys.com/producto/camisa-cuadros-vinotinto/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/951eba62-0a84-4a55-8410-39f15f4960b2/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/62b084f3-f8d9-49b2-8593-7fc9762a9aff/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/camisa-cuadros-vinotinto-2/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/9fa5e35c-7cee-4884-bc73-71731d7eac3e/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/5f74f195-8ddb-450a-99b3-0325107c2d10/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/conjunto-set-x-3-pantalon/</loc>
@@ -784,97 +790,97 @@
     <loc>https://superkidsbabys.com/producto/conjunto-lino-blanco-short/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/e90a6e0b-878e-4334-976f-26d1cbb93bfd/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/3c4824ee-f6e7-417d-9194-45b15f3b85ae/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-enteriza-navidad-blanca-copitos/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/2144beda-0dbe-413c-a236-1b333debec22/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/4ac7d892-50f9-4ed8-a9bb-044f177019b5/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-navidad-unisex/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ff81b029-dd36-4b38-a01c-6ecb29b2b34e/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/4b479170-fb35-4aa3-9a34-5cab5e11a797/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-navidad-unisex-2/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/465465de-b3ab-40b4-95bf-a089e4d23524/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/8f4af78a-521a-4164-8c6a-9b6995fa1802/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijamas-navidad-blanca-adultos/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/8ada47de-e4a2-47c7-a49e-2680e97ae302/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/2b454082-8314-4b6e-a996-ae860a4bbc52/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-enterizo-unisex-rojo-cuadros/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/df524846-ee83-46e4-83dd-87b65e107338/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/b1227051-f1c1-4d36-b6e7-4790453c6635/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-navidad-cuadros-rojos/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/a8cd857f-a27f-4166-97a9-edb0f06b6b16/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/5d822fc1-fe99-48aa-8bae-3dce8050758f/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-navidad-rojo-cuadros/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/74e170ef-5fb0-46c5-a968-276b76c79223/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/cde5740d-12bd-4ce6-b935-4ee7934ed308/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-roja-cuadros-navidad/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/6139e827-d01b-48fe-ba54-60a498d7dff6/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/4e3dc9da-833d-4303-b688-33fedfb016a4/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-navidad-rojo-blanco/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/c860450b-5078-4e67-b928-ba3010373c13/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/08b8a81c-8478-472a-826a-2f657caa0c0d/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-roja-blanca-amarilla/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/be73b94d-de47-45aa-bf7e-3990d0924289/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/f938b697-fc9c-4d2e-ba80-0ca82ff6b32b/full.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/producto/pijama-rojo-blanco-amarillo/</loc>
+    <loc>https://superkidsbabys.com/producto/pijama-rojo-blanco-amarillo-2/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/df6a0edd-19b9-41ec-8d8a-9448d36bfc59/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/685e8793-2a75-49ea-94e8-f7fb706c597b/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-rojo-blanco-navidad/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/6076b3ab-4066-43a0-8ad1-5e7458ecce17/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/4d7abcf5-3fd2-4d10-a2a3-c887edeef2a0/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-navidad-rojo-blanco-2/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/991f6d94-d255-49ad-8db2-d235b040b8f8/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/6e02ab09-65b9-4c2d-8209-a725659ae80d/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-navidad-rojo-blanco-3/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/79b6b22c-43bd-485b-9bf6-23a897de5a00/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/38fc8d62-60ef-44d3-a0cd-4da71df65465/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/pijama-navidad-rojo-blanco-4/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/4141b228-f71b-42da-8069-290ec809b889/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/7b536fbc-7d04-4bb0-a32d-3824c567ebbf/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/cobija-peluche-de-apego-osita-tutu/</loc>
@@ -958,13 +964,13 @@
     <loc>https://superkidsbabys.com/producto/chaqueta-impermeable/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/bd291218-804a-4eb0-937e-66e0076b1b9b/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/fcbfb003-0404-4b42-aa43-2247f08d9387/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/chaqueta-impermeable-gris/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/2325d2e8-f197-4f29-aa76-64c17628ba09/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/98bd9f00-2d73-40c6-a841-752485354296/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/saco-gap-amarillo-con-capota/</loc>
@@ -4708,7 +4714,7 @@
     <loc>https://superkidsbabys.com/producto/jean-de-minny/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-11/006a2708-3f9f-4004-8c02-33fd7240bf47/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/c7eb568e-b8fb-44ab-9f72-693d1516d93b/full.jpg</image:loc></image:image>
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-07/2dfad9da-997c-4c55-a6ca-a886f18f0fc0/full.jpg</image:loc></image:image>
   </url>
   <url>
@@ -5582,12 +5588,12 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/categoria/jeans-y-overoles/</loc>
+    <loc>https://superkidsbabys.com/categoria/jeans/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/categoria/jeans/</loc>
+    <loc>https://superkidsbabys.com/categoria/coleccion-navidad/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -5602,7 +5608,12 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/categoria/coleccion-navidad/</loc>
+    <loc>https://superkidsbabys.com/categoria/jeans-y-overoles/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://superkidsbabys.com/categoria/chaquetas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -5683,11 +5694,6 @@
   </url>
   <url>
     <loc>https://superkidsbabys.com/categoria/ajuares-primera-muda/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://superkidsbabys.com/categoria/chaquetas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
