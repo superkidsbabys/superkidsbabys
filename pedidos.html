@@ -8012,7 +8012,7 @@ try { if (localStorage.getItem('htmlVersion') !== '20260623') { localStorage.rem
                     const cantidadLinea = Math.max(1, parseInt(i.cant || i.cantidad, 10) || 1);
                     const ref = posicion === 0 ? `<div style="font-weight:800;color:#333;margin-bottom:3px;">${cantidadReferencia > 1 ? '(' + cantidadReferencia + ') ' : ''}${base.nom || ''}</div><div style="font-size:.76em;color:#777;margin-bottom:3px;">REF: <strong style="color:#8e44ad;">${i.cod || 'S/N'}</strong></div>` : '';
                     const precioUnitarioVisible = Math.max(0,(parseInt(i.precio,10)||0)-descuentoUnitarioMayorista);
-                    return `<tr>${foto}<td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;font-size:.88em;color:#555;">${ref}<span>Talla: <strong>${i.talla || 'Unica'}${cantidadLinea > 1 ? ' (' + cantidadLinea + ')' : ''}</strong></span><button type="button" onclick="quitarPrendaFactura(${linea.indice})" style="margin-left:7px;border:1px solid #efb0b0;background:#fff4f4;color:#b3261e;border-radius:6px;padding:2px 6px;cursor:pointer;font-size:.76em;font-weight:800;">Eliminar</button></td><td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;text-align:right;font-weight:bold;color:#333;font-size:1em;"><span class="precio-editable" contenteditable="${puedeEditarPrecioPedido() ? 'true' : 'false'}" spellcheck="false" data-precio="${i.precio}" data-descuento-unitario="${descuentoUnitarioMayorista}" data-cantidad="${cantidadLinea}" data-item-index="${linea.indice}" oninput="recalcularTotal()" style="display:inline-block;border:1.5px dashed #c9a0dc;border-radius:6px;padding:2px 8px;cursor:pointer;color:#8e44ad;min-width:60px;">${formatMoney(precioUnitarioVisible)}</span></td></tr>`;
+                    return `<tr>${foto}<td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;font-size:.88em;color:#555;">${ref}<span>Talla: <strong>${i.talla || 'Unica'}${cantidadLinea > 1 ? ' (' + cantidadLinea + ')' : ''}</strong></span><button type="button" onclick="quitarPrendaFactura(${linea.indice},'${encodeURIComponent(firmaItemsStockV284([i])).replace(/'/g,'%27')}')" style="margin-left:7px;border:1px solid #efb0b0;background:#fff4f4;color:#b3261e;border-radius:6px;padding:2px 6px;cursor:pointer;font-size:.76em;font-weight:800;">Eliminar</button></td><td style="padding:8px;border-bottom:1px solid #f0e6fb;vertical-align:middle;text-align:right;font-weight:bold;color:#333;font-size:1em;"><span class="precio-editable" contenteditable="${puedeEditarPrecioPedido() ? 'true' : 'false'}" spellcheck="false" data-precio="${i.precio}" data-descuento-unitario="${descuentoUnitarioMayorista}" data-cantidad="${cantidadLinea}" data-item-index="${linea.indice}" oninput="recalcularTotal()" style="display:inline-block;border:1.5px dashed #c9a0dc;border-radius:6px;padding:2px 8px;cursor:pointer;color:#8e44ad;min-width:60px;">${formatMoney(precioUnitarioVisible)}</span></td></tr>`;
                 }).join('');
             }).join('');
 
@@ -8202,13 +8202,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px soli
             vent.document.head.appendChild(scriptPdf);
 
             var scriptQuitarPrenda = vent.document.createElement('script');
-            scriptQuitarPrenda.textContent =
-                'window.quitarPrendaFactura = async function(indice){' +
-                ' var principal=window.parent;' +
-                ' if(!principal || !principal.eliminarProductoDePedido){alert("No se pudo comunicar con el panel.");return;}' +
-                ' await principal.eliminarProductoDePedido(' + JSON.stringify(ped.num) + ',indice);' +
-                ' principal.imprimirFactura(' + JSON.stringify(ped.num) + ');' +
-                '};';
+            scriptQuitarPrenda.textContent = 'window._numDevolucionV287='+JSON.stringify(ped.num)+';window.quitarPrendaFactura='+quitarPrendaFacturaV287.toString()+';';
             vent.document.head.appendChild(scriptQuitarPrenda);
 
             var scriptFotoLib = vent.document.createElement('script');
@@ -15731,7 +15725,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script id="seleccion-prendas-v230">
 (function(){
  'use strict';
- const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',API='https://superkids-pagos-api.superkids-babys.workers.dev';
+  const OWNER='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',BIBIANA='MtQpryHLGYab5v3UjhRZw88CAD63',API='https://superkids-pagos-api.superkids-babys.workers.dev';
  const aliases=['subcategoria','subCategoria','sub_cat','subcat'];
  function firma(p){return JSON.stringify([p.genero,p.categoria,...aliases.map(k=>p[k]??null),p.precio,p.precioAnterior??null,(p.tallasObj||[]).map(t=>[t.nombre,t.precio??null,t.precioAnterior??null]),!!p.ventaSeparada,(p.opcionesVenta||[]).map(o=>[o.nombre,o.precio??null,o.precioAnterior??null])]);}
  function cambios(p,action){
@@ -15749,20 +15743,21 @@ document.addEventListener('DOMContentLoaded', function() {
   if(Array.isArray(p.tallasObj))next.tallasObj=p.tallasObj.map(t=>Number(t.precio)>0?{...t,precio:price(t.precio),...(delta!==0?{precioAnterior:Number(t.precio)}:{})}:{...t});
   if(p.ventaSeparada&&Array.isArray(p.opcionesVenta))next.opcionesVenta=p.opcionesVenta.map(o=>({...o,precio:price(o.precio),...(delta!==0?{precioAnterior:Number(o.precio)}:{})}));return next;
  }
- async function ejecutar(db,sdk,plan,action,operacion,permitido){
-  if(!permitido()||!plan.length||plan.length>400||new Set(plan.map(x=>x.docId)).size!==plan.length)throw Error('Sesión o selección inválida.');
-  const mark=sdk.doc(db,'config_tienda','seleccion_prendas_'+operacion);
+  async function ejecutar(db,sdk,plan,action,operacion,permitido,actorUid){
+   if(!permitido()||![OWNER,BIBIANA].includes(actorUid)||(action.tipo==='precio'&&actorUid!==OWNER)||!plan.length||plan.length>400||new Set(plan.map(x=>x.docId)).size!==plan.length)throw Error('Sesión o selección inválida.');
+   const mark=sdk.doc(db,'config_tienda','seleccion_prendas_'+operacion);
   return sdk.runTransaction(db,async tx=>{
-   if(!permitido())throw Error('La sesión cambió.');const prev=await tx.get(mark);if(!permitido())throw Error('La sesión cambió.');
-   if(prev.exists()){if(prev.data().uid!==OWNER||prev.data().accion!==JSON.stringify(action))throw Error('Operación incompatible.');return prev.data();}
+    if(!permitido())throw Error('La sesión cambió.');const prev=actorUid===OWNER?await tx.get(mark):null;if(!permitido())throw Error('La sesión cambió.');
+    if(prev?.exists()){if(prev.data().uid!==actorUid||prev.data().accion!==JSON.stringify(action))throw Error('Operación incompatible.');return prev.data();}
    const docs=[];for(const item of plan){const ref=sdk.doc(db,'productos',item.docId),snap=await tx.get(ref);if(!permitido())throw Error('La sesión cambió.');if(!snap.exists()||firma(snap.data())!==item.firma)throw Error('Una prenda cambió o fue eliminada. Cierra y vuelve a revisar la selección.');docs.push({ref,p:snap.data(),next:cambios(snap.data(),action)});}
    if(!permitido())throw Error('La sesión cambió.');const fecha=new Date().toISOString();
-   const registro={uid:OWNER,accion:JSON.stringify(action),fecha,cantidad:docs.length,prendas:docs.map((d,i)=>({id:plan[i].docId,referencia:String(d.p.codigo||''),precioAntes:Number(d.p.precio||0),precioDespues:Number(d.next.precio??d.p.precio??0),categoriaAntes:String(d.p.categoria||''),categoriaDespues:String(d.next.categoria??d.p.categoria??'')}))};
-   for(const d of docs)tx.update(d.ref,{...d.next,actualizadoEn:fecha});tx.set(mark,registro);return registro;
+    const registro={uid:actorUid,accion:JSON.stringify(action),fecha,cantidad:docs.length,prendas:docs.map((d,i)=>({id:plan[i].docId,referencia:String(d.p.codigo||''),precioAntes:Number(d.p.precio||0),precioDespues:Number(d.next.precio??d.p.precio??0),categoriaAntes:String(d.p.categoria||''),categoriaDespues:String(d.next.categoria??d.p.categoria??'')}))};
+    for(const d of docs)tx.update(d.ref,{...d.next,actualizadoEn:fecha});if(actorUid===OWNER)tx.set(mark,registro);return registro;
   });
  }
  if(typeof module!=='undefined'&&module.exports){module.exports={firma,cambios,ejecutar};return;}
- const admin=()=>window.usuarioActual?.uid===OWNER;
+  const canEditCategory=()=>[OWNER,BIBIANA].includes(window.usuarioActual?.uid);
+  const canEditPrice=()=>window.usuarioActual?.uid===OWNER;
  const money=n=>'$'+Number(n).toLocaleString('es-CO');
  const selected=new Set();let selecting=false,kind='categoria',dialog=null,busy=false,generation=0,scheduled=false;
  const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
@@ -15772,31 +15767,31 @@ document.addEventListener('DOMContentLoaded', function() {
  function session(){generation++;selecting=false;selected.clear();dialog?.remove();dialog=null;mount();}
  function mount(){
   scheduled=false;const host=document.getElementById('contenedor-productos');if(!host)return;
-  if(!admin()){
+   if(!canEditCategory()){
    document.getElementById('seleccion-prendas-v230-bar')?.remove();document.querySelectorAll('.seleccion-v230-marca').forEach(e=>e.remove());return;
   }
   let bar=document.getElementById('seleccion-prendas-v230-bar');
   if(!bar){bar=el('div');bar.id='seleccion-prendas-v230-bar';bar.setAttribute('aria-label','Editar prendas seleccionadas');bar.append(btn('Cambiar categoría',()=>start('categoria')),btn('Cambiar precio',()=>start('precio')),el('span'),btn('Cancelar selección',stop));host.before(bar);}
-  const buttons=bar.querySelectorAll('button'),status=bar.querySelector('span');
+   const buttons=bar.querySelectorAll('button'),status=bar.querySelector('span');buttons[1].hidden=!canEditPrice();
   const labels=['Cambiar categoría','Cambiar precio'];buttons[0].textContent=labels[0]+(selecting&&kind==='categoria'?' ('+selected.size+')':'');buttons[1].textContent=labels[1]+(selecting&&kind==='precio'?' ('+selected.size+')':'');
   status.textContent=selecting?(selected.size+' seleccionadas · marca las prendas y pulsa de nuevo el botón') : '';
   if(buttons[2].hidden===selecting)buttons[2].hidden=!selecting;
   for(const card of host.querySelectorAll('.producto')){
    const id=cardId(card);if(!id)continue;let mark=card.querySelector('.seleccion-v230-marca');
    if(!selecting){mark?.remove();continue;}
-   if(!mark){mark=el('label');mark.className='seleccion-v230-marca';const input=el('input');input.type='checkbox';input.setAttribute('aria-label','Seleccionar '+(card.querySelector('h3')?.textContent||id));input.onchange=()=>{if(!admin()||busy)return;input.checked?selected.add(id):selected.delete(id);mount();};mark.onclick=e=>e.stopPropagation();mark.append(input,document.createTextNode('Seleccionar'));card.style.position='relative';card.prepend(mark);}
+    if(!mark){mark=el('label');mark.className='seleccion-v230-marca';const input=el('input');input.type='checkbox';input.setAttribute('aria-label','Seleccionar '+(card.querySelector('h3')?.textContent||id));input.onchange=()=>{if(!canEditCategory()||busy)return;input.checked?selected.add(id):selected.delete(id);mount();};mark.onclick=e=>e.stopPropagation();mark.append(input,document.createTextNode('Seleccionar'));card.style.position='relative';card.prepend(mark);}
    const input=mark.querySelector('input');if(input.checked!==selected.has(id))input.checked=selected.has(id);input.disabled=busy;
   }
  }
  function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(mount);}
- async function start(type){if(!admin()||busy||dialog)return;if(!selecting){selecting=true;kind=type;mount();return;}kind=type;mount();if(selected.size)await review(type);}
+  async function start(type){if(!canEditCategory()||(type==='precio'&&!canEditPrice())||busy||dialog)return;if(!selecting){selecting=true;kind=type;mount();return;}kind=type;mount();if(selected.size)await review(type);}
  async function review(type){
-  if(!admin()||dialog||!selected.size)return;const epoch=generation,allowed=()=>admin()&&generation===epoch;
+   if(!canEditCategory()||(type==='precio'&&!canEditPrice())||dialog||!selected.size)return;const epoch=generation,actorUid=window.usuarioActual.uid,allowed=()=>canEditCategory()&&(type!=='precio'||canEditPrice())&&generation===epoch;
   const overlay=el('div');overlay.id='seleccion-prendas-v230-dialog';const box=el('section');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',type==='precio'?'Cambiar precio de seleccionadas':'Cambiar categoría de seleccionadas');overlay.append(box);document.body.append(overlay);dialog=overlay;
   const title=el('h2',type==='precio'?'Precio de prendas seleccionadas':'Categoría de prendas seleccionadas'),status=el('p','Consultando las prendas seleccionadas…'),controls=el('div'),list=el('div'),save=btn('Confirmar cambios',apply),retry=btn('Publicar los cambios guardados',publish),close=btn('Cerrar',()=>{if(!busy){overlay.remove();dialog=null;}});
   box.append(title,status,controls,list,save,retry,close);save.disabled=true;retry.hidden=true;
   let sdk,auth,products=[],plan=[],action=null,committed=false;const operation=crypto.randomUUID();
-  const check=()=>{if(!allowed()||auth?.currentUser?.uid!==OWNER)throw Error('Tu sesión cambió. Entra nuevamente como Yohana.');};
+   const check=()=>{if(!allowed()||auth?.currentUser?.uid!==actorUid)throw Error('Tu sesión cambió. Entra nuevamente para continuar.');};
   try{
    sdk=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');const authSDK=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');auth=authSDK.getAuth();check();
    const snap=await sdk.getDocsFromServer(sdk.collection(window.db,'productos'));check();const all=snap.docs.map(d=>({...d.data(),docId:d.id}));
@@ -15833,11 +15828,11 @@ document.addEventListener('DOMContentLoaded', function() {
    finally{busy=false;close.disabled=retry.disabled=false;mount();}
   }
   async function apply(){
-   if(busy||committed||!plan.length)return;
+    if(busy||committed||!plan.length||!canEditCategory()||(type==='precio'&&!canEditPrice()))return;
    try{check();}catch(e){status.textContent=e.message;return;}
    if(!confirm('¿Confirmas cambiar '+(type==='precio'?'el precio':'la categoría')+' únicamente de estas '+plan.length+' prendas?'))return;
    busy=true;save.disabled=close.disabled=true;controls.querySelectorAll('input,select').forEach(e=>e.disabled=true);status.textContent='Guardando las prendas seleccionadas…';
-   try{await ejecutar(window.db,sdk,plan,action,operation,()=>allowed()&&auth.currentUser?.uid===OWNER);committed=true;save.hidden=true;busy=false;await publish();}
+    try{await ejecutar(window.db,sdk,plan,action,operation,()=>allowed()&&auth.currentUser?.uid===actorUid,actorUid);committed=true;save.hidden=true;busy=false;await publish();}
    catch(e){if(allowed()){status.textContent='No se confirmó el cambio: '+e.message;save.disabled=false;}}
    finally{busy=false;close.disabled=false;}
   }
@@ -16405,6 +16400,80 @@ function recalcularFacturaEditableV279() {
 }
 
 </script>
+<script id="devolucion-factura-v287">
+// Comunicación explícita entre la factura ampliada y Gestión.
+async function quitarPrendaFacturaV287(indice, firma) {
+    if (window._quitandoPrendaV287) return;
+    const principal = window.parent;
+    if (!principal || typeof principal.eliminarProductoDePedido !== 'function') {
+        alert('No se pudo comunicar con Gestión. Cierra y abre la factura.');
+        return;
+    }
+    window._quitandoPrendaV287 = true;
+    const botones = [...document.querySelectorAll('button[onclick^="quitarPrendaFactura"]')];
+    botones.forEach(b => b.disabled = true);
+    let mensaje = document.getElementById('resultado-devolucion-v287');
+    if (!mensaje) { mensaje = document.createElement('div'); mensaje.id = 'resultado-devolucion-v287'; mensaje.setAttribute('role', 'status'); document.body.prepend(mensaje); }
+    mensaje.style.cssText = 'padding:12px;margin:10px;border-radius:9px;background:#fff3d6;color:#76520b;font:14px Arial;line-height:1.5';
+    mensaje.textContent = 'Esperando confirmación del cambio…';
+    try {
+        const resultado = await principal.eliminarProductoDePedido(window._numDevolucionV287, indice, firma);
+        if (!resultado?.ok) {
+            mensaje.textContent = resultado?.cancelado ? 'Operación cancelada. La prenda permanece en la factura.' : 'No se confirmó la eliminación. ' + (resultado?.error || 'Actualiza Gestión antes de reintentar.');
+            return;
+        }
+        const texto = '✅ Prenda quitada. Devueltas al inventario: ' + resultado.devueltas.map(d => d.referencia + ' · ' + d.talla + ': ' + d.cantidad + ' unidad(es) (' + d.antes + ' → ' + d.despues + ' disponibles)').join('; ') + (resultado.catalogoPendiente ? '. El catálogo público está pendiente de actualización.' : '.');
+        if (!resultado.prendasRestantes) {
+            principal.cerrarFacturaEnApp();
+            principal.mostrarDevolucionConfirmadaV287(texto);
+            return;
+        }
+        principal.imprimirFactura(window._numDevolucionV287);
+        const nueva = principal.document.getElementById('iframe-factura-en-app')?.contentDocument;
+        if (nueva) {
+            const nota = nueva.createElement('div'); nota.id = 'resultado-devolucion-v287'; nota.setAttribute('role', 'status');
+            nota.style.cssText = 'padding:12px;margin:10px;border-radius:9px;background:#e6f6ec;color:#12673d;font:14px Arial;line-height:1.5';
+            nota.textContent = texto; nueva.body.prepend(nota);
+        } else principal.mostrarDevolucionConfirmadaV287(texto);
+    } catch (e) {
+        mensaje.textContent = 'No se confirmó la operación: ' + e.message + '. Revisa la factura actual antes de volver a intentar.';
+    } finally {
+        window._quitandoPrendaV287 = false;
+        botones.forEach(b => b.disabled = false);
+    }
+}
+
+function mostrarDevolucionConfirmadaV287(texto) {
+    let nota = document.getElementById('devolucion-confirmada-panel-v287');
+    if (!nota) {
+        nota = document.createElement('div'); nota.id = 'devolucion-confirmada-panel-v287'; nota.setAttribute('role', 'status');
+        const host = document.getElementById('contenedor-historial-pedidos');
+        if (host) host.before(nota); else document.body.prepend(nota);
+    }
+    nota.style.cssText = 'padding:14px;margin:12px 0;border:1px solid #75ba91;border-radius:10px;background:#e6f6ec;color:#12673d;line-height:1.5';
+    nota.textContent = texto;
+    nota.scrollIntoView({ block: 'nearest' });
+}
+
+async function eliminarProductoPedidoSeguroV287(num, indice, firmaCodificada) {
+    const ped = historialPedidos.find(p => String(p.num) === String(num));
+    if (!ped) return { ok: false, error: 'No se encontró la factura.' };
+    const item = ped.items?.[indice];
+    let firma;
+    try { firma = decodeURIComponent(firmaCodificada || ''); } catch { return { ok: false, error: 'La factura necesita actualizarse.' }; }
+    if (!item || !firma || firmaItemsStockV284([item]) !== firma) {
+        const error = 'Las prendas de la factura cambiaron desde que la abriste. Cierra y vuelve a abrirla antes de eliminar.';
+        alert(error); return { ok: false, error };
+    }
+    if (!puedeEditarPrendasPedido()) { const error = 'Tu usuario no tiene permiso para quitar prendas.'; alert(error); return { ok: false, error }; }
+    if (!confirm('¿Quitar ' + cantidadStockV284(item) + ' unidad(es) de la referencia ' + String(item.cod || item.codigo || '') + ', talla ' + item.talla + ', y devolverlas al inventario?')) return { ok: false, cancelado: true };
+    return editarStockPedidoV284(num, items => {
+        if (firmaItemsStockV284([items[indice]]) !== firma) throw Error('La factura cambió antes de guardar.');
+        items.splice(indice, 1);
+    }, 'quitar_prenda');
+}
+
+</script>
 <script id="stock-confirmado-v284">
 // V284: el pedido y sus diferencias de stock se confirman en una transacción.
 function firmaItemsStockV284(items) {
@@ -16439,6 +16508,7 @@ async function ejecutarStockAtomicoV284(sdk, baseDb, contexto) {
         if (!pedidoActivoStockV284(actual)) throw Error('La factura está anulada, devuelta o pendiente de aprobación. No se modificó el inventario.');
         if ((actual.movimientosStockV284 || []).some(m => m.operacion === operacion)) return { pedido: actual, productos: [], repetida: true };
         if (modo === 'descontar' && actual.stockDescontado === true) return { pedido: actual, productos: [], repetida: true };
+        if (modo === 'quitar_prenda' && actual.stockDescontado !== true) throw Error('La factura no tiene un descuento previo confirmado. No se quitó la prenda ni se sumó stock; requiere revisar su movimiento original.');
         if (actual.stockDescontado !== true && actual.stockDescontado !== false) throw Error('Este pedido antiguo no tiene un descuento verificable. Requiere revisión individual.');
         if (firmaItemsStockV284(actual.items) !== firmaItemsStockV284(esperado.items) || actual.stockDescontado !== esperado.stockDescontado) throw Error('La factura cambió en otra sesión. Actualiza y revisa las prendas antes de volver a guardar.');
         for (const k of ['descuentoTipo', 'descuentoPorcentaje', 'valorEnvio', 'tipoVenta', 'transportadora']) {
@@ -16536,7 +16606,7 @@ async function guardarStockConfirmadoV284(ped, items, modo, descuento) {
         return result;
     } finally { window._stockPendienteV284.delete(key); }
 }
-async function editarStockPedidoV284(num, operacion) {
+async function editarStockPedidoV284(num, operacion, modo = 'editar_prendas') {
     const ped = historialPedidos.find(p => String(p.num) === String(num));
     if (!ped) return;
     try {
@@ -16544,23 +16614,27 @@ async function editarStockPedidoV284(num, operacion) {
         if (!pedidoActivoStockV284(ped)) throw Error('No se editan prendas de una factura anulada, devuelta o pendiente de aprobación.');
         const items = (ped.items || []).map(i => ({ ...i }));
         const descuento = operacion(items, ped) || undefined;
-        await guardarStockConfirmadoV284(ped, items, 'editar_prendas', descuento);
+        const confirmado = await guardarStockConfirmadoV284(ped, items, modo, descuento);
         if (typeof renderItemsEditorPedido === 'function') renderItemsEditorPedido(ped);
         renderizarPedidosPanel();
         if (typeof renderStockActual === 'function') renderStockActual();
         const msg = document.getElementById('edit-prendas-pedido-msg');
         if (msg) { msg.style.display = 'block'; msg.style.color = '#187548'; msg.textContent = '✅ Guardado confirmado: factura e inventario actualizados juntos.'; }
+        let catalogoPendiente = false;
         if (window.sincronizarCatalogoPublico) {
-            try { await window.sincronizarCatalogoPublico(); } catch (e) { alert('La factura y el stock están guardados. Falta actualizar el catálogo público: ' + e.message); }
-        }
+            try { const publicado = await window.sincronizarCatalogoPublico(); catalogoPendiente = !publicado || publicado.ok === false; } catch (e) { catalogoPendiente = true; }
+        } else catalogoPendiente = true;
+        const evento = (confirmado.pedido.movimientosStockV284 || []).at(-1);
+        return { ok: true, prendasRestantes: (confirmado.pedido.items || []).reduce((s,i) => s + cantidadStockV284(i), 0), devueltas: (evento?.movimientos || []).filter(m => m.cambio > 0).map(m => ({ referencia:m.referencia,talla:m.talla,cantidad:m.cambio,antes:m.antes,despues:m.despues })), catalogoPendiente };
     } catch (e) {
         alert('No se guardó el cambio: ' + e.message);
         if (typeof renderItemsEditorPedido === 'function') renderItemsEditorPedido(ped);
         renderizarPedidosPanel();
+        return { ok: false, error: e.message };
     }
 }
 
-window.eliminarProductoDePedido=async function(num,indice){if(!confirm('¿Quitar esta prenda de la factura y devolver su cantidad al inventario?'))return;return editarStockPedidoV284(num,items=>{if(!items[indice])throw Error('La prenda cambió.');items.splice(indice,1);});};
+window.eliminarProductoDePedido = eliminarProductoPedidoSeguroV287;
 function mostrarErrorStockV284(pedido,error){
  if(!window.usuarioActual)return;let box=document.getElementById('aviso-stock-v284');if(!box){box=document.createElement('div');box.id='aviso-stock-v284';box.style.cssText='padding:12px;background:#fff1cf;color:#754608;border:1px solid #e5ba54;border-radius:10px;margin:10px 0';const host=document.getElementById('contenedor-historial-pedidos');if(host)host.before(box);else document.body.prepend(box);}
  box.textContent='⚠️ No se confirmó el descuento de '+String(pedido.numOrden||pedido.num)+': '+error.message+' Revisa la factura antes de continuar.';
@@ -16580,6 +16654,7 @@ async function exportarRevisionStockV284(){
 (function(){function mount(){const owner=window.usuarioActual?.uid==='F2SHGFQYSuMWlkbQKV8yrKAXgaH3',host=document.getElementById('stock-resumen');let b=document.getElementById('revision-stock-v284');if(!owner){b?.remove();document.getElementById('aviso-stock-v284')?.remove();return;}if(!host||b)return;b=document.createElement('button');b.id='revision-stock-v284';b.type='button';b.textContent='🔎 Descargar revisión de stock';b.style.cssText='padding:10px 14px;margin:8px 0;border:1px solid #ae78c1;border-radius:10px;background:#faf2ff;color:#6b237f;font-weight:800;cursor:pointer';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await exportarRevisionStockV284();}catch(e){alert(e.message);}finally{b.disabled=false;}};host.before(b);}window.addEventListener('superkids-session-change',mount);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();})();
 
 </script>
+
 </body></html>
 
 
