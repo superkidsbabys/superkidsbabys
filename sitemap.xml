@@ -349,6 +349,12 @@
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/5aaa0458-0794-4aa3-9190-2a836ae12420/full.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://superkidsbabys.com/producto/vestido-tutu-rosado-perlitas/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/8ea2592a-de4c-457c-b99e-d51da488ff98/full.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://superkidsbabys.com/producto/camisa-azul-cielo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
