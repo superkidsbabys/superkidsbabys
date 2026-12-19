@@ -1903,6 +1903,8 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
         <span aria-hidden="true">🛒</span> <span>Carrito</span> <span id="flotante-cantidad">0</span>
     </button>
 
+    <button id="btn-codigo-equipo-carrito-v291" type="button" onclick="abrirCarritoCodigoEquipoV291()" style="display:none;position:fixed;bottom:82px;right:18px;z-index:1500;align-items:center;gap:6px;padding:10px 13px;border:1px solid #efb4d0;border-radius:24px;background:#fff8fc;color:#9d2862;font-size:.82em;font-weight:900;box-shadow:0 4px 14px rgba(100,30,70,.18);cursor:pointer;">⌨️ Agregar por código</button>
+
     <!-- MODAL CHECKOUT -->
     <div id="modal-checkout" style="display: none; position: fixed; z-index: 2500; left: 0px; top: 0px; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(6px); overflow-y: auto;">
         <div style="background:white; width:92%; max-width:480px; margin:5vh auto 5vh; border-radius:20px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.4);">
@@ -1916,6 +1918,19 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             <div style="padding:18px 20px 0;">
                 <p style="font-weight:800; color:#333; font-size:0.85em; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.5px;">Productos seleccionados</p>
                 <div id="lista-carrito" style="max-height:220px; overflow-y:auto;"><p style="color:#aaa;text-align:center;padding:10px 0;">Tu carrito está vacío.</p></div>
+                <div id="equipo-agregar-carrito-v291" style="display:none;margin:12px 0;padding:12px;border:1px solid #f4b7d3;border-radius:12px;background:#fff8fc;">
+  <div style="font-weight:900;color:#9d2862;margin-bottom:4px;">📦 Agregar prendas por lector o referencia · Solo equipo</div>
+  <div style="font-size:.78em;color:#6b6170;margin-bottom:8px;">Escanea la etiqueta con la pistola o escribe el código/referencia. Si el código no incluye talla, selecciónala.</div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <input id="equipo-codigo-carrito-v291" autocomplete="off" placeholder="Escanea o escribe la referencia" onkeydown="manejarPistolaCarritoV292(event)" style="box-sizing:border-box;flex:1;min-width:170px;padding:10px;border:1px solid #e7aac7;border-radius:9px;font-weight:700;">
+    <select id="equipo-talla-carrito-v291" style="display:none;max-width:120px;padding:10px;border:1px solid #e7aac7;border-radius:9px;"></select>
+    <input id="equipo-cantidad-carrito-v291" type="number" min="1" step="1" value="1" aria-label="Cantidad" style="width:68px;padding:10px;border:1px solid #e7aac7;border-radius:9px;">
+    <button type="button" onclick="agregarCodigoEquipoV291(false)" style="padding:10px 13px;border:0;border-radius:9px;background:#c62878;color:white;font-weight:900;cursor:pointer;">＋ Agregar</button>
+    <span style="padding:9px 10px;color:#667085;font-size:.75em;font-weight:800;">Pistola USB o Bluetooth</span>
+  </div>
+  <div id="equipo-codigo-mensaje-v291" role="status" style="min-height:18px;margin-top:7px;font-size:.78em;font-weight:800;color:#596273;"></div>
+  
+</div>
                 <div id="total-display" style="text-align:right; font-size:1.25em; font-weight:900; color:#ff4db8; margin:12px 0 0; padding-top:10px; border-top:2px dashed #fde8f7;">Total: $0</div>                <section id="sk-cotizacion-publica" style="margin:16px 0 2px;padding:14px;border:1.5px solid #f3b7d8;border-radius:14px;background:#fff7fc;">
                     <strong style="display:block;color:#9d174d;">¿Aún estás decidiendo?</strong>
                     <p style="margin:5px 0 10px;color:#6b3352;font-size:.84em;line-height:1.4;">Guarda una cotización sin datos de envío. No reserva prendas ni descuenta inventario.</p>
@@ -4997,6 +5012,80 @@ try { if (localStorage.getItem('htmlVersion') !== '20260627') { localStorage.rem
             });
         }
 
+
+        function esEquipoCarritoV291() {
+            const usuario = window.usuarioActual;
+            return !!(usuario && usuario.uid && ['admin','asesora','pedidos'].includes(String(usuario.rol || '').toLowerCase()));
+        }
+        function actualizarControlCarritoCodigoV291() {
+            const permitido = esEquipoCarritoV291();
+            const boton = document.getElementById('btn-codigo-equipo-carrito-v291');
+            const panel = document.getElementById('equipo-agregar-carrito-v291');
+            if (boton) boton.style.display = permitido ? 'inline-flex' : 'none';
+            if (panel) panel.style.display = permitido ? 'block' : 'none';
+            if (!permitido) detenerCamaraCarritoV291();
+        }
+        function abrirCarritoCodigoEquipoV291() {
+            if (!esEquipoCarritoV291()) return;
+            const modal = document.getElementById('modal-checkout');
+            if (modal) { modal.style.display = 'block'; document.body.style.overflow = 'hidden'; }
+            actualizarControlCarritoCodigoV291();
+            const campo = document.getElementById('equipo-codigo-carrito-v291');
+            if (campo) setTimeout(function(){ campo.focus(); }, 50);
+        }
+        function agregarCodigoEquipoV291(desdeLector) {
+            if (!esEquipoCarritoV291()) return;
+            const campo = document.getElementById('equipo-codigo-carrito-v291');
+            const select = document.getElementById('equipo-talla-carrito-v291');
+            const cantidadCampo = document.getElementById('equipo-cantidad-carrito-v291');
+            const mensaje = document.getElementById('equipo-codigo-mensaje-v291');
+            const original = String(campo && campo.value || '').trim();
+            if (!original) { if(mensaje) mensaje.textContent = 'Escanea o escribe el código de la prenda.'; if(campo) campo.focus(); return; }
+            let lectura = null;
+            try { lectura = typeof leerCodigoInternoTalla === 'function' ? leerCodigoInternoTalla(original) : null; } catch(e) {}
+            if (lectura && lectura.error) { if(mensaje) mensaje.textContent = 'No pude leer esa etiqueta. Escribe solo la referencia y selecciona la talla.'; return; }
+            let referencia = String(lectura && lectura.ref || original).trim().replace(/^REF\s*[:#-]?\s*/i,'').replace(/\s+/g,'').toUpperCase();
+            const producto = (productosDB || []).find(function(p){ return String(p.codigo || '').trim().toUpperCase() === referencia || String(p.id || '').trim().toUpperCase() === referencia; });
+            if (!producto) { if(mensaje) mensaje.textContent = 'No encuentro esa referencia en el catálogo cargado. Revisa el código e intenta de nuevo.'; return; }
+            const tallas = (producto.tallasObj || []).filter(function(t){ return obtenerStockDisponibleProducto(producto,t.nombre) > 0; });
+            let talla = lectura && lectura.talla ? lectura.talla : null;
+            if (tallas.length && !talla) {
+                if (select.dataset.ref !== referencia) {
+                    select.innerHTML = '<option value="">Elige talla</option>' + tallas.map(function(t){ return '<option value="'+String(t.nombre).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'">'+String(t.nombre).replace(/&/g,'&amp;').replace(/</g,'&lt;')+' · '+obtenerStockDisponibleProducto(producto,t.nombre)+' disp.</option>'; }).join('');
+                    select.dataset.ref = referencia;
+                    select.style.display = 'inline-block';
+                }
+                talla = select.value || null;
+                if (!talla && tallas.length === 1) { talla = tallas[0].nombre; select.value = talla; }
+                if (!talla) { if(mensaje) mensaje.textContent = 'Elige la talla y vuelve a pulsar Agregar.'; select.focus(); return; }
+            }
+            if (talla && !tallas.some(function(t){ return normalizarTallaValor(t.nombre) === normalizarTallaValor(talla); })) { if(mensaje) mensaje.textContent = 'Esa talla no está disponible para esta referencia.'; return; }
+            if (!tallas.length && (producto.tallasObj || []).length) { if(mensaje) mensaje.textContent = 'Esta referencia no tiene tallas con stock disponible.'; return; }
+            if (!tallas.length) talla = null;
+            const cantidad = parseInt(cantidadCampo && cantidadCampo.value,10);
+            if (!Number.isSafeInteger(cantidad) || cantidad < 1) { if(mensaje) mensaje.textContent = 'Escribe una cantidad entera mayor que cero.'; return; }
+            const disponible = obtenerStockDisponibleProducto(producto,talla);
+            const yaEnCarrito = cantidadEnCarrito(producto.id,talla);
+            if (yaEnCarrito + cantidad > disponible) { if(mensaje) mensaje.textContent = 'Solo quedan '+Math.max(0,disponible-yaEnCarrito)+' unidad(es) disponibles para agregar en esa talla.'; return; }
+            for (let n=0;n<cantidad;n++) carrito.push({id:producto.id,codigo:producto.codigo,nombre:producto.nombre,precio:producto.precio,talla:talla,imagen:obtenerImagenProducto(producto,talla)});
+            renderCarrito();
+            if (campo) { campo.value=''; campo.focus(); }
+            if (select) { select.value=''; select.dataset.ref=''; select.style.display='none'; }
+            if (cantidadCampo) cantidadCampo.value='1';
+            if (mensaje) mensaje.textContent = 'Agregada(s) '+cantidad+' · REF '+producto.codigo+(talla?' · talla '+talla:' · talla única')+'.';
+        }
+        function manejarPistolaCarritoV292(event) {
+            if (!event || (event.key !== 'Enter' && event.key !== 'Tab')) return;
+            event.preventDefault();
+            agregarCodigoEquipoV291(true);
+            const selector = document.getElementById('equipo-talla-carrito-v291');
+            const campo = document.getElementById('equipo-codigo-carrito-v291');
+            if (selector && selector.style.display !== 'none' && !selector.value) setTimeout(function(){selector.focus();},0);
+            else if (campo) setTimeout(function(){campo.focus();},0);
+        }
+        window.addEventListener('superkids-session-change', actualizarControlCarritoCodigoV291);
+        setTimeout(actualizarControlCarritoCodigoV291, 250);
+
         function abrirModalCheckout() {
             window.superkidsMemoriaClientesV232.restore();
             const autorizacion = document.getElementById('cart-autoriza-datos');
@@ -7994,7 +8083,7 @@ table{width:100%;border-collapse:collapse}
         }
 
         [
-            'abrirEditarEntradaBtn','abrirFotoGrande','abrirModalCheckout','abrirModalEditar','actualizarBotonesCategoriaVivo',
+            'abrirEditarEntradaBtn','abrirFotoGrande','abrirCarritoCodigoEquipoV291','agregarCodigoEquipoV291','manejarPistolaCarritoV292','actualizarControlCarritoCodigoV291','abrirModalCheckout','abrirModalEditar','actualizarBotonesCategoriaVivo',
             'agregarAlCarrito','agregarCategoria','agregarFilaEditEntrada','agregarFilaTalla',
             'agregarFilaTallaEdit','agregarFilaTallaInv','cambiarGenero','cambiarGeneroDiseno',
             'cambiarImg','cambiarTab','cerrarModalCheckout','cerrarModalEditar','cerrarModalFoto',
