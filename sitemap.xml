@@ -157,12 +157,6 @@
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/46bffd36-2e1b-455b-b346-22b1b5bb94df/full.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/producto/vestido-de-tutu-rojo/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/290c5372-5c47-4f4f-8f79-e6dee9cc745b/full.jpg</image:loc></image:image>
-  </url>
-  <url>
     <loc>https://superkidsbabys.com/producto/vestido-dorado-con-flores/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -190,7 +184,7 @@
     <loc>https://superkidsbabys.com/producto/vestido-tutu-blanco-de-flores-con-perlas/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/aeeb312a-22b2-4826-ade5-da7bee3910f7/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/f9bb0395-ff08-47a9-acca-b4fa5bbe3271/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/vestido-rosa-con-flores/</loc>
