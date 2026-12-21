@@ -694,7 +694,7 @@
     <loc>https://superkidsbabys.com/producto/saco-verde-reno-en-hilo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ed760f5d-7edf-48c9-9b7b-bb1f4305180f/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/5f5caa99-c094-47db-9f53-97d0a743b8b0/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/sudadera-polo-azul-oscuro-gris-termico/</loc>
@@ -745,12 +745,6 @@
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/1f58aa81-257e-426f-aea2-8d91550c3e55/full.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://superkidsbabys.com/producto/vestido-rosado-perlitas/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/1bb1e20e-20fc-4ac6-8c2b-447157f80d50/full.jpg</image:loc></image:image>
-  </url>
-  <url>
     <loc>https://superkidsbabys.com/producto/set-x-2-short-polo/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -784,7 +778,7 @@
     <loc>https://superkidsbabys.com/producto/conjunto-set-x-3-pantalon/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/ea7ac3fe-8b40-402a-a8ab-01d6b607f224/full.jpg</image:loc></image:image>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/1c052dca-8cd3-43ad-aeb8-6c58c7c40dda/full.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://superkidsbabys.com/producto/conjunto-lino-blanco-short/</loc>
