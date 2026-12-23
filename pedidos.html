@@ -16615,6 +16615,9 @@ async function ejecutarStockAtomicoV284(sdk, baseDb, contexto) {
         }
         if (actual.stockDescontado === true) acumular(actual.items, 1);
         acumular(items, -1);
+        // Solo se validan tallas con cambios netos. Una prenda intacta en la factura
+        // no debe bloquear la edición porque su talla falte hoy en el producto.
+        for (const [key, delta] of deltas) if (delta.diferencia === 0) deltas.delete(key);
         // Todas las lecturas preceden a cualquier escritura de la transacción.
         const snapshots = new Map();
         for (const id of new Set([...deltas.values()].map(d => d.id))) {
@@ -16628,8 +16631,16 @@ async function ejecutarStockAtomicoV284(sdk, baseDb, contexto) {
             for (const d of [...deltas.values()].filter(d => d.id === id)) {
                 if (String(entry.data.codigo || '') !== d.codigo) throw Error('La referencia cambió mientras se guardaba.');
                 const coincidencias = tallas.filter(t => String(t.nombre || '').trim().toUpperCase() === d.talla);
-                if (coincidencias.length !== 1) throw Error('No se encontró una talla única: ' + d.codigo + ' · ' + d.talla + '.');
-                const t = coincidencias[0], antes = Number(t.stock);
+                let t;
+                if (coincidencias.length === 0 && d.diferencia > 0) {
+                    // Al devolver una prenda, recrea la talla ausente con saldo inicial cero.
+                    t = { nombre: d.talla, stock: 0 };
+                    tallas.push(t);
+                } else {
+                    if (coincidencias.length !== 1) throw Error('No se encontró una talla única: ' + d.codigo + ' · ' + d.talla + '.');
+                    t = coincidencias[0];
+                }
+                const antes = Number(t.stock);
                 if (!Number.isSafeInteger(antes) || antes < 0) throw Error('Existencias inválidas en ' + d.codigo + ' · ' + d.talla + '.');
                 const despues = antes + d.diferencia;
                 if (despues < 0) throw Error('Stock insuficiente: ' + d.codigo + ' · ' + d.talla + '. Disponibles: ' + antes + '.');
