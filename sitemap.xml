@@ -5542,6 +5542,12 @@
     <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/b871a3d8-06ec-4e12-866c-75b98979ae32/full.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://superkidsbabys.com/producto/vestido-de-tutu-rojo/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://superkids-fotos-api.superkids-babys.workers.dev/fotos/inventario/2026-12/b9267370-b71f-48c6-8121-d95283c540ea/full.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://superkidsbabys.com/categoria/conjuntos-elegantes/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
